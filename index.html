@@ -2564,7 +2564,141 @@
     `;
   }
 
-  // ===== TAB 11: GENERATOR SOAL STS & SAS HOTS (75% PG, 10% PGK, 10% BS, 5% MENJODOHKAN) =====
+  // ===== TAB 11: GENERATOR SOAL STS & SAS HOTS (75% PG, 10% PGK, 10% BS, 5% MENJODOHKAN) + GEMINI AI =====
+  function getGeminiKey() {
+    try { return localStorage.getItem('perangkat_ajar_gemini_key') || ''; } catch (_) { return ''; }
+  }
+  function setGeminiKey(k) {
+    try {
+      if (k && k.trim()) localStorage.setItem('perangkat_ajar_gemini_key', k.trim());
+      else localStorage.removeItem('perangkat_ajar_gemini_key');
+    } catch (_) {}
+  }
+
+  let isGeneratingAI = false;
+
+  async function generateSoalWithGeminiAI() {
+    const apiKey = getGeminiKey().trim();
+    if (!apiKey) {
+      showToast('Masukkan Gemini API Key dari Google AI Studio terlebih dahulu.', 'warning');
+      const inp = document.getElementById('soal-gemini-key');
+      if (inp) inp.focus();
+      return;
+    }
+    const cfg = state.soalConfig || (state.soalConfig = { jenis: 'STS', jumlah: 20, waktuMenit: 60, selectedTpIds: [], showKisi: true, showKunci: true });
+    const allTps = buildTPList(state.identitas.semester);
+    if (allTps.length === 0) {
+      showToast('Tambahkan minimal 1 Materi Pokok & CP pada Panel 3 sebelum membuat soal.', 'warning');
+      return;
+    }
+    let chosenTps = allTps.filter(tp => (cfg.selectedTpIds || []).includes(tp.materiId));
+    if (chosenTps.length === 0) {
+      chosenTps = allTps;
+      cfg.selectedTpIds = allTps.map(t => t.materiId);
+    }
+
+    const dist = calcSoalDistribution(cfg.jumlah);
+    const id = state.identitas;
+    const tpText = chosenTps.map(t =>
+      `- ${t.kode} | ${t.bab}: ${t.materi} | Elemen CP: ${t.cp.elemen} | CP Resmi: ${t.cp.teks} | Rumusan TP: ${t.rumusan}`
+    ).join('\n');
+
+    const prompt = `Anda adalah guru profesional dan penulis soal HOTS (C4 Menganalisis, C5 Mengevaluasi, C6 Menciptakan) di ${id.sekolah}.
+Buatkan naskah soal ${cfg.jenis === 'SAS' ? 'Sumatif Akhir Semester (SAS)' : 'Sumatif Tengah Semester (STS)'} yang BENAR-BENAR NYATA, BERKUALITAS, DAN SIAP PAKAI (bukan template/placeholder!).
+
+IDENTITAS:
+- Mata Pelajaran: ${id.mapel}
+- Fase / Kelas: ${id.faseKelas}
+- Semester: ${id.semester}
+
+ATURAN KETAT (ANTI HALUSINASI):
+- HANYA buat soal berdasarkan TP, Materi Pokok, dan CP Resmi di bawah ini. DILARANG membuat soal di luar TP tersebut!
+${tpText}
+
+KOMPOSISI TEPAT (TOTAL ${dist.total} SOAL):
+- Nomor 1 sampai ${dist.pg}: tipe "PG" (Pilihan Ganda 4 opsi A, B, C, D) -> ${dist.pg} soal (75%)
+- Berikutnya: tipe "PGK" (Pilihan Ganda Kompleks 4 pernyataan, lebih dari satu benar) -> ${dist.pgk} soal (10%)
+- Berikutnya: tipe "BS" (Benar / Salah, 1 pernyataan evaluasi untuk dijawab Benar atau Salah) -> ${dist.bs} soal (10%)
+- Terakhir: tipe "MENJODOHKAN" (3 pasangan premis || pasangan) -> ${dist.mjd} soal (5%)
+
+STIMULUS & HOTS:
+- Setiap soal WAJIB memiliki stimulus nyata dan kontekstual ("Narasi Teks", "Gambar", atau "Gabungan Gambar & Teks"). Untuk stimulus bertipe "Gambar" atau "Gabungan Gambar & Teks", tulis deskripsi visual detail tentang gambar yang perlu ditempel guru di stimTeks.
+- Pertanyaan harus level HOTS (C4–C6).
+- Sertakan "indikator" spesifik untuk tabel Kisi-Kisi Soal dan "kunci" jawaban yang akurat:
+  - PG: satu huruf ("A", "B", "C", atau "D")
+  - PGK: nomor pernyataan benar dipisah koma (mis. "1, 3")
+  - BS: "Benar" atau "Salah"
+  - MENJODOHKAN: pasangan (mis. "1-A, 2-B, 3-C")
+
+Kembalikan HANYA JSON array valid dengan struktur tepat per item:
+[
+  {
+    "no": 1,
+    "tipe": "PG",
+    "tpKode": "TP1",
+    "materi": "Bab 1: ...",
+    "level": "C4 (Menganalisis)",
+    "indikator": "Disajikan ..., peserta didik dapat ...",
+    "stimTipe": "Narasi Teks",
+    "stimTeks": "teks stimulus nyata...",
+    "pertanyaan": "pertanyaan HOTS nyata...",
+    "opsi": ["teks opsi A", "teks opsi B", "teks opsi C", "teks opsi D"],
+    "kunci": "A"
+  }
+]`;
+
+    isGeneratingAI = true;
+    renderOutput();
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.4,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText.slice(0, 180)}`);
+      }
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!rawText) throw new Error('Respons AI kosong.');
+
+      // Strip accidental markdown fences if any
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+      const parsed = JSON.parse(cleaned);
+      if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Format JSON soal tidak valid.');
+
+      state.soalList = parsed.map((item, idx) => ({
+        id: uid(),
+        no: idx + 1,
+        tipe: String(item.tipe || 'PG').toUpperCase(),
+        tpKode: String(item.tpKode || chosenTps[0].kode),
+        materi: String(item.materi || `${chosenTps[0].bab}: ${chosenTps[0].materi}`),
+        level: String(item.level || 'C4 (Menganalisis)'),
+        indikator: String(item.indikator || ''),
+        stimTipe: String(item.stimTipe || 'Narasi Teks'),
+        stimTeks: String(item.stimTeks || ''),
+        stimImg: '',
+        pertanyaan: String(item.pertanyaan || ''),
+        opsi: Array.isArray(item.opsi) && item.opsi.length ? item.opsi.map(String) : [''],
+        kunci: String(item.kunci || '')
+      }));
+      showToast(`Berhasil membuat ${state.soalList.length} soal HOTS nyata dengan Gemini AI!`, 'success');
+    } catch (err) {
+      console.error(err);
+      showToast(`Gagal memanggil Gemini AI: ${err.message}. Periksa API Key atau koneksi internet.`, 'error');
+    } finally {
+      isGeneratingAI = false;
+      renderOutput();
+    }
+  }
   function calcSoalDistribution(total) {
     const n = Math.max(4, Math.round(Number(total) || 20));
     let nMjd = Math.round(n * 0.05);
@@ -2578,11 +2712,164 @@
     return { total: nPg + nPgk + nBs + nMjd, pg: nPg, pgk: nPgk, bs: nBs, mjd: nMjd };
   }
 
-  function generateSoalHOTS() {
+  function getSkorPerTipe(tipe) {
+    if (tipe === 'PG') return 1;
+    if (tipe === 'PGK') return 2;
+    if (tipe === 'BS') return 2;
+    if (tipe === 'MENJODOHKAN') return 3;
+    return 1;
+  }
+
+  function calcTotalSkorMaks(list) {
+    return (list || []).reduce((sum, it) => sum + getSkorPerTipe(it.tipe), 0);
+  }
+
+  function buildKisiKunciSkorHTML(list, judulUjian, showKisi, showKunci, forPrint = false) {
+    if (!list || list.length === 0) return '';
+    const batas = Number(state.identitas.kktpBatas) || 75;
+    const totalSkor = calcTotalSkorMaks(list);
+    const pgCnt = list.filter(x => x.tipe === 'PG').length;
+    const pgkCnt = list.filter(x => x.tipe === 'PGK').length;
+    const bsCnt = list.filter(x => x.tipe === 'BS').length;
+    const mjdCnt = list.filter(x => x.tipe === 'MENJODOHKAN').length;
+
+    const tblStyle = forPrint
+      ? 'width:100%; border-collapse:collapse; font-size:10.5px; margin-bottom:12px;'
+      : '';
+    const clsTbl = forPrint ? '' : 'doc-table mb-4';
+    const th = (txt, extra = '') => forPrint
+      ? `<th style="border:1px solid #334155; padding:4px; background:#e2e8f0; ${extra}">${txt}</th>`
+      : `<th class="${extra}">${txt}</th>`;
+    const td = (txt, extra = '') => forPrint
+      ? `<td style="border:1px solid #334155; padding:3px 5px; ${extra}">${txt}</td>`
+      : `<td class="${extra}">${txt}</td>`;
+
+    let html = '';
+    if (showKisi) {
+      html += `
+        <div style="${forPrint ? 'page-break-before:always; margin-top:12px;' : 'margin-top:20px;'}">
+          <h3 class="${forPrint ? '' : 'text-xs font-bold uppercase text-white bg-navy-800 px-3 py-1.5 rounded-t'}" style="${forPrint ? 'font-weight:800; font-size:13px; text-transform:uppercase; margin:0 0 6px 0;' : ''}">KISI-KISI SOAL ${esc(judulUjian)}</h3>
+          <table class="${clsTbl}" style="${tblStyle}">
+            <thead>
+              <tr>
+                ${th('No', forPrint ? 'width:32px;text-align:center;' : 'w-10 text-center')}
+                ${th('Kode TP', forPrint ? 'width:58px;text-align:center;' : 'w-16 text-center')}
+                ${th('Materi Pokok', forPrint ? 'text-align:left;' : 'text-left')}
+                ${th('Indikator Soal (HOTS)', forPrint ? 'text-align:left;' : 'text-left')}
+                ${th('Bentuk', forPrint ? 'width:82px;text-align:center;' : 'w-24 text-center')}
+                ${th('Level Kognitif', forPrint ? 'width:105px;text-align:center;' : 'w-28 text-center')}
+                ${th('Stimulus', forPrint ? 'width:95px;text-align:center;' : 'w-24 text-center')}
+                ${th('Skor', forPrint ? 'width:45px;text-align:center;' : 'w-14 text-center')}
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(it => `
+                <tr>
+                  ${td(it.no, forPrint ? 'text-align:center;' : 'text-center font-semibold')}
+                  ${td(esc(it.tpKode), forPrint ? 'text-align:center;font-weight:700;' : 'text-center font-bold text-navy-800')}
+                  ${td(esc(it.materi), forPrint ? '' : 'text-[11px]')}
+                  ${td(it.indikator ? esc(it.indikator) : `Disajikan stimulus ${esc(it.stimTipe.toLowerCase())} tentang ${esc(it.materi)}, peserta didik dapat menerapkan kemampuan ${esc(it.level)} sesuai ${esc(it.tpKode)}.`, forPrint ? '' : 'text-[11px]')}
+                  ${td(esc(it.tipe), forPrint ? 'text-align:center;' : 'text-center text-[11px] font-semibold')}
+                  ${td(esc(it.level), forPrint ? 'text-align:center;' : 'text-center text-[11px]')}
+                  ${td(esc(it.stimTipe), forPrint ? 'text-align:center;' : 'text-center text-[11px]')}
+                  ${td(getSkorPerTipe(it.tipe), forPrint ? 'text-align:center;font-weight:700;' : 'text-center font-bold')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    if (showKunci) {
+      html += `
+        <div style="${forPrint ? 'margin-top:14px;' : 'margin-top:16px;'}">
+          <h3 class="${forPrint ? '' : 'text-xs font-bold uppercase text-white bg-navy-800 px-3 py-1.5 rounded-t'}" style="${forPrint ? 'font-weight:800; font-size:13px; text-transform:uppercase; margin:0 0 6px 0;' : ''}">KUNCI JAWABAN ${esc(judulUjian)}</h3>
+          <table class="${clsTbl}" style="${tblStyle}">
+            <thead>
+              <tr>
+                ${th('No', forPrint ? 'width:40px;text-align:center;' : 'w-12 text-center')}
+                ${th('Kode TP', forPrint ? 'width:68px;text-align:center;' : 'w-20 text-center')}
+                ${th('Bentuk Soal', forPrint ? 'width:110px;text-align:center;' : 'w-28 text-center')}
+                ${th('Kunci Jawaban', forPrint ? 'text-align:left;' : 'text-left')}
+                ${th('Skor Maks', forPrint ? 'width:80px;text-align:center;' : 'w-20 text-center')}
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(it => `
+                <tr>
+                  ${td(it.no, forPrint ? 'text-align:center;' : 'text-center font-semibold')}
+                  ${td(esc(it.tpKode), forPrint ? 'text-align:center;' : 'text-center')}
+                  ${td(esc(it.tipe), forPrint ? 'text-align:center;' : 'text-center text-[11px]')}
+                  ${td(esc(it.kunci), forPrint ? 'font-weight:700;' : 'font-bold text-emerald-700')}
+                  ${td(getSkorPerTipe(it.tipe), forPrint ? 'text-align:center;' : 'text-center font-semibold')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div style="${forPrint ? 'margin-top:14px;' : 'margin-top:16px;'}">
+          <h3 class="${forPrint ? '' : 'text-xs font-bold uppercase text-white bg-navy-800 px-3 py-1.5 rounded-t'}" style="${forPrint ? 'font-weight:800; font-size:13px; text-transform:uppercase; margin:0 0 6px 0;' : ''}">PEDOMAN PENSKORAN &amp; RUBRIK PENILAIAN</h3>
+          <table class="${clsTbl}" style="${tblStyle}">
+            <thead>
+              <tr>
+                ${th('Bentuk Soal', forPrint ? 'text-align:left;' : 'text-left')}
+                ${th('Jumlah', forPrint ? 'width:65px;text-align:center;' : 'w-20 text-center')}
+                ${th('Skor / Butir', forPrint ? 'width:85px;text-align:center;' : 'w-24 text-center')}
+                ${th('Sub Total', forPrint ? 'width:80px;text-align:center;' : 'w-24 text-center')}
+                ${th('Kriteria Pemberian Skor', forPrint ? 'text-align:left;' : 'text-left')}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                ${td('Pilihan Ganda (PG — 75%)')}
+                ${td(pgCnt, forPrint ? 'text-align:center;' : 'text-center')}
+                ${td('1', forPrint ? 'text-align:center;' : 'text-center')}
+                ${td(pgCnt * 1, forPrint ? 'text-align:center;font-weight:700;' : 'text-center font-bold')}
+                ${td('Jawaban benar = 1; jawaban salah / tidak dijawab = 0.')}
+              </tr>
+              <tr>
+                ${td('Pilihan Ganda Kompleks (PGK — 10%)')}
+                ${td(pgkCnt, forPrint ? 'text-align:center;' : 'text-center')}
+                ${td('2', forPrint ? 'text-align:center;' : 'text-center')}
+                ${td(pgkCnt * 2, forPrint ? 'text-align:center;font-weight:700;' : 'text-center font-bold')}
+                ${td('Semua pernyataan benar dipilih tepat = 2; sebagian tepat = 1; salah semua = 0.')}
+              </tr>
+              <tr>
+                ${td('Benar / Salah (BS — 10%)')}
+                ${td(bsCnt, forPrint ? 'text-align:center;' : 'text-center')}
+                ${td('2', forPrint ? 'text-align:center;' : 'text-center')}
+                ${td(bsCnt * 2, forPrint ? 'text-align:center;font-weight:700;' : 'text-center font-bold')}
+                ${td('Jawaban tepat = 2; jawaban salah / tidak dijawab = 0.')}
+              </tr>
+              <tr>
+                ${td('Menjodohkan (5%)')}
+                ${td(mjdCnt, forPrint ? 'text-align:center;' : 'text-center')}
+                ${td('3', forPrint ? 'text-align:center;' : 'text-center')}
+                ${td(mjdCnt * 3, forPrint ? 'text-align:center;font-weight:700;' : 'text-center font-bold')}
+                ${td('Seluruh pasangan tepat = 3; 2 pasangan tepat = 2; 1 pasangan tepat = 1; salah semua = 0.')}
+              </tr>
+              <tr style="${forPrint ? 'background:#f1f5f9;font-weight:700;' : ''}" class="${forPrint ? '' : 'bg-slate-100 font-bold'}">
+                ${td('TOTAL SKOR MAKSIMAL')}
+                ${td(list.length, forPrint ? 'text-align:center;' : 'text-center')}
+                ${td('-', forPrint ? 'text-align:center;' : 'text-center')}
+                ${td(totalSkor, forPrint ? 'text-align:center;' : 'text-center text-navy-900')}
+                ${td(`Nilai Akhir = (Skor Perolehan ÷ ${totalSkor}) × 100 • Ketuntasan KKTP ≥ ${batas}`)}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    return html;
+  }
+
+  function generateSoalHOTS(silent = false) {
     const cfg = state.soalConfig || (state.soalConfig = { jenis: 'STS', jumlah: 20, waktuMenit: 60, selectedTpIds: [], showKisi: true, showKunci: true });
     const allTps = buildTPList(state.identitas.semester);
     if (allTps.length === 0) {
-      showToast('Tambahkan minimal 1 Materi Pokok & CP pada Panel 3 sebelum membuat soal.', 'warning');
+      if (!silent) showToast('Tambahkan minimal 1 Materi Pokok & CP pada Panel 3 sebelum membuat soal.', 'warning');
       return;
     }
     let chosenTps = allTps.filter(tp => (cfg.selectedTpIds || []).includes(tp.materiId));
@@ -2714,8 +3001,10 @@
     }
 
     state.soalList = items;
-    renderOutput();
-    showToast(`Kerangka ${items.length} soal HOTS (${cfg.jenis}) berhasil disusun strictly dari ${chosenTps.length} TP terpilih!`, 'success');
+    if (!silent) {
+      renderOutput();
+      showToast(`Kerangka ${items.length} soal HOTS (${cfg.jenis}) berhasil disusun dari ${chosenTps.length} TP terpilih!`, 'success');
+    }
   }
 
   function buildSoalPrintableHTML(forWord = false) {
@@ -2838,40 +3127,7 @@
       });
     });
 
-    let kisiHTML = '';
-    if (cfg.showKisi && list.length > 0) {
-      kisiHTML = `
-        <div style="${forWord ? 'page-break-before:always;' : 'margin-top:18px; page-break-before:always;'}">
-          <div style="font-weight:800; font-size:13px; text-transform:uppercase; margin-bottom:6px;">KISI-KISI &amp; KUNCI JAWABAN ${judulUjian}</div>
-          <table style="width:100%; border-collapse:collapse; font-size:10.5px;">
-            <thead>
-              <tr style="background:#e2e8f0;">
-                <th style="border:1px solid #334155; padding:4px;">No</th>
-                <th style="border:1px solid #334155; padding:4px;">TP</th>
-                <th style="border:1px solid #334155; padding:4px; text-align:left;">Materi Pokok</th>
-                <th style="border:1px solid #334155; padding:4px;">Bentuk</th>
-                <th style="border:1px solid #334155; padding:4px;">Level HOTS</th>
-                <th style="border:1px solid #334155; padding:4px;">Stimulus</th>
-                ${cfg.showKunci ? '<th style="border:1px solid #334155; padding:4px;">Kunci</th>' : ''}
-              </tr>
-            </thead>
-            <tbody>
-              ${list.map(it => `
-                <tr>
-                  <td style="border:1px solid #334155; padding:3px 4px; text-align:center;">${it.no}</td>
-                  <td style="border:1px solid #334155; padding:3px 4px; text-align:center;">${esc(it.tpKode)}</td>
-                  <td style="border:1px solid #334155; padding:3px 4px;">${esc(it.materi)}</td>
-                  <td style="border:1px solid #334155; padding:3px 4px; text-align:center;">${esc(it.tipe)}</td>
-                  <td style="border:1px solid #334155; padding:3px 4px; text-align:center;">${esc(it.level)}</td>
-                  <td style="border:1px solid #334155; padding:3px 4px; text-align:center;">${esc(it.stimTipe)}</td>
-                  ${cfg.showKunci ? `<td style="border:1px solid #334155; padding:3px 4px; text-align:center; font-weight:700;">${esc(it.kunci)}</td>` : ''}
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
+    const kisiHTML = buildKisiKunciSkorHTML(list, judulUjian, cfg.showKisi !== false, cfg.showKunci !== false, true);
 
     const sigHTML = `
       <table style="width:100%; border-collapse:collapse; margin-top:20px; font-size:11px; text-align:center;">
@@ -2944,8 +3200,17 @@
       state.soalConfig = { jenis: 'STS', jumlah: 20, waktuMenit: 60, selectedTpIds: [], showKisi: true, showKunci: true };
     }
     const cfg = state.soalConfig;
+    const validTpIds = new Set(allTps.map(t => t.materiId));
+    cfg.selectedTpIds = (cfg.selectedTpIds || []).filter(tid => validTpIds.has(tid));
+    if (cfg.selectedTpIds.length === 0 && allTps.length > 0) {
+      cfg.selectedTpIds = allTps.map(t => t.materiId);
+    }
+    if ((!state.soalList || state.soalList.length === 0) && allTps.length > 0) {
+      generateSoalHOTS(true);
+    }
     const dist = calcSoalDistribution(cfg.jumlah);
     const list = state.soalList || [];
+    const judulUjian = cfg.jenis === 'SAS' ? 'SUMATIF AKHIR SEMESTER (SAS)' : 'SUMATIF TENGAH SEMESTER (STS)';
 
     return `
       ${buildKopHTML()}
@@ -2955,8 +3220,22 @@
       </div>
 
       <div class="no-print mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
+        <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-indigo-900 flex items-center gap-1.5 text-[11px]"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-600"></i> Google AI Studio (Gemini API Key) — Untuk Soal HOTS Nyata</span>
+            <span class="text-[10px] font-semibold ${getGeminiKey() ? 'text-emerald-700' : 'text-amber-700'}">${getGeminiKey() ? '● API Key Tersimpan di Browser' : '○ Mode Kerangka Offline'}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <input id="soal-gemini-key" type="password" value="${esc(getGeminiKey())}" placeholder="Tempel API Key dari aistudio.google.com/apikey..." class="flex-1 min-w-[200px] rounded-lg border border-indigo-300 px-2.5 py-1.5 text-xs bg-white" />
+            <button id="btn-save-gemini-key" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">Simpan Key</button>
+            <button id="btn-generate-soal-ai" type="button" ${isGeneratingAI ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-[11px] font-bold shadow-sm">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ${isGeneratingAI ? 'Menyusun Soal AI...' : 'Generate Soal HOTS (AI)'}
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-600 leading-tight">API Key hanya disimpan di <strong>browser perangkat ini</strong> (tidak dikirim ke GitHub). Tanpa API Key, tombol otomatis hanya menampilkan kerangka/template soal untuk diedit manual.</p>
+        </div>
         <div class="p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px]">
-          <strong>Anti-Halusinasi Soal:</strong> Soal hanya disusun dari <strong>TP &amp; Materi Pokok</strong> yang Anda centang di bawah dengan komposisi baku <strong>75% PG • 10% PGK • 10% BS • 5% Menjodohkan</strong> dan level <strong>HOTS (C4–C6)</strong>. Anda dapat mengedit teks stimulus, gambar, opsi, dan kunci jawaban langsung.
+          <strong>Anti-Halusinasi Soal:</strong> Soal hanya merujuk pada <strong>TP &amp; Materi Pokok</strong> yang Anda centang dengan komposisi <strong>75% PG • 10% PGK • 10% BS • 5% Menjodohkan</strong> (level HOTS C4–C6), lengkap dengan <strong>Kisi-Kisi, Kunci Jawaban, dan Pedoman Penskoran</strong>.
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
           <div>
@@ -3071,6 +3350,7 @@
             `).join('')}
           </div>`
       }
+      ${buildKisiKunciSkorHTML(list, judulUjian, cfg.showKisi !== false, cfg.showKunci !== false, false)}
       ${buildSignatureHTML()}
     `;
   }
@@ -3818,6 +4098,7 @@
         }
       } else if (e.target.id === 'soal-jumlah') {
         state.soalConfig.jumlah = Math.max(4, Math.min(100, Number(e.target.value) || 20));
+        generateSoalHOTS(true);
         renderOutput();
       } else if (e.target.id === 'soal-waktu') {
         state.soalConfig.waktuMenit = Math.max(15, Number(e.target.value) || 60);
@@ -3830,7 +4111,16 @@
       }
     });
     document.getElementById('output-area').addEventListener('click', (e) => {
-      if (e.target.closest('#btn-generate-soal')) {
+      if (e.target.closest('#btn-save-gemini-key')) {
+        const val = document.getElementById('soal-gemini-key')?.value || '';
+        setGeminiKey(val);
+        renderOutput();
+        showToast(val.trim() ? 'Gemini API Key tersimpan aman di browser ini.' : 'Gemini API Key dihapus.', 'success');
+      } else if (e.target.closest('#btn-generate-soal-ai')) {
+        const val = document.getElementById('soal-gemini-key')?.value || '';
+        if (val.trim()) setGeminiKey(val);
+        generateSoalWithGeminiAI();
+      } else if (e.target.closest('#btn-generate-soal')) {
         generateSoalHOTS();
       } else if (e.target.closest('#btn-download-soal-word')) {
         downloadSoalWord();
@@ -3870,19 +4160,20 @@
         renderOutput();
       } else if (e.target.id === 'soal-jenis') {
         state.soalConfig.jenis = e.target.value;
+        generateSoalHOTS(true);
         renderOutput();
       } else if (e.target.id === 'soal-show-kisi') {
         state.soalConfig.showKisi = e.target.checked;
-        saveLocal();
+        renderOutput();
       } else if (e.target.id === 'soal-show-kunci') {
         state.soalConfig.showKunci = e.target.checked;
-        saveLocal();
+        renderOutput();
       } else if (e.target.dataset.soalTp) {
         const mid = e.target.dataset.soalTp;
         const arr = state.soalConfig.selectedTpIds || [];
         if (e.target.checked && !arr.includes(mid)) arr.push(mid);
         state.soalConfig.selectedTpIds = e.target.checked ? arr : arr.filter(x => x !== mid);
-        saveLocal();
+        generateSoalHOTS(true);
         renderOutput();
       } else if (e.target.dataset.soalImgIdx !== undefined) {
         const idx = Number(e.target.dataset.soalImgIdx);
