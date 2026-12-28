@@ -465,9 +465,14 @@
             <h2 class="text-xs font-bold uppercase tracking-wider text-navy-800 flex items-center gap-1.5">
               <i data-lucide="layers" class="w-4 h-4"></i> Daftar Materi Pokok / Bab
             </h2>
-            <button id="btn-add-materi" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-medium">
-              <i data-lucide="plus" class="w-3 h-3"></i> Materi
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-save-materi-manual" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-navy-800 hover:bg-navy-900 text-white text-[11px] font-medium transition" title="Simpan daftar materi ke penyimpanan browser agar tidak hilang &amp; bisa dipanggil lagi">
+                <i data-lucide="save" class="w-3 h-3"></i> Simpan
+              </button>
+              <button id="btn-add-materi" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-medium">
+                <i data-lucide="plus" class="w-3 h-3"></i> Materi
+              </button>
+            </div>
           </div>
           <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 space-y-2 mb-2.5 text-xs">
             <div class="flex items-center justify-between gap-2">
@@ -481,9 +486,34 @@
               <button id="btn-upload-materi" type="button" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold transition">
                 <i data-lucide="upload" class="w-3 h-3"></i> Upload Materi
               </button>
+              <button id="btn-save-materi" type="button" class="col-span-2 inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md bg-navy-800 hover:bg-navy-900 text-white text-[10px] font-semibold transition" title="Simpan materi saat ini ke browser agar tidak hilang dan bisa dipanggil kembali">
+                <i data-lucide="save" class="w-3 h-3"></i> Simpan Materi ke Browser
+              </button>
               <input id="input-upload-materi" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
             </div>
-            <p class="text-[10px] text-slate-600 leading-tight">Unduh template Excel khusus untuk <strong>Mapel &amp; Kelas aktif</strong>, isi Bab/Materi Pokok/TP spesifik, lalu unggah agar <strong>Prota, Promes, dan Soal</strong> langsung sinkron.</p>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-load-ref-atp" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-2 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-semibold transition" title="Muat referensi materi &amp; ATP bawaan (Seni Musik &amp; Bahasa Jawa Kelas VIII)">
+                <i data-lucide="sparkles" class="w-3 h-3"></i> Muat ATP Bawaan (Seni Musik / B. Jawa)
+              </button>
+            </div>
+            <div class="pt-1.5 border-t border-amber-200/80 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-semibold text-amber-900 flex items-center gap-1"><i data-lucide="database" class="w-3 h-3 text-amber-700"></i> Materi Tersimpan</span>
+                <span id="saved-materi-count" class="px-1.5 py-0.5 rounded bg-white border border-amber-200 text-amber-800 text-[9px] font-semibold">0 Tersimpan</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <select id="select-saved-materi" class="flex-1 min-w-0 rounded border border-amber-300 bg-white px-2 py-1 text-[10px] text-slate-800 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                  <option value="">-- Belum ada materi tersimpan --</option>
+                </select>
+                <button id="btn-load-saved-materi" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-sky-700 hover:bg-sky-800 disabled:opacity-40 text-white text-[10px] font-semibold transition shrink-0" title="Panggil / muat ulang materi tersimpan">
+                  <i data-lucide="folder-open" class="w-3 h-3"></i> Panggil
+                </button>
+                <button id="btn-delete-saved-materi" type="button" class="inline-flex items-center justify-center p-1 rounded bg-white hover:bg-rose-50 disabled:opacity-40 text-rose-600 border border-rose-200 transition shrink-0" title="Hapus materi tersimpan yang dipilih">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-600 leading-tight">Unduh template Excel khusus untuk <strong>Mapel &amp; Kelas aktif</strong>, unggah atau isi manual, lalu klik <strong>Simpan</strong> agar data tersimpan di browser &amp; bisa dipanggil lagi kapan saja.</p>
           </div>
           <div id="materi-list" class="space-y-3 max-h-[380px] overflow-y-auto pr-1"></div>
         </div>
@@ -555,6 +585,7 @@
           <button type="button" data-tab="9" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-transparent transition">9. Daftar Nilai</button>
           <button type="button" data-tab="10" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-transparent transition">10. Modul Ajar &amp; LKPD</button>
           <button type="button" data-tab="11" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-transparent transition">11. Soal STS &amp; SAS</button>
+          <button type="button" data-tab="12" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-transparent transition">12. Analisis Kaldik</button>
         </div>
       </nav>
 
@@ -927,6 +958,27 @@
     "elemen": "Pemanfaatan dan Pengembangan Kecerdasan Artifisial",
     "sumber": "Kepka BSKAP Nomor 046/H/KR/2025",
     "teks": "Menggunakan perangkat KA sederhana dengan kritis dan mampu menuliskan input bermakna ke dalam sistem KA."
+  },
+  {
+    "mapel": "Bahasa Jawa (Muatan Lokal)",
+    "fase": "Fase D",
+    "elemen": "Menyimak",
+    "sumber": "ATP Bahasa Jawa Fase D Kelas VIII",
+    "teks": "Menganalisis dan mengevaluasi informasi akurat berupa gagasan, perasaan, pandangan, atau pesan dari teks nonsastra sosial budaya maupun teks sastra Jawa (seperti tembang macapat, cerita rakyat, cerkak, dan epos Ramayana) dalam format audiovisual dan aural, serta mengeksplorasi topik aktual yang disimak."
+  },
+  {
+    "mapel": "Bahasa Jawa (Muatan Lokal)",
+    "fase": "Fase D",
+    "elemen": "Membaca",
+    "sumber": "ATP Bahasa Jawa Fase D Kelas VIII",
+    "teks": "Memahami informasi dari beragam teks sosial budaya, membaca karya sastra Jawa (tembang macapat, cerita rakyat, cerkak, dan wayang Ramayana) secara visual/audiovisual, serta membaca paragraf aksara Jawa untuk menemukan makna tersurat dan tersirat."
+  },
+  {
+    "mapel": "Bahasa Jawa (Muatan Lokal)",
+    "fase": "Fase D",
+    "elemen": "Menulis",
+    "sumber": "ATP Bahasa Jawa Fase D Kelas VIII",
+    "teks": "Menulis gagasan, pikiran, dan tanggapan secara logis, kritis, dan kreatif menggunakan kaidah unggah-ungguh basa, tata bahasa, dan kosakata Jawa yang tepat, serta menulis paragraf aksara Jawa sesuai kaidah penulisannya."
   }
 ];
 
@@ -946,6 +998,81 @@
       { key: '2027-04', nama: 'April 2027', minggu: 4 },
       { key: '2027-05', nama: 'Mei 2027', minggu: 4 },
       { key: '2027-06', nama: 'Juni 2027', minggu: 5 }
+    ]
+  };
+
+  const EMBEDDED_MATERI_REF = {
+    'Seni Musik': {
+      kelas: 'Kelas VIII (Fase D)',
+      sumber: 'ATP Seni Musik Kelas VIII Kurikulum Merdeka',
+      items: [
+        { semester: 'Ganjil', bab: 'Bab 1', judul: 'Apresiasi Lagu "Lukisan Indonesia"', jp: 4, pertemuan: 2, elemen: 'Mengalami (Experiencing)', tp: 'Peserta didik mengapresiasi budaya Indonesia dan menunjukkan kepekaan terhadap unsur-unsur musik pada lagu "Lukisan Indonesia".', dimensi: ['Berkebinekaan global', 'Penalaran kritis'] },
+        { semester: 'Ganjil', bab: 'Bab 1', judul: 'Ragam, Fungsi, dan Ciri Khas Lagu Daerah', jp: 4, pertemuan: 2, elemen: 'Mengalami (Experiencing)', tp: 'Peserta didik mengidentifikasi bentuk, fungsi, ciri khas, dan nilai budaya pada beragam lagu daerah Indonesia.', dimensi: ['Berkebinekaan global', 'Mandiri'] },
+        { semester: 'Ganjil', bab: 'Bab 1', judul: 'Gaya dan Teknik Bernyanyi Lagu Daerah', jp: 4, pertemuan: 2, elemen: 'Berpikir dan Bekerja Artistik', tp: 'Peserta didik menerapkan gaya dan teknik bernyanyi lagu daerah sesuai makna serta menghargai keragaman budaya.', dimensi: ['Kreativitas', 'Komunikasi'] },
+        { semester: 'Ganjil', bab: 'Bab 1', judul: 'Bernyanyi Bersama Lagu Daerah (Vokal Grup)', jp: 4, pertemuan: 2, elemen: 'Berpikir dan Bekerja Artistik', tp: 'Peserta didik menampilkan lagu daerah secara vokal grup dengan ekspresi tepat dan kebiasaan latihan olah vokal.', dimensi: ['Kolaborasi', 'Kreativitas'] },
+        { semester: 'Ganjil', bab: 'Bab 2', judul: 'Mengenal Ragam Alat Musik Tradisional Indonesia', jp: 4, pertemuan: 2, elemen: 'Mengalami (Experiencing)', tp: 'Peserta didik mengidentifikasi jenis, fungsi, dan keunikan alat musik tradisional dari berbagai daerah di Indonesia.', dimensi: ['Penalaran kritis', 'Berkebinekaan global'] },
+        { semester: 'Ganjil', bab: 'Bab 2', judul: 'Memainkan Alat Musik Tradisional Secara Perorangan', jp: 4, pertemuan: 2, elemen: 'Berpikir dan Bekerja Artistik', tp: 'Peserta didik menjelaskan dan mempraktikkan teknik dasar memainkan alat musik tradisional secara individu.', dimensi: ['Kemandirian', 'Kreativitas'] },
+        { semester: 'Genap', bab: 'Bab 2', judul: 'Memainkan Alat Musik Tradisional Secara Berkelompok (Ensambel)', jp: 4, pertemuan: 2, elemen: 'Berpikir dan Bekerja Artistik', tp: 'Peserta didik menerapkan konsep dasar ensambel dan berinteraksi secara musikal dalam permainan kelompok sederhana.', dimensi: ['Kolaborasi', 'Komunikasi'] },
+        { semester: 'Genap', bab: 'Bab 3', judul: 'Ragam dan Lagu Musik Mancanegara (Asia Tenggara)', jp: 2, pertemuan: 1, elemen: 'Mengalami (Experiencing)', tp: 'Peserta didik mengidentifikasi unsur musik dan mengapresiasi lagu tradisional negara Asia Tenggara.', dimensi: ['Berkebinekaan global', 'Penalaran kritis'] },
+        { semester: 'Genap', bab: 'Bab 3', judul: 'Ragam Lagu dan Karya Musik Asia', jp: 4, pertemuan: 2, elemen: 'Merefleksikan (Reflecting)', tp: 'Peserta didik mengenal keragaman karya musik Asia serta memberikan apresiasi sesuai konteks budaya dan maknanya.', dimensi: ['Penalaran kritis', 'Berkebinekaan global'] },
+        { semester: 'Genap', bab: 'Bab 3', judul: 'Bernyanyi Bersama Lagu Mancanegara (Asia)', jp: 4, pertemuan: 2, elemen: 'Berpikir dan Bekerja Artistik', tp: 'Peserta didik menyanyikan lagu Asia secara berkelompok dan merefleksikan unsur musik di dalamnya.', dimensi: ['Kolaborasi', 'Kreativitas'] },
+        { semester: 'Genap', bab: 'Bab 4', judul: 'Pergelaran Lagu dan Ensambel Musik Tradisional Indonesia', jp: 4, pertemuan: 2, elemen: 'Menciptakan (Creating)', tp: 'Peserta didik merencanakan dan mementaskan pergelaran sederhana lagu serta ensambel tradisional Indonesia.', dimensi: ['Kreativitas', 'Kolaborasi'] },
+        { semester: 'Genap', bab: 'Bab 4', judul: 'Pergelaran Lagu dan Ensambel Musik Mancanegara (Asia)', jp: 4, pertemuan: 2, elemen: 'Berdampak (Impacting)', tp: 'Peserta didik memadukan unsur musik dan gerak dalam pementasan sederhana musik mancanegara (Asia).', dimensi: ['Kreativitas', 'Komunikasi'] }
+      ]
+    },
+    'Bahasa Jawa (Muatan Lokal)': {
+      kelas: 'Kelas VIII (Fase D)',
+      sumber: 'ATP Bahasa Jawa Fase D Kelas VIII',
+      items: [
+        { semester: 'Ganjil', bab: 'Bab 1', judul: 'Teks Eksposisi Peristiwa Budaya', jp: 6, pertemuan: 3, elemen: 'Membaca', tp: 'Peserta didik memahami informasi atau pesan teks eksposisi peristiwa budaya dan menulis gagasan sosial budaya secara logis, kritis, dan kreatif.', dimensi: ['Mandiri', 'Kreativitas', 'Penalaran kritis'] },
+        { semester: 'Ganjil', bab: 'Bab 2', judul: 'Tembang Macapat Pangkur', jp: 6, pertemuan: 3, elemen: 'Menyimak', tp: 'Peserta didik menganalisis, mengevaluasi, dan membaca teks sastra tembang macapat Pangkur dalam bentuk audiovisual atau aural.', dimensi: ['Mandiri', 'Penalaran kritis', 'Kreativitas'] },
+        { semester: 'Ganjil', bab: 'Bab 3', judul: 'Teks Cerita Rakyat', jp: 6, pertemuan: 3, elemen: 'Menyimak', tp: 'Peserta didik menganalisis, mengevaluasi, dan membaca teks sastra cerita rakyat dalam format audiovisual atau aural.', dimensi: ['Kolaborasi', 'Penalaran kritis', 'Mandiri'] },
+        { semester: 'Ganjil', bab: 'Bab 4', judul: 'Teks Sastra Cerita Cekak (Cerkak)', jp: 6, pertemuan: 3, elemen: 'Menyimak', tp: 'Peserta didik menganalisis, mengevaluasi, dan membaca teks sastra cerita cekak dalam format audiovisual atau aural.', dimensi: ['Mandiri', 'Kreativitas', 'Penalaran kritis'] },
+        { semester: 'Genap', bab: 'Bab 5', judul: 'Topik Aktual Sosial Budaya', jp: 6, pertemuan: 3, elemen: 'Menyimak', tp: 'Peserta didik mengeksplorasi dan mengevaluasi beragam informasi sosial budaya dari topik aktual yang didengar maupun dibaca.', dimensi: ['Kolaborasi', 'Penalaran kritis', 'Kreativitas'] },
+        { semester: 'Genap', bab: 'Bab 6', judul: 'Teks Paragraf Aksara Jawa', jp: 8, pertemuan: 4, elemen: 'Membaca', tp: 'Peserta didik membaca makna tersurat dan tersirat serta menulis paragraf aksara Jawa sesuai kaidah penulisan yang tepat.', dimensi: ['Kreativitas', 'Mandiri', 'Kolaborasi'] },
+        { semester: 'Genap', bab: 'Bab 7', judul: 'Cerita Wayang Epos Ramayana', jp: 8, pertemuan: 4, elemen: 'Menyimak', tp: 'Peserta didik menyimak, menganalisis, dan mengevaluasi teks sastra cerita wayang epos Ramayana dalam bentuk visual dan audiovisual.', dimensi: ['Berkebinekaan global', 'Kreativitas', 'Mandiri'] }
+      ]
+    }
+  };
+
+  const KALDIK_MALANG_2026_2027 = {
+    dasarHukum: 'Keputusan Kepala Dinas Pendidikan Kabupaten Malang No. 400.3.1/048/KEP/35.07.301/2026',
+    penetapan: '10 Juli 2026',
+    pejabat: 'Bagus Sulistyawan, AP., M.Si. (NIP. 197412141993111001)',
+    ringkasan: {
+      hari5: { ganjil: 115, genap: 102, kts: 3, total: 217 },
+      hari6: { ganjil: 136, genap: 123, kts: 3, total: 259 }
+    },
+    hariEfektifBulanan: [
+      { bulan: 'Juli 2026', sem: 'Ganjil', h5: 15, h6: 17, catatan: 'HPS 13 Juli; MPLS SMP 13–17 Juli 2026' },
+      { bulan: 'Agustus 2026', sem: 'Ganjil', h5: 19, h6: 24, catatan: 'HUT RI 17 Agt; Maulid Nabi 25 Agt' },
+      { bulan: 'September 2026', sem: 'Ganjil', h5: 22, h6: 26, catatan: 'Bulan efektif penuh' },
+      { bulan: 'Oktober 2026', sem: 'Ganjil', h5: 21, h6: 24, catatan: 'KTS Gasal 1–3 Okt (3 hari); Kesaktian Pancasila & Sumpah Pemuda' },
+      { bulan: 'November 2026', sem: 'Ganjil', h5: 21, h6: 25, catatan: 'Hari Pahlawan 10 Nov; awal PSAS 23 Nov' },
+      { bulan: 'Desember 2026', sem: 'Ganjil', h5: 17, h6: 20, catatan: 'PSAS s.d. 5 Des; Rapor 23 Des; CB 24 Des; Natal 25 Des; LS1 26 Des–2 Jan' },
+      { bulan: 'Januari 2027', sem: 'Genap', h5: 19, h6: 23, catatan: 'Tahun Baru 1 Jan; masuk Genap 4 Jan; Isra Mi\'raj 5 Jan' },
+      { bulan: 'Februari 2027', sem: 'Genap', h5: 17, h6: 20, catatan: 'Imlek 6 Feb; perkiraan awal puasa (KPP) 8–10 Feb' },
+      { bulan: 'Maret 2027', sem: 'Genap', h5: 14, h6: 17, catatan: 'Nyepi 9 Mar; Idul Fitri 10–11 Mar; CB 12–17 Mar; Wafat Isa Almasih 26 Mar' },
+      { bulan: 'April 2027', sem: 'Genap', h5: 22, h6: 26, catatan: 'Perkiraan TKA & awal PSAJ (26 Apr–8 Mei)' },
+      { bulan: 'Mei 2027', sem: 'Genap', h5: 18, h6: 22, catatan: 'Buruh 1 Mei; Kenaikan 6 Mei; Idul Adha 17 Mei; Waisak 20 Mei; PSAT 24 Mei–4 Jun' },
+      { bulan: 'Juni 2027', sem: 'Genap', h5: 12, h6: 15, catatan: 'Lahir Pancasila 1 Jun; 1 Muharram 6 Jun; Kelulusan 7 Jun; Rapor 18/19 Jun; LS2 21 Jun–10 Jul' }
+    ],
+    agendaUtama: [
+      { tgl: '13 Juli 2026', ket: 'Hari Pertama Masuk Sekolah Tahun Ajaran 2026/2027' },
+      { tgl: '13–17 Juli 2026', ket: 'Kegiatan MPLS Jenjang Pendidikan Dasar (SMP)' },
+      { tgl: '17 & 25 Agustus 2026', ket: 'Upacara HUT RI & Libur Maulid Nabi Muhammad SAW 1448 H' },
+      { tgl: '1–3 Oktober 2026', ket: 'Kegiatan Tengah Semester (KTS) Gasal (3 hari)' },
+      { tgl: '23 Nov – 5 Des 2026', ket: 'Penilaian Sumatif Akhir Semester (PSAS) Gasal' },
+      { tgl: '23 Desember 2026', ket: 'Penyerahan Rapor Semester Gasal (5 & 6 hari sekolah)' },
+      { tgl: '26 Des 2026 – 2 Jan 2027', ket: 'Libur Akhir Semester Gasal' },
+      { tgl: '4 Januari 2027', ket: 'Hari Pertama Masuk Semester Genap' },
+      { tgl: '8–10 Februari 2027', ket: 'Perkiraan Libur / Kegiatan Permulaan Puasa Ramadhan 1448 H' },
+      { tgl: '9–17 Maret 2027', ket: 'Nyepi, Idul Fitri 1448 H, & Cuti Bersama Hari Raya' },
+      { tgl: '26 Apr – 8 Mei 2027', ket: 'Perkiraan Penilaian Sumatif Akhir Jenjang (PSAJ) & TKA' },
+      { tgl: '24 Mei – 4 Juni 2027', ket: 'Penilaian Sumatif Akhir Tahun (PSAT)' },
+      { tgl: '7 Juni 2027', ket: 'Pengumuman Kelulusan' },
+      { tgl: '18 / 19 Juni 2027', ket: 'Penyerahan Rapor Genap (5 hari: 18 Jun / 6 hari: 19 Jun)' },
+      { tgl: '21 Juni – 10 Juli 2027', ket: 'Libur Akhir Semester Genap / Akhir Tahun Ajaran' }
     ]
   };
 
@@ -1158,6 +1285,148 @@
       }
     } catch (_) {}
     return false;
+  }
+
+  const BANK_MATERI_KEY = 'perangkat_ajar_bank_materi_v1';
+
+  function getMateriStorageKey(mapel, faseKelas) {
+    const m = String(mapel || state.identitas?.mapel || 'Umum').trim().toLowerCase().replace(/\s+/g, ' ');
+    const k = String(faseKelas || state.identitas?.faseKelas || 'Kelas VII').trim().toLowerCase().replace(/\s+/g, ' ');
+    return `${m}__${k}`;
+  }
+
+  function loadSavedMateriBank() {
+    try {
+      const raw = localStorage.getItem(BANK_MATERI_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  function saveSavedMateriBank(bank) {
+    try {
+      localStorage.setItem(BANK_MATERI_KEY, JSON.stringify(bank));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function formatSavedTime(iso) {
+    if (!iso) return '';
+    try {
+      const d = new Date(iso);
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function renderSavedMateriPicker(preferredKey) {
+    const sel = document.getElementById('select-saved-materi');
+    const badge = document.getElementById('saved-materi-count');
+    const btnLoad = document.getElementById('btn-load-saved-materi');
+    const btnDel = document.getElementById('btn-delete-saved-materi');
+    if (!sel) return;
+
+    const bank = loadSavedMateriBank();
+    const entries = Object.entries(bank)
+      .filter(([, v]) => v && Array.isArray(v.materiList))
+      .sort((a, b) => String(b[1].savedAt || '').localeCompare(String(a[1].savedAt || '')));
+
+    if (badge) badge.textContent = `${entries.length} Tersimpan`;
+    const currentVal = preferredKey || sel.value || getMateriStorageKey();
+
+    if (entries.length === 0) {
+      sel.innerHTML = `<option value="">-- Belum ada materi tersimpan --</option>`;
+      if (btnLoad) btnLoad.disabled = true;
+      if (btnDel) btnDel.disabled = true;
+      return;
+    }
+
+    sel.innerHTML = entries.map(([key, item]) => {
+      const tgl = formatSavedTime(item.savedAt);
+      const label = `${item.mapel || 'Mapel'} — ${item.faseKelas || 'Kelas'} (${item.materiList.length} Bab${tgl ? ' • ' + tgl : ''})`;
+      return `<option value="${esc(key)}">${esc(label)}</option>`;
+    }).join('');
+
+    if (entries.some(([k]) => k === currentVal)) {
+      sel.value = currentVal;
+    }
+    if (btnLoad) btnLoad.disabled = false;
+    if (btnDel) btnDel.disabled = false;
+  }
+
+  function saveCurrentMateriToBank(silent = false) {
+    if (!Array.isArray(state.materiList) || state.materiList.length === 0) {
+      if (!silent) showToast('Belum ada materi untuk disimpan. Isi manual atau upload Excel terlebih dahulu.', 'warning');
+      return false;
+    }
+    const mapel = String(state.identitas?.mapel || 'Umum').trim();
+    const faseKelas = String(state.identitas?.faseKelas || 'Fase D').trim();
+    const key = getMateriStorageKey(mapel, faseKelas);
+    const bank = loadSavedMateriBank();
+    bank[key] = {
+      mapel,
+      faseKelas,
+      semester: state.identitas?.semester || 'Ganjil',
+      cpMapel: state.cpMapel || mapel,
+      savedAt: new Date().toISOString(),
+      materiList: JSON.parse(JSON.stringify(state.materiList))
+    };
+    const ok = saveSavedMateriBank(bank);
+    state.materiMapel = mapel;
+    saveLocal();
+    renderSavedMateriPicker(key);
+    if (!silent) {
+      if (ok) {
+        showToast(`${state.materiList.length} materi untuk ${mapel} (${faseKelas}) berhasil disimpan & siap dipanggil kembali!`, 'success');
+      } else {
+        showToast('Gagal menyimpan ke browser (penyimpanan penuh atau diblokir).', 'error');
+      }
+    }
+    return ok;
+  }
+
+  function loadSavedMateriFromBank(key) {
+    const bank = loadSavedMateriBank();
+    const item = bank[key];
+    if (!item || !Array.isArray(item.materiList) || item.materiList.length === 0) {
+      showToast('Pilih salah satu materi tersimpan terlebih dahulu.', 'warning');
+      return;
+    }
+    state.materiList = JSON.parse(JSON.stringify(item.materiList));
+    state.materiMapel = item.mapel || state.identitas?.mapel || '';
+    const activeSem = normSemester(state.identitas?.semester);
+    const activeItems = state.materiList.filter(m => m.semester === activeSem);
+    state.soalConfig.selectedTpIds = (activeItems.length ? activeItems : state.materiList).map(m => m.id);
+    showDraftTPEditor = false;
+
+    reconcileInterconnections();
+    generateSoalHOTS(true);
+    saveLocal();
+    renderMateriForm();
+    renderOutput();
+    showToast(`${state.materiList.length} materi tersimpan (${item.mapel} — ${item.faseKelas}) berhasil dipanggil. Prota, Promes, Jurnal & Soal diperbarui!`, 'success');
+  }
+
+  function deleteSavedMateriFromBank(key) {
+    const bank = loadSavedMateriBank();
+    const item = bank[key];
+    if (!item) return;
+    confirmAction(
+      'Hapus Materi Tersimpan?',
+      `Hapus data materi "${item.mapel} — ${item.faseKelas}" (${item.materiList?.length || 0} Bab) dari penyimpanan browser?`,
+      () => {
+        delete bank[key];
+        saveSavedMateriBank(bank);
+        renderSavedMateriPicker();
+        showToast(`Materi tersimpan "${item.mapel} — ${item.faseKelas}" berhasil dihapus.`, 'info');
+      }
+    );
   }
 
   function showToast(msg, type = 'info') {
@@ -1496,6 +1765,7 @@
     if (badgeMateri) {
       badgeMateri.textContent = `${state.materiList.length} Bab`;
     }
+    renderSavedMateriPicker();
     const container = document.getElementById('materi-list');
     if (state.materiList.length === 0) {
       container.innerHTML = `<div class="text-center text-xs text-slate-400 py-4 border border-dashed rounded-lg">Belum ada materi pokok. Klik "+ Materi".</div>`;
@@ -1843,7 +2113,7 @@
             <td class="text-center text-rose-700">${stats.totalNe}</td>
             <td class="text-center text-emerald-700">${stats.totalEff}</td>
             <td class="text-center">${stats.totalJpEff}</td>
-            <td class="text-[11px] font-normal">Basis: Kaldik Jatim 2026/2027 (Kep. Kadisdik Jatim No. 400.3/2876/101.1/2026)</td>
+            <td class="text-[11px] font-normal">Basis: Kaldik Kab. Malang 2026/2027 (Kep. Kadisdik No. 400.3.1/048/KEP/35.07.301/2026) &amp; Kaldik Jatim</td>
           </tr>
         </tbody>
       </table>
@@ -4607,13 +4877,164 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     `;
   }
 
+  function renderTab12() {
+    const id = state.identitas;
+    const is6 = state.sistemHari === '6';
+    const data = KALDIK_MALANG_2026_2027;
+    const sum = is6 ? data.ringkasan.hari6 : data.ringkasan.hari5;
+    const gRows = data.hariEfektifBulanan.filter(r => r.sem === 'Ganjil');
+    const nRows = data.hariEfektifBulanan.filter(r => r.sem === 'Genap');
+    const renderRows = (rows, semLabel, totalH) => rows.map((r, i) => `
+      <tr>
+        <td class="text-center">${i + 1}</td>
+        <td class="font-medium">${esc(r.bulan)}</td>
+        <td class="text-center">${semLabel}</td>
+        <td class="text-center font-semibold ${!is6 ? 'bg-emerald-50 text-emerald-800' : ''}">${r.h5}</td>
+        <td class="text-center font-semibold ${is6 ? 'bg-emerald-50 text-emerald-800' : ''}">${r.h6}</td>
+        <td class="text-[11px]">${esc(r.catatan)}</td>
+      </tr>
+    `).join('') + `
+      <tr class="bg-slate-100 font-bold">
+        <td colspan="3" class="text-right">Jumlah Hari Efektif ${semLabel}</td>
+        <td class="text-center">${totalH.h5}</td>
+        <td class="text-center">${totalH.h6}</td>
+        <td class="text-[11px] font-normal">${semLabel === 'Ganjil' ? 'Termasuk KTS Gasal (3 hari)' : 'Tahun Ajaran 2026/2027'}</td>
+      </tr>
+    `;
+
+    return `
+      ${buildKopHTML()}
+      <div class="text-center mb-4">
+        <h2 class="text-lg font-bold text-navy-900 uppercase">ANALISIS KALENDER AKADEMIK TAHUN AJARAN ${esc(id.tapel)}</h2>
+        <p class="text-xs text-slate-600">${esc(data.dasarHukum)} • Ditetapkan ${esc(data.penetapan)}</p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+        <div class="p-3 rounded-lg bg-navy-50 border border-navy-200 text-center">
+          <div class="text-[11px] text-slate-600 font-medium">Sistem Aktif</div>
+          <div class="text-xl font-extrabold text-navy-900">${is6 ? '6 Hari' : '5 Hari'}</div>
+        </div>
+        <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-center">
+          <div class="text-[11px] text-emerald-700 font-medium">Efektif Ganjil</div>
+          <div class="text-xl font-extrabold text-emerald-700">${sum.ganjil} Hari</div>
+        </div>
+        <div class="p-3 rounded-lg bg-sky-50 border border-sky-200 text-center">
+          <div class="text-[11px] text-sky-700 font-medium">Efektif Genap</div>
+          <div class="text-xl font-extrabold text-sky-700">${sum.genap} Hari</div>
+        </div>
+        <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-center">
+          <div class="text-[11px] text-amber-800 font-medium">Total 1 Tahun + KTS</div>
+          <div class="text-xl font-extrabold text-amber-700">${sum.total} + ${sum.kts}</div>
+        </div>
+      </div>
+
+      <h3 class="text-xs font-bold uppercase tracking-wider text-navy-900 mb-2">A. Rekapitulasi Hari Efektif Sekolah per Bulan (5 Hari vs 6 Hari Belajar)</h3>
+      <table class="doc-table mb-4">
+        <thead>
+          <tr>
+            <th class="w-10">No</th>
+            <th class="w-32">Bulan</th>
+            <th class="w-20">Semester</th>
+            <th class="w-20">5 Hari</th>
+            <th class="w-20">6 Hari</th>
+            <th class="text-left">Agenda / Libur Penting</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${renderRows(gRows, 'Ganjil', { h5: 115, h6: 136 })}
+          ${renderRows(nRows, 'Genap', { h5: 102, h6: 123 })}
+          <tr class="bg-navy-50 font-bold text-navy-900">
+            <td colspan="3" class="text-right">TOTAL SATU TAHUN AJARAN</td>
+            <td class="text-center">217</td>
+            <td class="text-center">259</td>
+            <td class="text-[11px] font-normal">Di luar KTS (3 hari) &amp; libur semester/hari besar</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 class="text-xs font-bold uppercase tracking-wider text-navy-900 mb-2">B. Analisis Tanggal Penting &amp; Jadwal Evaluasi Resmi</h3>
+      <table class="doc-table mb-4">
+        <thead>
+          <tr>
+            <th class="w-10">No</th>
+            <th class="w-44">Tanggal / Rentang</th>
+            <th class="text-left">Uraian Kegiatan Akademik</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${data.agendaUtama.map((a, i) => `
+            <tr>
+              <td class="text-center">${i + 1}</td>
+              <td class="font-medium">${esc(a.tgl)}</td>
+              <td>${esc(a.ket)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+
+      <p class="text-[11px] text-slate-600 mb-3"><strong>Catatan Kepatuhan:</strong> Alokasi jam tatap muka SMP reguler 40 menit/JP dan bulan Ramadhan 35 menit/JP dengan beban belajar minimal 36 minggu efektif per tahun ajaran. Pengesahan asli oleh ${esc(data.pejabat)}.</p>
+      ${buildSignatureHTML()}
+    `;
+  }
+
+  function loadEmbeddedMateriRef() {
+    const mapelAktif = String(state.identitas?.mapel || '').trim();
+    const matchKey = Object.keys(EMBEDDED_MATERI_REF).find(k =>
+      k.toLowerCase() === mapelAktif.toLowerCase() ||
+      (k === 'Bahasa Jawa (Muatan Lokal)' && mapelAktif.toLowerCase().includes('jawa')) ||
+      (k === 'Seni Musik' && mapelAktif.toLowerCase().includes('musik'))
+    );
+    const chosenKey = matchKey || 'Seni Musik';
+    const ref = EMBEDDED_MATERI_REF[chosenKey];
+    if (!ref) return;
+
+    confirmAction(
+      `Muat Referensi ATP ${chosenKey}?`,
+      `Aplikasi akan memuat ${ref.items.length} materi pokok & rumusan TP bawaan (${ref.kelas}) untuk "${chosenKey}" serta menyesuaikan identitas mapel & CP otomatis. Lanjutkan?`,
+      () => {
+        state.identitas.mapel = chosenKey;
+        if (!state.identitas.faseKelas || /VII/i.test(state.identitas.faseKelas)) {
+          state.identitas.faseKelas = 'Fase D / Kelas VIII';
+        }
+        applyAutoCPForMapel(chosenKey, true);
+        const cpList = state.cpList || [];
+        state.materiList = ref.items.map((it, idx) => {
+          const cpMatch = cpList.find(c => (c.elemen || '').toLowerCase().includes(it.elemen.split('(')[0].trim().toLowerCase())) || cpList[0];
+          return {
+            id: uid(),
+            semester: it.semester,
+            bab: it.bab || `Bab ${idx + 1}`,
+            judul: it.judul,
+            cpId: cpMatch ? cpMatch.id : '',
+            jp: it.jp,
+            pertemuan: it.pertemuan,
+            dimensi: Array.isArray(it.dimensi) ? it.dimensi : ['Penalaran kritis', 'Kreativitas'],
+            customTp: it.tp || ''
+          };
+        });
+        state.materiMapel = chosenKey;
+        const activeSem = normSemester(state.identitas.semester);
+        const activeItems = state.materiList.filter(m => m.semester === activeSem);
+        state.soalConfig.selectedTpIds = (activeItems.length ? activeItems : state.materiList).map(m => m.id);
+        showDraftTPEditor = false;
+
+        reconcileInterconnections();
+        generateSoalHOTS(true);
+        saveCurrentMateriToBank(true);
+        renderAllForms();
+        renderOutput();
+        showToast(`${ref.items.length} materi ATP bawaan ${chosenKey} (${ref.kelas}) berhasil dimuat & disinkronkan ke Prota, Promes, Jurnal, dan Soal!`, 'success');
+      }
+    );
+  }
+
   function renderOutput() {
     reconcileInterconnections();
     renderConnectionBar();
     const area = document.getElementById('output-area');
     const renderers = {
       1: renderTab1, 2: renderTab2, 3: renderTab3, 4: renderTab4, 5: renderTab5,
-      6: renderTab6, 7: renderTab7, 8: renderTab8, 9: renderTab9, 10: renderTab10, 11: renderTab11
+      6: renderTab6, 7: renderTab7, 8: renderTab8, 9: renderTab9, 10: renderTab10, 11: renderTab11, 12: renderTab12
     };
     area.innerHTML = (renderers[state.activeTab] || renderTab1)();
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -5056,7 +5477,7 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
 
         reconcileInterconnections();
         generateSoalHOTS(true);
-        saveLocal();
+        saveCurrentMateriToBank(true);
         renderMateriForm();
         renderOutput();
 
@@ -5803,6 +6224,18 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     document.getElementById('input-upload-materi').addEventListener('change', (e) => {
       if (e.target.files[0]) handleImportMateri(e.target.files[0]);
       e.target.value = '';
+    });
+    document.getElementById('btn-load-ref-atp').addEventListener('click', loadEmbeddedMateriRef);
+    document.getElementById('btn-save-materi').addEventListener('click', () => saveCurrentMateriToBank(false));
+    document.getElementById('btn-save-materi-manual').addEventListener('click', () => saveCurrentMateriToBank(false));
+    document.getElementById('btn-load-saved-materi').addEventListener('click', () => {
+      const sel = document.getElementById('select-saved-materi');
+      if (sel && sel.value) loadSavedMateriFromBank(sel.value);
+      else showToast('Pilih salah satu materi tersimpan terlebih dahulu.', 'warning');
+    });
+    document.getElementById('btn-delete-saved-materi').addEventListener('click', () => {
+      const sel = document.getElementById('select-saved-materi');
+      if (sel && sel.value) deleteSavedMateriFromBank(sel.value);
     });
     document.getElementById('chk-auto-cp').addEventListener('change', (e) => {
       state.autoFillCP = e.target.checked;
