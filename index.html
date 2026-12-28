@@ -32,6 +32,25 @@
   </script>
   <style>
     body { font-family: 'Inter', system-ui, sans-serif; }
+    /* Responsiveness enhancements */
+    @media (max-width: 1023px) {
+      #input-panel { width: 100% !important; max-width: 100% !important; }
+      .form-sec-btn { min-width: 72px; font-size: 10px; padding: 0.4rem 0.5rem; }
+      #tab-nav .tab-btn { font-size: 11px; padding: 0.4rem 0.65rem; white-space: nowrap; }
+      header .max-w-\\[1600px\\] { gap: 0.5rem; }
+    }
+    @media (max-width: 640px) {
+      header h1 { font-size: 0.8rem; line-height: 1.2; }
+      header p { font-size: 0.65rem; }
+      #banner-warning { font-size: 0.65rem; }
+      .doc-table { font-size: 0.7rem; }
+      #connection-bar { font-size: 10px; }
+      #btn-sinkron-semua span.label-full { display: none; }
+      #btn-sinkron-semua span.label-short { display: inline; }
+    }
+    #btn-sinkron-semua span.label-short { display: none; }
+    .touch-target { min-height: 36px; min-width: 36px; }
+
     .doc-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
     .doc-table th, .doc-table td { border: 1px solid #cbd5e1; padding: 6px 8px; vertical-align: top; }
     .doc-table thead th { background-color: #142f48; color: #ffffff; font-weight: 600; text-align: center; }
@@ -88,9 +107,16 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-sinkron-semua" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm touch-target" title="Satu klik: muat CP resmi, bangun TP/ATP dari CP+Materi, selaraskan JP Prota/Promes ke Minggu Efektif Kaldik, sinkron jurnal & soal">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="label-full">Sinkron Semua Fitur</span>
+          <span class="label-short">Sinkron</span>
+        </button>
+
         <button id="btn-simulasi" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition shadow-sm">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-          <span>Isi Contoh Data Simulasi</span>
+          <span class="hidden sm:inline">Isi Contoh Data Simulasi</span>
+          <span class="sm:hidden">Simulasi</span>
         </button>
 
         <div class="flex items-center gap-1.5">
@@ -198,7 +224,7 @@
   <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- MAIN WORKSPACE -->
-  <div class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-4 flex flex-col lg:flex-row gap-4">
+  <div class="flex-1 max-w-[1600px] w-full mx-auto px-2 sm:px-4 py-3 sm:py-4 flex flex-col lg:flex-row gap-3 sm:gap-4">
 
     <!-- PANEL INPUT DATA TERINTEGRASI -->
     <aside id="input-panel" class="no-print w-full lg:w-[440px] xl:w-[470px] shrink-0 space-y-3">
@@ -475,9 +501,9 @@
           <div id="cp-list" class="space-y-2.5 max-h-[260px] overflow-y-auto pr-1"></div>
           <div class="mt-2.5 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 space-y-1.5">
             <button id="btn-panel3-gen-draft-tp" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Bantu Hasilkan Draf TP &amp; ATP dari CP
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Draf TP &amp; ATP dari CP (opsional tinjau)
             </button>
-            <p class="text-[10px] text-emerald-900 leading-tight text-center">Tinjau/edit draf di <strong>Tab 4</strong>, lalu klik <strong>Simpan TP</strong> agar materi otomatis masuk ke <strong>Prota &amp; Promes</strong> sesuai semester.</p>
+            <p class="text-[10px] text-emerald-900 leading-tight text-center">Lebih cepat: gunakan tombol <strong>Sinkron Semua Fitur</strong> di header. TP/ATP hanya dari kata kerja CP resmi + materi Anda; JP Prota/Promes = Minggu Efektif Kaldik.</p>
           </div>
         </div>
 
@@ -2355,7 +2381,7 @@
           <div>
             <strong>Ketidaksesuaian Terdeteksi:</strong> CP aktif berasal dari <strong>${esc(detectMapelFromCPList() || id.mapel)}</strong>, namun sebagian Materi Pokok masih berasal dari mapel lain (mis. sisa Simulasi Seni Musik).
           </div>
-          <button type="button" id="btn-tab4-fix-mismatch" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-sm transition">⚡ Sinkronkan Materi, TP, Prota, Promes &amp; Soal ke ${esc(detectMapelFromCPList() || id.mapel)}</button>
+          <button type="button" id="btn-tab4-fix-mismatch" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-sm transition">⚡ Sinkron Semua ke ${esc(detectMapelFromCPList() || id.mapel)}</button>
         </div>` : ''}
       <table class="doc-table">
         <thead>
@@ -2570,7 +2596,7 @@
           <strong>Sinkronisasi JP:</strong> Minggu Efektif = <strong>${stats.totalJpEff} JP</strong> • Total JP Promes = <strong>${totalMateriJp} JP</strong>
           ${isMatched ? ' <span class="font-bold text-emerald-700">✓ SESUAI</span>' : ` <span class="font-bold text-rose-700">(Selisih ${totalMateriJp - stats.totalJpEff > 0 ? '+' : ''}${totalMateriJp - stats.totalJpEff} JP)</span>`}
         </div>
-        ${!isMatched && materiSem.length > 0 ? `<button id="btn-sync-jp-promes" type="button" class="px-3 py-1 rounded-lg bg-navy-800 hover:bg-navy-700 text-white font-semibold text-[11px] shadow-sm">Selaraskan JP dengan Minggu Efektif (${stats.totalJpEff} JP)</button>` : ''}
+        ${!isMatched && materiSem.length > 0 ? `<button id="btn-sync-jp-promes" type="button" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] shadow-sm">Sinkron Semua (JP → ${stats.totalJpEff} JP Minggu Efektif)</button>` : ''}
       </div>
 
       <div class="overflow-x-auto print-no-scroll">
@@ -4902,6 +4928,66 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     }
   }
 
+  /**
+   * Satu pintu sinkronisasi seluruh fitur.
+   * - Muat CP resmi verbatim dari Bank CP sesuai Mapel (tanpa mengarang).
+   * - Jika materi kosong / tidak cocok mapel: bangun materi & TP dari klausul CP resmi.
+   * - Jika materi sudah diisi guru: pertahankan, tautkan ke CP, turunkan TP/ATP.
+   * - JP Prota/Promes diselaraskan ke Minggu Efektif Kaldik (Kab. Malang / Jatim 2026/2027).
+   * - Soal STS/SAS & jurnal disesuaikan ke TP semester aktif.
+   */
+  function syncAllFeatures(opts = {}) {
+    const silent = !!opts.silent;
+    const forceRegenMateri = !!opts.forceRegenMateri;
+    const id = state.identitas || {};
+    const mapel = String(id.mapel || '').trim();
+    if (!mapel) {
+      if (!silent) showToast('Isi Nama Mata Pelajaran di tab Identitas terlebih dahulu.', 'warning');
+      return false;
+    }
+
+    // 1) CP resmi dari bank (verbatim) — tidak mengarang teks CP
+    const cpLoaded = applyAutoCPForMapel(mapel, true);
+    if (!cpLoaded && (state.cpList || []).filter(c => (c.teks || '').trim()).length === 0) {
+      if (!silent) showToast('CP resmi untuk mapel ini belum ada di Bank CP. Tempel teks CP resmi di Panel 3 atau Upload CP.', 'warning');
+      // lanjutkan jika sudah ada CP manual
+      if ((state.cpList || []).filter(c => (c.teks || '').trim()).length === 0) return false;
+    }
+
+    // 2) Materi: regenerate hanya jika kosong, mismatch, atau diminta paksa
+    const needMateri = forceRegenMateri
+      || !(state.materiList || []).length
+      || hasMateriMismatchWithCP();
+    if (needMateri && (state.cpList || []).some(c => (c.teks || '').trim())) {
+      generateMateriFromCP(true, true);
+    } else {
+      // tautkan cpId & pastikan semester normal
+      reconcileInterconnections();
+    }
+
+    // 3) JP Prota/Promes = Minggu Efektif Kaldik (Ganjil & Genap)
+    syncMateriJpToEfektif(true, 'Ganjil');
+    syncMateriJpToEfektif(true, 'Genap');
+    syncMateriJpToEfektif(true, normSemester(id.semester));
+
+    // 4) Soal & koneksi
+    generateSoalHOTS(true);
+    reconcileInterconnections();
+
+    renderAllForms();
+    renderOutput();
+    if (!silent) {
+      const stats = getKaldikStats(normSemester(id.semester));
+      const materiN = (state.materiList || []).length;
+      const tpN = (typeof buildTPList === 'function' ? buildTPList(null) : []).length;
+      showToast(
+        `Sinkron selesai: CP resmi + ${materiN} materi → ${tpN} TP/ATP → Prota/Promes (${stats.totalJpEff || 0} JP minggu efektif) + soal semester aktif.`,
+        'success'
+      );
+    }
+    return true;
+  }
+
   function reconcileInterconnections() {
     // 0. Normalisasi label semester agar konsisten ('Ganjil' / 'Genap')
     state.identitas.semester = normSemester(state.identitas.semester);
@@ -5001,25 +5087,17 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
 
     const cpMateriMismatch = hasMateriMismatchWithCP();
     const cpDetectedMapel = detectMapelFromCPList() || state.identitas.mapel || 'CP aktif';
-    let fixActions = '';
-    if (cpMateriMismatch) {
-      fixActions += actionPill('btn-conn-fix-mismatch', `⚠ Materi ≠ CP (${cpDetectedMapel}) — Sinkronkan Ulang!`, 'bg-rose-600 text-white hover:bg-rose-700');
-    }
-    if (materiSem.length === 0 && materiOther.length > 0) {
-      fixActions += actionPill('btn-conn-switch-sem', `⇄ Pindah ke ${otherSem}`, 'bg-navy-800 text-white hover:bg-navy-900');
-    }
-    if (materiSem.length === 0 && cpTotal > 0) {
-      fixActions += actionPill('btn-conn-auto-materi', '⚡ Hubungkan CP → Materi/TP', 'bg-emerald-600 text-white hover:bg-emerald-700');
-    } else if (materiSem.length > 0 && !promesOk) {
-      fixActions += actionPill('btn-conn-sync-jp', '⚡ Sinkronkan JP Promes', 'bg-amber-600 text-white hover:bg-amber-700');
-    }
-    if (soalStale > 0 && tpSem.length > 0) {
-      fixActions += actionPill('btn-conn-resync-soal', '⚡ Sinkronkan Soal ke TP', 'bg-indigo-600 text-white hover:bg-indigo-700');
-    }
+        const needsSync = hasMateriMismatchWithCP()
+      || (materiSem.length === 0 && cpTotal > 0)
+      || (materiSem.length > 0 && !promesOk)
+      || (soalStale > 0 && tpSem.length > 0);
+    const semesterHint = (materiSem.length === 0 && materiOther.length > 0)
+      ? `<button type="button" data-jump-tab="0" id="btn-conn-switch-sem" class="ml-1 px-2 py-0.5 rounded bg-navy-800 text-white text-[10px] font-semibold hover:bg-navy-900">⇄ Pindah ke ${otherSem}</button>`
+      : '';
 
     bar.innerHTML = `
-      <div class="flex flex-wrap items-center gap-1.5">
-        <span class="font-bold text-navy-900 mr-1 inline-flex items-center gap-1"><i data-lucide="link-2" class="w-3.5 h-3.5 text-emerald-600"></i>Koneksi (${sem}):</span>
+      <div class="flex flex-wrap items-center gap-1.5 w-full">
+        <span class="font-bold text-navy-900 mr-1 inline-flex items-center gap-1 shrink-0"><i data-lucide="link-2" class="w-3.5 h-3.5 text-emerald-600"></i>Koneksi (${sem}):</span>
         ${pill(4, 'CP', `${cpCount}/${cpTotal}`, cpCount > 0 ? 'ok' : 'warn')}
         ${arrow}
         ${pill(5, 'Materi', materiLabel, materiSem.length > 0 ? 'ok' : 'warn')}
@@ -5032,13 +5110,19 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
         ${arrow}
         ${pill(7, 'Jurnal', `${jurnalPertemuan}x`, jurnalPertemuan > 0 ? 'ok' : 'neutral')}
         ${arrow}
-        ${pill(11, 'Soal', soalStale > 0 ? `${soalList.length} (${soalStale} perlu sinkron)` : `${soalList.length}`, soalOk ? 'ok' : (soalList.length > 0 ? 'warn' : 'neutral'))}
+        ${pill(11, 'Soal', soalStale > 0 ? `${soalList.length}*` : `${soalList.length}`, soalOk ? 'ok' : (soalList.length > 0 ? 'warn' : 'neutral'))}
         ${arrow}
         ${pill(9, 'Siswa', `${siswaCount}`, siswaCount > 0 ? 'ok' : 'neutral')}
         ${hasConflict ? pill(3, 'Jadwal', `${conflictMsgs.length} bentrok!`, 'err') : ''}
-        ${fixActions ? `<span class="ml-1 inline-flex flex-wrap items-center gap-1">${fixActions}</span>` : ''}
+        <span class="ml-auto inline-flex flex-wrap items-center gap-1.5">
+          ${semesterHint}
+          <button type="button" id="btn-conn-sync-all" class="px-2.5 py-1 rounded-lg ${needsSync ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-slate-700 hover:bg-slate-800'} text-white text-[10px] font-bold shadow-sm inline-flex items-center gap-1">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i> Sinkron Semua
+          </button>
+        </span>
       </div>
     `;
+    if (window.lucide) lucide.createIcons();
   }
 
   function renderTab12() {
@@ -5960,17 +6044,33 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     };
     Object.entries(fieldMap).forEach(([elId, key]) => {
       const el = document.getElementById(elId);
+      if (!el) return;
       const ev = el.tagName === 'SELECT' ? 'change' : 'input';
       el.addEventListener(ev, () => {
         state.identitas[key] = el.value;
-        if (key === 'semester') renderKaldikForm();
+        if (key === 'semester') {
+          renderKaldikForm();
+          // JP Promes mengikuti minggu efektif semester aktif
+          if ((state.materiList || []).length) {
+            syncMateriJpToEfektif(true, normSemester(el.value));
+          }
+        }
         if (key === 'faseKelas') {
           kaldikEditJenjang = getActiveKaldikJenjang(state.identitas.faseKelas);
           state.kaldikTidakEfektif = state.kaldikByJenjang[kaldikEditJenjang];
           renderKaldikForm();
         }
         if (key === 'mapel' && state.autoFillCP !== false) {
-          if (applyAutoCPForMapel(el.value, true)) return;
+          // Otomatis: CP resmi → materi/TP/ATP/Prota/Promes (JP = minggu efektif)
+          if (String(el.value || '').trim()) {
+            syncAllFeatures({ silent: true });
+            return;
+          }
+        }
+        if (key === 'jpMinggu' || key === 'menitJp') {
+          if ((state.materiList || []).length) {
+            syncMateriJpToEfektif(true);
+          }
         }
         renderOutput();
       });
@@ -6246,7 +6346,7 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
         if (val.trim()) setGeminiKey(val);
         generateSoalWithGeminiAI();
       } else if (e.target.closest('#btn-sync-jp-promes')) {
-        syncMateriJpToEfektif(false);
+        syncAllFeatures({ silent: false });
       } else if (e.target.closest('#btn-shuffle-soal')) {
         if (!state.soalList || state.soalList.length === 0) {
           showToast('Belum ada soal untuk diacak.', 'warning');
@@ -6356,13 +6456,20 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     });
 
     // Toolbar buttons
+    const btnSinkron = document.getElementById('btn-sinkron-semua');
+    if (btnSinkron) {
+      btnSinkron.addEventListener('click', () => {
+        syncAllFeatures({ forceRegenMateri: false });
+      });
+    }
+
     document.getElementById('btn-simulasi').addEventListener('click', () => {
       state = createSimulasiState();
       syncMateriJpToEfektif(true, state.identitas.semester);
       generateSoalHOTS(true);
       renderAllForms();
       renderOutput();
-      showToast('Data simulasi SMP Negeri 2 Kalipare dimuat. Jangan lupa ganti CP dengan kutipan resmi!', 'warning');
+      showToast('Data simulasi SMP Negeri 2 Kalipare dimuat. MODE SIMULASI — ganti CP dengan kutipan resmi sebelum digunakan!', 'warning');
     });
 
     document.getElementById('btn-export-excel-all').addEventListener('click', exportAllExcel);
@@ -6509,12 +6616,8 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
   const connBar = document.getElementById('connection-bar');
   if (connBar) {
     connBar.addEventListener('click', (e) => {
-      if (e.target.closest('#btn-conn-fix-mismatch')) {
-        generateMateriFromCP(true, false);
-        return;
-      }
-      if (e.target.closest('#btn-conn-auto-materi')) {
-        generateMateriFromCP(false, false);
+      if (e.target.closest('#btn-conn-sync-all')) {
+        syncAllFeatures({ forceRegenMateri: hasMateriMismatchWithCP() });
         return;
       }
       if (e.target.closest('#btn-conn-switch-sem')) {
@@ -6523,18 +6626,10 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
         syncIdentitasInputs();
         renderKaldikForm();
         renderMateriForm();
+        // Auto-selaraskan JP ke minggu efektif semester baru
+        syncMateriJpToEfektif(true, nextSem);
         renderOutput();
-        showToast(`Berpindah ke Semester ${nextSem}.`, 'success');
-        return;
-      }
-      if (e.target.closest('#btn-conn-sync-jp')) {
-        syncMateriJpToEfektif(false);
-        return;
-      }
-      if (e.target.closest('#btn-conn-resync-soal')) {
-        generateSoalHOTS(true);
-        renderOutput();
-        showToast('Soal STS/SAS disinkronkan ulang ke TP/ATP semester aktif!', 'success');
+        showToast(`Berpindah ke Semester ${nextSem}. JP Promes diselaraskan ke Minggu Efektif.`, 'success');
         return;
       }
       const btn = e.target.closest('[data-jump-tab]');
@@ -6548,7 +6643,7 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
   const outputAreaEl = document.getElementById('output-area');
   outputAreaEl.addEventListener('click', (e) => {
     if (e.target.closest('#btn-tab4-fix-mismatch')) {
-      generateMateriFromCP(true, false);
+      syncAllFeatures({ forceRegenMateri: true });
     } else if (e.target.closest('#btn-auto-materi-from-cp') || e.target.closest('#btn-tab4-gen-draft-tp')) {
       buildDraftTPFromCP();
     } else if (e.target.closest('#btn-draft-tp-save')) {
