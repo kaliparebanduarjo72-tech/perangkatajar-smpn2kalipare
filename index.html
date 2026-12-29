@@ -1919,6 +1919,32 @@
     `;
   }
 
+  function buildTabIdentityHTML() {
+    const id = state.identitas;
+    return `
+      <table class="w-full text-xs mb-4 border border-slate-300 rounded overflow-hidden bg-slate-50/70">
+        <tbody>
+          <tr class="border-b border-slate-200">
+            <td class="px-2.5 py-1.5 font-semibold text-slate-700 w-44 whitespace-nowrap">Nama Sekolah</td>
+            <td class="px-1 py-1.5 w-3 text-center">:</td>
+            <td class="px-2.5 py-1.5 text-slate-900 font-medium">${esc(id.sekolah || '-')}</td>
+            <td class="px-2.5 py-1.5 font-semibold text-slate-700 w-44 whitespace-nowrap border-l border-slate-200">Kelas / Fase / Semester</td>
+            <td class="px-1 py-1.5 w-3 text-center">:</td>
+            <td class="px-2.5 py-1.5 text-slate-900 font-medium">${esc(id.faseKelas || '-')} / Semester ${esc(id.semester || '-')}</td>
+          </tr>
+          <tr>
+            <td class="px-2.5 py-1.5 font-semibold text-slate-700 whitespace-nowrap">Mata Pelajaran</td>
+            <td class="px-1 py-1.5 text-center">:</td>
+            <td class="px-2.5 py-1.5 text-slate-900 font-medium">${esc(id.mapel || '-')}</td>
+            <td class="px-2.5 py-1.5 font-semibold text-slate-700 whitespace-nowrap border-l border-slate-200">Tahun Pelajaran</td>
+            <td class="px-1 py-1.5 text-center">:</td>
+            <td class="px-2.5 py-1.5 text-slate-900 font-medium">${esc(id.tapel || '-')}</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
+  }
+
   // ===== RENDER FORM PANEL =====
   function syncIdentitasInputs() {
     const id = state.identitas;
@@ -2310,6 +2336,7 @@
         <h2 class="text-lg font-bold text-navy-900 uppercase">RINCIAN MINGGU EFEKTIF &amp; JAM EFEKTIF</h2>
         <p class="text-xs text-slate-600">Semester ${esc(id.semester)} • Tahun Pelajaran ${esc(id.tapel)} • Sistem <strong>${esc(state.sistemHari)} Hari Belajar</strong> (${stats.hariEfektif} Hari Efektif)</p>
       </div>
+      ${buildTabIdentityHTML()}
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
         <div class="p-3 rounded-lg bg-navy-50 border border-navy-200 text-center">
@@ -2364,6 +2391,16 @@
           </tr>
         </tbody>
       </table>
+
+      <div class="mb-4 p-3 rounded-lg bg-amber-50/80 border border-amber-200 text-xs text-slate-800 space-y-1">
+        <div class="font-bold text-amber-900">Keterangan Perhitungan Jam Efektif Mata Pelajaran:</div>
+        <p>
+          Mata Pelajaran <strong>${esc(id.mapel || '-')}</strong>:
+          <strong>${Number(id.jpMinggu) || 2} JP/minggu</strong> &times; <strong>${stats.totalEff} minggu efektif</strong>
+          = <strong>${stats.totalJpEff} JP efektif</strong> per semester
+          <span class="text-slate-600">(${stats.totalJpEff} JP &times; ${Number(id.menitJp) || 40} menit/JP = <strong>${(stats.totalJpEff * (Number(id.menitJp) || 40)).toLocaleString('id-ID')} menit</strong> efektif)</span>.
+        </p>
+      </div>
       ${buildSignatureHTML()}
     `;
   }
@@ -2378,6 +2415,7 @@
         <h2 class="text-lg font-bold text-navy-900 uppercase">JADWAL MENGAJAR ANTI-BENTROK</h2>
         <p class="text-xs text-slate-600">Guru: ${esc(id.guruNama || '-')} • Tahun Pelajaran ${esc(id.tapel)} • Semester ${esc(id.semester)}</p>
       </div>
+      ${buildTabIdentityHTML()}
 
       <div class="mb-4 p-3 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2 ${hasConflict ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-emerald-50 border-emerald-300 text-emerald-800'}">
         <div class="font-bold flex items-center gap-2">
@@ -2434,6 +2472,11 @@
         <p class="text-xs text-slate-600">${esc(id.mapel)} • ${esc(id.faseKelas)} • Tahun Pelajaran ${esc(id.tapel)}</p>
       </div>
 
+      <div class="no-print mb-3 p-2.5 rounded-lg border ${state.cpList.length === 0 ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-sky-200 bg-sky-50/80 text-sky-950'} text-xs">
+        <strong>Validitas Data CP/ATP:</strong> ${state.cpList.length === 0
+          ? 'Belum ada teks CP Resmi yang dimasukkan. Masukkan CP resmi (verbatim dari Kepka BSKAP 046/H/KR/2025 atau sumber resmi lainnya) terlebih dahulu agar TP/ATP valid dan tidak mengada-ada.'
+          : 'Teks CP ditampilkan apa adanya (verbatim) dari input guru/Bank CP Resmi. Periksa kesesuaian rumusan TP &amp; materi dengan dokumen CP resmi yang Anda gunakan; aplikasi tidak mengarang data di luar input.'}
+      </div>
       ${state.cpList.length > 0 && !showDraftTPEditor ? `
         <div class="no-print mb-3 p-2.5 rounded-lg border border-emerald-200 bg-emerald-50/80 text-emerald-950 text-xs flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -2524,6 +2567,7 @@
         <h2 class="text-lg font-bold text-navy-900 uppercase">PROGRAM TAHUNAN (PROTA)</h2>
         <p class="text-xs text-slate-600">${esc(id.mapel)} • ${esc(id.faseKelas)} • Tahun Pelajaran ${esc(id.tapel)}</p>
       </div>
+      ${buildTabIdentityHTML()}
 
       <table class="doc-table">
         <thead>
@@ -2656,6 +2700,7 @@
         <h2 class="text-lg font-bold text-navy-900 uppercase">PROGRAM SEMESTER (PROMES)</h2>
         <p class="text-xs text-slate-600">${esc(id.mapel)} • ${esc(id.faseKelas)} • Semester ${esc(sem)} • TP ${esc(id.tapel)} • <span class="font-semibold text-navy-800">Kaldik ${esc(getKaldikJenjangLabel(getActiveKaldikJenjang()))}</span></p>
       </div>
+      ${buildTabIdentityHTML()}
 
       <div class="no-print mb-3 p-2.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2 ${isMatched ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-amber-50 border-amber-300 text-amber-900'}">
         <div>
@@ -2746,7 +2791,7 @@
           idx: pCounter,
           pertemuanKe: k,
           tanggal: `${dt.hari}, ${dt.formatted}`,
-          kelas: dt.kelas,
+          kelas: id.faseKelas || dt.kelas || '-', 
           kodeTp: tp.kode,
           materi: `${tp.bab}: ${tp.materi}`,
           aktivitas: k === 1 ? 'Pendahuluan, identifikasi awal, diskusi konsep inti (Memahami)' : 'Aplikatif/praktik kolaboratif, presentasi, dan refleksi akhir',
@@ -2763,6 +2808,7 @@
         <h2 class="text-lg font-bold text-navy-900 uppercase">JURNAL MENGAJAR HARIAN</h2>
         <p class="text-xs text-slate-600">${esc(id.mapel)} • ${esc(id.faseKelas)} • Semester ${esc(id.semester)} • TP ${esc(id.tapel)}</p>
       </div>
+      ${buildTabIdentityHTML()}
       <p class="no-print text-[11px] text-slate-500 mb-3">Tanggal efektif ditarik otomatis dari hari mengajar pada Jadwal Anti-Bentrok dengan melewati minggu tidak efektif Kaldik.</p>
 
       <table class="doc-table">
@@ -2809,6 +2855,7 @@
         <h2 class="text-lg font-bold text-navy-900 uppercase">KRITERIA KETERCAPAIAN TUJUAN PEMBELAJARAN (KKTP)</h2>
         <p class="text-xs text-slate-600">${esc(id.mapel)} • ${esc(id.faseKelas)} • Batas Ketuntasan: <strong>${b}</strong></p>
       </div>
+      ${buildTabIdentityHTML()}
 
       <table class="doc-table">
         <thead>
@@ -2853,6 +2900,7 @@
         <h2 class="text-lg font-bold text-navy-900 uppercase">DAFTAR NILAI (FORMATIF, SUMATIF LINGKUP MATERI, NTS &amp; SAS)</h2>
         <p class="text-xs text-slate-600">${esc(id.mapel)} • ${esc(id.faseKelas)} • Semester ${esc(id.semester)} • KKTP: <strong>${batas}</strong></p>
       </div>
+      ${buildTabIdentityHTML()}
 
       <div class="no-print mb-3 flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-navy-50 border border-navy-200 text-xs">
         <span class="text-slate-700">Kolom formatif otomatis mengikuti TP. Tambah atau hapus kolom <strong>Sumatif Lingkup Materi (SLM)</strong> sesuai kebutuhan:</span>
@@ -3806,6 +3854,7 @@ Susun konten modul ajar yang BENAR-BENAR SPESIFIK, NYATA, KONTEKSTUAL, dan SIAP 
 
 ATURAN:
 - Wajib mengacu langsung pada "${tp.materi}" dan konteks "${lokasi}".
+- ATURAN KETAT (ANTI HALUSINASI): DILARANG mengarang fakta, angka statistik, nama tokoh/instansi fiktif, atau kutipan peraturan di luar CP/TP/materi/konteks yang diberikan. Jika detail lokal spesifik belum tersedia, gunakan deskripsi faktual umum atau tandai [lengkapi sesuai kondisi sekolah].
 - Buat tepat ${pertCount} item pada array "pertemuanList". Untuk setiap field pendGuru, pendSiswa, memGuru, memSiswa, aplGuru, aplSiswa, refGuru, refSiswa, penGuru, penSiswa tuliskan 3-5 langkah bernomor secara rinci dipisahkan baris baru (\n), mulai dari Pendahuluan hingga Penutup. Khusus pada pendGuru dan pendSiswa, tuliskan teks langsung dalam bentuk aktivitas/ucapan nyata KBM di kelas (sertakan kalimat sapaan, latihan fokus, dan pertanyaan apersepsi/pemantik langsung dalam tanda kutip), bukan teks petunjuk seperti "Guru melakukan apersepsi" atau "Mengajukan pertanyaan pemantik".
 - Kembalikan HANYA JSON objek valid (tanpa markdown code fence) dengan struktur:
 {
@@ -4095,6 +4144,12 @@ ATURAN:
         </div>
       </div>
 
+      <div class="no-print mb-3 p-2.5 rounded-lg border border-sky-200 bg-sky-50/80 text-sky-950 text-xs">
+        <strong>Validitas Data Modul Ajar:</strong> ${hasAICache
+          ? 'Bagian kontekstual dihasilkan menggunakan Gemini AI berdasarkan CP/TP/materi Anda—verifikasi kembali setiap fakta, istilah, dan contoh sebelum digunakan.'
+          : 'Mode otomatis hanya merangkai data nyata dari Tab Identitas, CP/TP, Materi Pokok, dan Jadwal Anda tanpa mengarang fakta eksternal. Lengkapi bagian bertanda khusus atau konteks lokal sesuai kondisi sekolah.'}
+      </div>
+
       ${toRender.map((tpItem, idx) => renderSingleModulHTML(tpItem, id, cfg, idx > 0)).join('')}
     `;
   }
@@ -4317,6 +4372,7 @@ IDENTITAS:
 
 ATURAN KETAT (ANTI HALUSINASI):
 - HANYA buat soal berdasarkan TP, Materi Pokok, dan CP Resmi di bawah ini. DILARANG membuat soal di luar TP tersebut!
+- DILARANG mengarang fakta, angka, data ilmiah, atau kutipan sumber yang tidak valid. Jika menggunakan stimulus teks/gambar, pastikan akurat dan dapat dipertanggungjawabkan.
 ${tpText}
 
 KOMPOSISI TEPAT (TOTAL ${dist.total} SOAL):
@@ -5194,10 +5250,15 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Nama Lengkap Siswa</label>
-          <input id="exam-nama" type="text" list="list-exam-siswa" value="${esc(examState.nama)}" placeholder="Pilih atau ketik nama..." class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white" />
-          <datalist id="list-exam-siswa">
-            ${(state.siswaList || []).map(sw => `<option value="${esc(sw.nama)}"></option>`).join('')}
-          </datalist>
+          <select id="exam-nama" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white">
+            ${(state.siswaList && state.siswaList.length > 0)
+              ? `<option value="">-- Pilih Nama Siswa --</option>` + state.siswaList.map(sw => {
+                  const sel = (examState.nama || '').trim().toLowerCase() === (sw.nama || '').trim().toLowerCase() ? 'selected' : '';
+                  const label = `${sw.nama || ''}${sw.nis ? ` (${sw.nis})` : ''}`;
+                  return `<option value="${esc(sw.nama || '')}" data-nis="${esc(sw.nis || '')}" data-kelas="${esc(sw.kelas || '')}" ${sel}>${esc(label)}</option>`;
+                }).join('')
+              : `<option value="" disabled selected>Belum ada data siswa di Tab Siswa</option>`}
+          </select>
         </div>
         <div>
           <label class="block font-semibold text-slate-600 mb-1">NIS</label>
@@ -5335,6 +5396,9 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
         <p class="text-xs text-slate-600">${esc(id.mapel)} • ${esc(id.faseKelas)} • Semester ${esc(id.semester)} • TP ${esc(id.tapel)}</p>
       </div>
 
+      <div class="no-print mb-3 p-2.5 rounded-lg border border-sky-200 bg-sky-50/80 text-sky-950 text-xs">
+        <strong>Validitas Data Soal:</strong> Mode kerangka offline hanya menampilkan indikator dan placeholder terstruktur sesuai TP/CP Anda (tidak mengarang fakta/kunci palsu). Jika memakai AI, verifikasi kembali keakuratan setiap stimulus, opsi, dan kunci jawaban sebelum diujikan.
+      </div>
       <div class="no-print mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
         <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -6189,6 +6253,9 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       const aoa = [['Bulan', 'Jumlah Minggu', 'Minggu Tdk Efektif', 'Minggu Efektif', 'JP Efektif', 'Keterangan']];
       stats.rows.forEach(r => aoa.push([r.nama, r.minggu, r.neCount, r.eff, r.eff * (Number(id.jpMinggu) || 2), r.neList.map(n => `Mgg ${n.mingguKe}: ${n.ket}`).join('; ')]));
       aoa.push(['TOTAL', stats.totalMinggu, stats.totalNe, stats.totalEff, stats.totalJpEff, `Sistem ${state.sistemHari} Hari (${stats.hariEfektif} HK)`]);
+      const jpPerMgg = Number(id.jpMinggu) || 2;
+      const mntJp = Number(id.menitJp) || 40;
+      aoa.push([`Perhitungan (${id.mapel || '-'})`, `${jpPerMgg} JP/mgg x ${stats.totalEff} mgg efektif = ${stats.totalJpEff} JP efektif (${stats.totalJpEff * mntJp} menit)`]);
       return aoa;
     }
     if (tabNum === 3) {
@@ -6240,7 +6307,7 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
         for (let k = 1; k <= tp.pertemuan; k++) {
           const dt = dates[c] || { hari: '-', formatted: '-', kelas: '-' };
           const meta = state.jurnalMeta[c] || { absensi: 'Hadir lengkap', refleksi: '' };
-          aoa.push([c + 1, `${dt.hari}, ${dt.formatted}`, `Ke-${k}`, dt.kelas, tp.kode, `${tp.bab}: ${tp.materi}`, meta.absensi, meta.refleksi]);
+          aoa.push([c + 1, `${dt.hari}, ${dt.formatted}`, `Ke-${k}`, id.faseKelas || dt.kelas || '-', tp.kode, `${tp.bab}: ${tp.materi}`, meta.absensi, meta.refleksi]);
           c++;
         }
       });
@@ -7348,6 +7415,20 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
           examState.answers[sid] = map;
         }
         renderOutput();
+      } else if (e.target.id === 'exam-nama') {
+        examState.nama = e.target.value;
+        const found = (state.siswaList || []).find(x => (x.nama || '').trim().toLowerCase() === (e.target.value || '').trim().toLowerCase());
+        if (found) {
+          examState.nis = found.nis || '';
+          examState.kelas = found.kelas || state.identitas.faseKelas || '';
+        } else {
+          examState.nis = '';
+          examState.kelas = state.identitas.faseKelas || '';
+        }
+        const ni = document.getElementById('exam-nis');
+        const ki = document.getElementById('exam-kelas');
+        if (ni) ni.value = examState.nis;
+        if (ki) ki.value = examState.kelas;
       } else if (e.target.id === 'soal-jenis') {
         state.soalConfig.jenis = e.target.value;
         generateSoalHOTS(true);
