@@ -4176,6 +4176,198 @@ ATURAN:
     result: null
   };
 
+  const DEFAULT_GFORM_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzJQQ0w-6NmkchbrNPVifLGOnEjtkYdmeY11G8bJKafcPRMbRwI89fZSMUeJRP901aR/exec';
+  function getGformWebAppUrl() {
+    try {
+      const saved = localStorage.getItem('perangkat_ajar_gform_url');
+      return (saved && saved.trim()) ? saved.trim() : DEFAULT_GFORM_WEBAPP_URL;
+    } catch (_) {
+      return DEFAULT_GFORM_WEBAPP_URL;
+    }
+  }
+  function setGformWebAppUrl(u) {
+    try {
+      if (u && u.trim()) localStorage.setItem('perangkat_ajar_gform_url', u.trim());
+      else localStorage.removeItem('perangkat_ajar_gform_url');
+    } catch (_) {}
+  }
+  function getGformEmail() {
+    try { return (localStorage.getItem('perangkat_ajar_gform_email') || '').trim(); } catch (_) { return ''; }
+  }
+  function setGformEmail(em) {
+    try {
+      if (em && em.trim()) localStorage.setItem('perangkat_ajar_gform_email', em.trim());
+      else localStorage.removeItem('perangkat_ajar_gform_email');
+    } catch (_) {}
+  }
+
+  // Konversi daftar soal menjadi format teks persis sesuai parser Code.gs Form Builder v3.3
+  function formatSoalForFormBuilder(list) {
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+    const blocks = [];
+    (list || []).forEach((it, idx) => {
+      const no = it.no || (idx + 1);
+      const lines = [];
+      const stim = String(it.stimTeks || '').replace(/\r?\n/g, ' ').trim();
+      if (stim) lines.push(`STIMULUS: ${stim}`);
+
+      const qText = String(it.pertanyaan || '').replace(/\r?\n/g, ' ').trim();
+      if (it.tipe === 'PG') {
+        lines.push(`${no}. ${qText}`);
+        const keyLetter = String(it.kunci || '').trim().toUpperCase();
+        (it.opsi || []).forEach((op, oi) => {
+          const lt = letters[oi] || String(oi + 1);
+          const star = lt === keyLetter ? '*' : '';
+          lines.push(`${star}${lt}. ${String(op || '').trim()}`);
+        });
+      } else if (it.tipe === 'PGK') {
+        lines.push(`${no}. ${qText} [PGK]`);
+        const keys = String(it.kunci || '').split(',').map(x => Number(x.trim()) - 1).filter(n => !Number.isNaN(n));
+        (it.opsi || []).forEach((op, oi) => {
+          const lt = letters[oi] || String(oi + 1);
+          const star = keys.includes(oi) ? '*' : '';
+          lines.push(`${star}${lt}. ${String(op || '').trim()}`);
+        });
+      } else if (it.tipe === 'BS') {
+        lines.push(`${no}. ${qText}`);
+        const isTrue = String(it.kunci || '').toLowerCase().includes('benar');
+        lines.push(`${isTrue ? '* ' : ''}Benar. Benar`);
+        lines.push(`${!isTrue ? '* ' : ''}Salah. Salah`);
+      } else if (it.tipe === 'MENJODOHKAN') {
+        lines.push(`${no}. ${qText}`);
+        lines.push('Kolom Kiri');
+        const rights = [];
+        const keys = [];
+        (it.opsi || []).forEach((pair, pi) => {
+          const parts = String(pair || '').split('||');
+          const prem = (parts[0] || pair || '').trim();
+          const ans = (parts[1] || '').trim();
+          const lt = letters[pi] || String(pi + 1);
+          lines.push(`${pi + 1}. ${prem}`);
+          if (ans) rights.push(`${lt}. ${ans}`);
+          keys.push(`${pi + 1} → *${lt}`);
+        });
+        lines.push('Kolom Kanan');
+        rights.forEach(r => lines.push(r));
+        if (keys.length) lines.push(`Kunci: ${keys.join('; ')}`);
+      } else {
+        lines.push(`${no}. ${qText}`);
+      }
+      blocks.push(lines.join('\n'));
+    });
+    return blocks.join('\n\n');
+  }
+
+  let isSendingGform = false;
+  let lastGformResult = null; // { ok: boolean, message: string, formUrl?: string, editUrl?: string }
+
+  async function sendSoalToGoogleForm() {
+    const urlInput = document.getElementById('soal-gform-url');
+    const url = ((urlInput ? urlInput.value : '') || getGformWebAppUrl()).trim();
+    if (!url || !/^https:\/\/script\.google\.com\/macros\/s\//i.test(url)) {
+      showToast('Masukkan URL Google Apps Script Web App yang valid (berawalan https://script.google.com/macros/s/...).', 'warning');
+      if (urlInput) urlInput.focus();
+      return;
+    }
+    const list = state.soalList || [];
+    if (list.length === 0) {
+      showToast('Susun soal terlebih dahulu sebelum mengirim ke Google Form.', 'warning');
+      return;
+    }
+    setGformWebAppUrl(url);
+    const id = state.identitas;
+    const cfg = state.soalConfig || { jenis: 'STS', waktuMenit: 60 };
+    const jenisLabel = cfg.jenis === 'SAS' ? 'Sumatif Akhir Semester (SAS)' : 'Sumatif Tengah Semester (STS)';
+    const title = `${jenisLabel} — ${id.mapel || 'Mata Pelajaran'} (${id.faseKelas || ''})`;
+    const description = `Satuan Pendidikan: ${id.sekolah || '-'}\nMata Pelajaran: ${id.mapel || '-'}\nKelas / Fase / Semester: ${id.faseKelas || '-'} / Semester ${id.semester || '-'}\nTahun Pelajaran: ${id.tapel || '-'}\nAlokasi Waktu: ${cfg.waktuMenit || 60} menit\nKKTP: ${id.kktpBatas || 75}`;
+
+    const questions = list.map((it, idx) => ({
+      no: it.no || (idx + 1),
+      tipe: it.tipe || 'PG',
+      tpKode: it.tpKode || '',
+      materi: it.materi || '',
+      level: it.level || '',
+      indikator: it.indikator || '',
+      stimTipe: it.stimTipe || 'Narasi Teks',
+      stimTeks: it.stimTeks || '',
+      pertanyaan: it.pertanyaan || '',
+      opsi: Array.isArray(it.opsi) ? it.opsi : [],
+      kunci: String(it.kunci || ''),
+      poin: it.tipe === 'PG' ? 2 : (it.tipe === 'PGK' ? 4 : (it.tipe === 'BS' ? 2 : 3))
+    }));
+
+    const emailInput = document.getElementById('soal-gform-email');
+    const emailUser = ((emailInput ? emailInput.value : '') || getGformEmail()).trim();
+    if (emailUser) setGformEmail(emailUser);
+    const formattedText = formatSoalForFormBuilder(list);
+
+    const payload = {
+      action: 'createForm',
+      text: formattedText,
+      email: emailUser,
+      title,
+      description,
+      identitas: {
+        sekolah: id.sekolah || '',
+        mapel: id.mapel || '',
+        faseKelas: id.faseKelas || '',
+        semester: id.semester || '',
+        tapel: id.tapel || '',
+        guruNama: id.guruNama || '',
+        kktpBatas: Number(id.kktpBatas) || 75
+      },
+      config: {
+        jenis: cfg.jenis || 'STS',
+        waktuMenit: Number(cfg.waktuMenit) || 60,
+        jumlah: questions.length
+      },
+      siswaList: (state.siswaList || []).map(s => ({ nis: s.nis || '', nama: s.nama || '', kelas: s.kelas || '' })),
+      questions
+    };
+
+    isSendingGform = true;
+    lastGformResult = null;
+    renderOutput();
+    try {
+      // Gunakan text/plain agar browser tidak mengirim preflight OPTIONS ke Google Apps Script
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow'
+      });
+      const rawText = await resp.text();
+      let data = null;
+      try { data = JSON.parse(rawText); } catch (_) {}
+
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status}: ${rawText.slice(0, 180) || 'Gagal menghubungi Apps Script.'}`);
+      }
+      if (data && (data.ok === false || data.error)) {
+        throw new Error(data.error || data.message || 'Apps Script mengembalikan status gagal.');
+      }
+      const formUrl = data ? (data.formUrl || data.publishedUrl || '') : '';
+      const editUrl = data ? (data.editUrl || data.url || '') : '';
+      const msg = (data && data.message)
+        ? data.message
+        : (formUrl || editUrl
+            ? `Berhasil mengirim ${questions.length} soal ke Google Form!`
+            : `Data ${questions.length} soal terkirim ke Apps Script. Periksa Google Drive Anda (atau sesuaikan kode doPost pada Apps Script agar mengembalikan JSON { ok: true, formUrl, editUrl }).`);
+      lastGformResult = { ok: true, message: msg, formUrl, editUrl };
+      showToast(msg, 'success');
+    } catch (err) {
+      const errMsg = err && err.message ? err.message : String(err);
+      lastGformResult = {
+        ok: false,
+        message: `Gagal mengirim langsung: ${errMsg}. Pastikan Web App Apps Script di-deploy dengan akses "Who has access: Anyone" dan fungsi doPost(e) membaca JSON.parse(e.postData.contents).`
+      };
+      showToast('Gagal mengirim ke Google Form. Lihat detail pada kotak status.', 'error');
+    } finally {
+      isSendingGform = false;
+      renderOutput();
+    }
+  }
+
   function wrapLines(text, maxChars = 42, maxLines = 3) {
     const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ');
     const lines = [];
@@ -5413,6 +5605,39 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
             </button>
           </div>
           <p class="text-[10px] text-slate-600 leading-tight">API Key hanya disimpan di <strong>browser perangkat ini</strong> (tidak dikirim ke GitHub). Tanpa API Key, tombol otomatis hanya menampilkan kerangka/template soal untuk diedit manual.</p>
+        </div>
+        <div class="p-2.5 rounded-lg bg-purple-50 border border-purple-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-purple-900 flex items-center gap-1.5 text-[11px]"><i data-lucide="send" class="w-3.5 h-3.5 text-purple-600"></i> Kirim Langsung ke Google Form (Apps Script Web App)</span>
+            <span class="text-[10px] font-semibold text-purple-700">${list.length} soal siap kirim</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+            <input id="soal-gform-url" type="url" value="${esc(getGformWebAppUrl())}" placeholder="https://script.google.com/macros/s/.../exec" class="sm:col-span-2 rounded-lg border border-purple-300 px-2.5 py-1.5 text-xs bg-white" />
+            <input id="soal-gform-email" type="email" value="${esc(getGformEmail())}" placeholder="Email Guru (akses editor)..." class="rounded-lg border border-purple-300 px-2.5 py-1.5 text-xs bg-white" />
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-save-gform-url" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-[11px] font-semibold">Simpan URL &amp; Email</button>
+            <button id="btn-copy-soal-v33" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shadow-sm">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Format v3.3
+            </button>
+            <a href="${esc(getGformWebAppUrl())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-purple-400 text-purple-800 hover:bg-purple-100 text-[11px] font-semibold">
+              Buka Form Builder ↗
+            </a>
+            <button id="btn-send-soal-gform" type="button" ${isSendingGform ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 disabled:opacity-60 text-white text-[11px] font-bold shadow-sm">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i> ${isSendingGform ? 'Mengirim ke Google Form...' : 'Kirim Langsung'}
+            </button>
+          </div>
+          ${lastGformResult ? `
+            <div class="p-2 rounded-lg border text-[11px] ${lastGformResult.ok ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'} space-y-1">
+              <div><strong>${lastGformResult.ok ? '✓ Terkirim:' : '⚠ Gagal:'}</strong> ${esc(lastGformResult.message)}</div>
+              ${(lastGformResult.formUrl || lastGformResult.editUrl) ? `
+                <div class="flex flex-wrap gap-2 pt-0.5">
+                  ${lastGformResult.formUrl ? `<a href="${esc(lastGformResult.formUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-emerald-800">Buka Link Ujian Murid ↗</a>` : ''}
+                  ${lastGformResult.editUrl ? `<a href="${esc(lastGformResult.editUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-indigo-800">Buka Editor Google Form ↗</a>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          ` : `<p class="text-[10px] text-slate-600 leading-tight">Web App harus di-deploy dengan akses <strong>Anyone</strong> dan fungsi <code>doPost(e)</code> membaca JSON dari <code>e.postData.contents</code>. Gambar base64 tidak dikirim dalam payload agar proses cepat.</p>`}
         </div>
         <div class="p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px]">
           <strong>Anti-Halusinasi Soal:</strong> Soal hanya merujuk pada <strong>TP &amp; Materi Pokok</strong> yang Anda centang dengan komposisi <strong>75% PG • 10% PGK • 10% BS • 5% Menjodohkan</strong> (level HOTS C4–C6), lengkap dengan <strong>Kisi-Kisi, Kunci Jawaban, dan Pedoman Penskoran</strong>.
@@ -7275,6 +7500,37 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
         renderSiswaForm();
         saveLocal();
         showToast(`Nilai ${examState.result.nilaiAkhir} milik "${nama}" tersimpan ke kolom ${keySuffix} di Tab 9!`, 'success');
+      } else if (e.target.closest('#btn-save-gform-url')) {
+        const val = document.getElementById('soal-gform-url')?.value || '';
+        const em = document.getElementById('soal-gform-email')?.value || '';
+        setGformWebAppUrl(val);
+        setGformEmail(em);
+        renderOutput();
+        showToast('URL Web App & Email Guru tersimpan.', 'success');
+      } else if (e.target.closest('#btn-copy-soal-v33')) {
+        const list = state.soalList || [];
+        if (list.length === 0) {
+          showToast('Susun soal terlebih dahulu sebelum menyalin format v3.3.', 'warning');
+          return;
+        }
+        const formatted = formatSoalForFormBuilder(list);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(formatted)
+            .then(() => showToast(`${list.length} soal disalin (format Form Builder v3.3)! Silakan paste ke Web App.`, 'success'))
+            .catch(() => {
+              const ta = document.createElement('textarea');
+              ta.value = formatted; document.body.appendChild(ta); ta.select();
+              document.execCommand('copy'); document.body.removeChild(ta);
+              showToast(`${list.length} soal disalin (format Form Builder v3.3)!`, 'success');
+            });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = formatted; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); document.body.removeChild(ta);
+          showToast(`${list.length} soal disalin (format Form Builder v3.3)!`, 'success');
+        }
+      } else if (e.target.closest('#btn-send-soal-gform')) {
+        sendSoalToGoogleForm();
       } else if (e.target.closest('#btn-save-gemini-key')) {
         const val = document.getElementById('soal-gemini-key')?.value || '';
         setGeminiKey(val);
