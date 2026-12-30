@@ -4576,6 +4576,7 @@ ATURAN:
             <span class="text-[10px] font-bold text-navy-900">Opsional Gemini AI:</span>
             <input type="password" id="modul-gemini-key" value="${esc(savedKey)}" placeholder="Tempel API Key (sama dgn Tab 11)" class="rounded-lg border border-slate-300 px-2 py-1 text-[11px] bg-white w-48" />
             <button type="button" id="btn-modul-save-key" class="px-2.5 py-1 rounded-lg bg-slate-700 text-white text-[11px] font-semibold hover:bg-slate-800">Simpan Key</button>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] font-semibold transition" title="Buka halaman resmi Google AI Studio untuk membuat/menyalin Gemini API Key">Ambil Key ↗</a>
             <button type="button" id="btn-generate-modul-ai" ${isGeneratingModulAI ? 'disabled' : ''} class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 disabled:opacity-60">
               ${isGeneratingModulAI ? '⏳ Menyusun AI...' : '✨ Buat Modul Kontekstual (AI)'}
             </button>
@@ -6039,7 +6040,10 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
         <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-bold text-indigo-900 flex items-center gap-1.5 text-[11px]"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-600"></i> Google AI Studio (Gemini API Key) — Untuk Soal HOTS Nyata</span>
-            <span class="text-[10px] font-semibold ${getGeminiKey() ? 'text-emerald-700' : 'text-amber-700'}">${getGeminiKey() ? '● API Key Tersimpan di Browser' : '○ Mode Kerangka Offline'}</span>
+            <div class="flex items-center gap-2">
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-300 text-[10px] font-semibold transition" title="Buka Google AI Studio untuk membuat/menyalin Gemini API Key">Ambil API Key: aistudio.google.com/apikey ↗</a>
+              <span class="text-[10px] font-semibold ${getGeminiKey() ? 'text-emerald-700' : 'text-amber-700'}">${getGeminiKey() ? '● API Key Tersimpan di Browser' : '○ Mode Kerangka Offline'}</span>
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <input id="soal-gemini-key" type="password" value="${esc(getGeminiKey())}" placeholder="Tempel API Key dari aistudio.google.com/apikey..." class="flex-1 min-w-[200px] rounded-lg border border-indigo-300 px-2.5 py-1.5 text-xs bg-white" />
