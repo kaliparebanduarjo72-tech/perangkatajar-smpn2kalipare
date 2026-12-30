@@ -102,7 +102,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight">Generator Perangkat Ajar Satu Semester Otomatis</h1>
-          <p class="text-[11px] sm:text-xs text-slate-300">Siap Supervisi • Basis Permendikdasmen 13/2025, 1/2026 &amp; Kaldik Jatim 2026/2027</p>
+          <p class="text-[11px] sm:text-xs text-slate-300">Siap Supervisi • Basis Permendikdasmen 13/2025, 1/2026 &amp; Kaldik Kab. Malang 2026/2027</p>
         </div>
       </div>
 
@@ -414,9 +414,9 @@
       <!-- SECTION 2: KALENDER PENDIDIKAN -->
       <section id="form-sec-kaldik" class="form-sec hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
         <h2 class="text-xs font-bold uppercase tracking-wider text-navy-800 flex items-center gap-1.5 pb-1.5 border-b border-slate-100">
-          <i data-lucide="calendar-days" class="w-4 h-4"></i> Kaldik Jatim 2026/2027
+          <i data-lucide="calendar-days" class="w-4 h-4"></i> Kaldik Kab. Malang 2026/2027
         </h2>
-        <p class="text-[11px] text-slate-500 leading-snug">Basis: Kep. Kadisdik Jatim No. 400.3/2876/101.1/2026. Ubah sistem hari belajar atau sesuaikan minggu tidak efektif per bulan.</p>
+        <p class="text-[11px] text-slate-500 leading-snug">Basis: Keputusan Kepala Dinas Pendidikan Kabupaten Malang No. 400.3.1/048/KEP/35.07.301/2026 • Ditetapkan 10 Juli 2026. Ubah sistem hari belajar atau sesuaikan minggu tidak efektif per bulan.</p>
 
         <div class="grid grid-cols-2 gap-2 text-xs">
           <label class="cursor-pointer border rounded-lg p-2.5 flex items-start gap-2 has-[:checked]:border-navy-700 has-[:checked]:bg-navy-50">
@@ -1124,23 +1124,28 @@
   };
 
   function defaultKaldikTidakEfektif() {
+    // Diselaraskan dengan KALDIK_MALANG_2026_2027 (Kep. Kadisdik Kab. Malang No. 400.3.1/048/KEP/35.07.301/2026 • 10 Juli 2026)
     return {
       Ganjil: [
-        { id: uid(), bulan: '2026-07', mingguKe: 2, ket: 'MPLS (13–15 Juli 2026) & Persiapan Semester' },
-        { id: uid(), bulan: '2026-09', mingguKe: 4, ket: 'Kegiatan Tengah Semester (KTS - 3 Hari)' },
-        { id: uid(), bulan: '2026-12', mingguKe: 2, ket: 'Asesmen Sumatif Akhir Semester (SAS)' },
-        { id: uid(), bulan: '2026-12', mingguKe: 3, ket: 'Pasca SAS: Pengolahan Nilai & Rapor (Non-KBM)' },
-        { id: uid(), bulan: '2026-12', mingguKe: 4, ket: 'Pengolahan Nilai & Libur Semester Ganjil' },
-        { id: uid(), bulan: '2026-12', mingguKe: 5, ket: 'Libur Semester Ganjil & Natal/Tahun Baru' }
+        { id: uid(), bulan: '2026-07', mingguKe: 2, ket: 'MPLS SMP (13–17 Juli 2026)' },
+        { id: uid(), bulan: '2026-10', mingguKe: 1, ket: 'Kegiatan Tengah Semester (KTS) Gasal (1–3 Okt 2026)' },
+        { id: uid(), bulan: '2026-11', mingguKe: 4, ket: 'PSAS Gasal (23–30 Nov 2026)' },
+        { id: uid(), bulan: '2026-12', mingguKe: 1, ket: 'PSAS Gasal (1–5 Des 2026)' },
+        { id: uid(), bulan: '2026-12', mingguKe: 2, ket: 'Pasca PSAS: Pengolahan Nilai (Non-KBM)' },
+        { id: uid(), bulan: '2026-12', mingguKe: 3, ket: 'Pengolahan Nilai & Rapor Gasal (23 Des 2026)' },
+        { id: uid(), bulan: '2026-12', mingguKe: 4, ket: 'CB 24 Des, Natal 25 Des & Libur Akhir Semester Gasal' },
+        { id: uid(), bulan: '2026-12', mingguKe: 5, ket: 'Libur Akhir Semester Gasal (26 Des 2026–2 Jan 2027)' }
       ],
       Genap: [
-        { id: uid(), bulan: '2027-02', mingguKe: 2, ket: 'Kegiatan Permulaan Puasa (KPP)' },
-        { id: uid(), bulan: '2027-03', mingguKe: 2, ket: 'Libur Hari Raya & Hari Besar Nasional' },
-        { id: uid(), bulan: '2027-03', mingguKe: 3, ket: 'Cuti Bersama & Efektif Fakultatif' },
-        { id: uid(), bulan: '2027-06', mingguKe: 2, ket: 'Asesmen Sumatif Akhir Tahun (SAT / SAS Genap)' },
-        { id: uid(), bulan: '2027-06', mingguKe: 3, ket: 'Pasca SAT: Pengolahan Nilai & Rapor (Non-KBM)' },
-        { id: uid(), bulan: '2027-06', mingguKe: 4, ket: 'Libur Semester Genap' },
-        { id: uid(), bulan: '2027-06', mingguKe: 5, ket: 'Libur Akhir Tahun Pelajaran' }
+        { id: uid(), bulan: '2027-02', mingguKe: 2, ket: 'Perkiraan Awal Puasa / KPP (8–10 Feb 2027)' },
+        { id: uid(), bulan: '2027-03', mingguKe: 2, ket: 'Nyepi (9 Mar), Idul Fitri (10–11 Mar) & CB (12 Mar)' },
+        { id: uid(), bulan: '2027-03', mingguKe: 3, ket: 'Cuti Bersama Hari Raya Idul Fitri (13–17 Mar 2027)' },
+        { id: uid(), bulan: '2027-05', mingguKe: 4, ket: 'Penilaian Sumatif Akhir Tahun / PSAT (24–31 Mei 2027)' },
+        { id: uid(), bulan: '2027-06', mingguKe: 1, ket: 'PSAT (1–4 Jun 2027) & Pengumuman Kelulusan (7 Jun)' },
+        { id: uid(), bulan: '2027-06', mingguKe: 2, ket: 'Pasca PSAT: Pengolahan Nilai (Non-KBM)' },
+        { id: uid(), bulan: '2027-06', mingguKe: 3, ket: 'Penyerahan Rapor Genap (18/19 Jun 2027)' },
+        { id: uid(), bulan: '2027-06', mingguKe: 4, ket: 'Libur Akhir Semester Genap (21–26 Jun 2027)' },
+        { id: uid(), bulan: '2027-06', mingguKe: 5, ket: 'Libur Akhir Tahun Ajaran (s.d. 10 Jul 2027)' }
       ]
     };
   }
@@ -1150,24 +1155,24 @@
     return {
       Ganjil: base.Ganjil.map(item => ({ ...item, id: uid() })),
       Genap: [
-        { id: uid(), bulan: '2027-02', mingguKe: 2, ket: 'Kegiatan Permulaan Puasa (KPP)' },
-        { id: uid(), bulan: '2027-03', mingguKe: 2, ket: 'Libur Hari Raya & Hari Besar Nasional' },
-        { id: uid(), bulan: '2027-03', mingguKe: 3, ket: 'Cuti Bersama & Efektif Fakultatif' },
-        { id: uid(), bulan: '2027-04', mingguKe: 4, ket: 'PSAJ & TKA Kelas IX' },
-        { id: uid(), bulan: '2027-05', mingguKe: 1, ket: 'PSAJ & TKA Kelas IX' },
-        { id: uid(), bulan: '2027-05', mingguKe: 2, ket: 'Pasca PSAJ: Pengolahan Nilai & Non-KBM' },
+        { id: uid(), bulan: '2027-02', mingguKe: 2, ket: 'Perkiraan Awal Puasa / KPP (8–10 Feb 2027)' },
+        { id: uid(), bulan: '2027-03', mingguKe: 2, ket: 'Nyepi (9 Mar), Idul Fitri (10–11 Mar) & CB (12 Mar)' },
+        { id: uid(), bulan: '2027-03', mingguKe: 3, ket: 'Cuti Bersama Hari Raya Idul Fitri (13–17 Mar 2027)' },
+        { id: uid(), bulan: '2027-04', mingguKe: 4, ket: 'Perkiraan PSAJ & TKA Kelas IX (26–30 Apr 2027)' },
+        { id: uid(), bulan: '2027-05', mingguKe: 1, ket: 'Perkiraan PSAJ & TKA Kelas IX (1–8 Mei 2027)' },
+        { id: uid(), bulan: '2027-05', mingguKe: 2, ket: 'Pasca PSAJ: Pengolahan Nilai (Non-KBM)' },
         { id: uid(), bulan: '2027-05', mingguKe: 3, ket: 'Pasca PSAJ: Persiapan Kelulusan (Non-KBM)' },
         { id: uid(), bulan: '2027-05', mingguKe: 4, ket: 'Pengolahan Nilai & Persiapan Kelulusan' },
-        { id: uid(), bulan: '2027-06', mingguKe: 1, ket: 'Pengumuman Kelulusan Kelas IX (7 Juni)' },
-        { id: uid(), bulan: '2027-06', mingguKe: 2, ket: 'Pasca Kelulusan & Administrasi Ijazah' },
-        { id: uid(), bulan: '2027-06', mingguKe: 3, ket: 'Pasca Kelulusan & Penyerahan Rapor (Non-KBM)' },
-        { id: uid(), bulan: '2027-06', mingguKe: 4, ket: 'Libur Semester Genap' },
-        { id: uid(), bulan: '2027-06', mingguKe: 5, ket: 'Libur Akhir Tahun Pelajaran' }
+        { id: uid(), bulan: '2027-06', mingguKe: 1, ket: 'Pengumuman Kelulusan Kelas IX (7 Jun 2027)' },
+        { id: uid(), bulan: '2027-06', mingguKe: 2, ket: 'Pasca Kelulusan & Administrasi Ijazah (Non-KBM)' },
+        { id: uid(), bulan: '2027-06', mingguKe: 3, ket: 'Penyerahan Rapor Genap (18/19 Jun 2027)' },
+        { id: uid(), bulan: '2027-06', mingguKe: 4, ket: 'Libur Akhir Semester Genap (21–26 Jun 2027)' },
+        { id: uid(), bulan: '2027-06', mingguKe: 5, ket: 'Libur Akhir Tahun Ajaran (s.d. 10 Jul 2027)' }
       ]
     };
   }
 
-  const KALDIK_GLOBAL_KEY = 'perangkat_ajar_kaldik_global_v1';
+  const KALDIK_GLOBAL_KEY = 'perangkat_ajar_kaldik_global_v2';
 
   function getActiveKaldikJenjang(faseKelas) {
     const raw = String(faseKelas ?? state?.identitas?.faseKelas ?? '');
@@ -2274,7 +2279,7 @@
     const id = state.identitas;
     const kelengkapan = [
       'Cover & Lembar Pengesahan Supervisi',
-      'Rincian Minggu Efektif & Jam Efektif (Kaldik Jatim 2026/2027)',
+      'Rincian Minggu Efektif & Jam Efektif (Kaldik Kab. Malang 2026/2027)',
       'Jadwal Mengajar Anti-Bentrok',
       'Capaian Pembelajaran (CP), TP, & Alur Tujuan Pembelajaran (ATP)',
       'Program Tahunan (Prota)',
@@ -2303,7 +2308,7 @@
             <tr><th class="text-left bg-slate-100 text-slate-800 font-semibold">Fase / Kelas</th><td>${esc(id.faseKelas)}</td></tr>
             <tr><th class="text-left bg-slate-100 text-slate-800 font-semibold">Alokasi Waktu</th><td>${esc(id.jpMinggu)} JP × ${esc(id.menitJp)} menit / minggu</td></tr>
             <tr><th class="text-left bg-slate-100 text-slate-800 font-semibold">Guru Mata Pelajaran</th><td>${esc(id.guruNama || '-')} ${id.guruNip ? `(NIP. ${esc(id.guruNip)})` : ''}</td></tr>
-            <tr><th class="text-left bg-slate-100 text-slate-800 font-semibold">Landasan Regulasi</th><td>Permendikdasmen No. 13 Tahun 2025, Permendikdasmen No. 1 Tahun 2026, Kepka BKPDM No. 020 Tahun 2026, Kepka BSKAP No. 046/H/KR/2025, Kep. Kadisdik Jatim No. 400.3/2876/101.1/2026</td></tr>
+            <tr><th class="text-left bg-slate-100 text-slate-800 font-semibold">Landasan Regulasi</th><td>Permendikdasmen No. 13 Tahun 2025, Permendikdasmen No. 1 Tahun 2026, Kepka BKPDM No. 020 Tahun 2026, Kepka BSKAP No. 046/H/KR/2025, Keputusan Kepala Dinas Pendidikan Kabupaten Malang No. 400.3.1/048/KEP/35.07.301/2026 • Ditetapkan 10 Juli 2026</td></tr>
           </tbody>
         </table>
       </div>
@@ -2387,7 +2392,7 @@
             <td class="text-center text-rose-700">${stats.totalNe}</td>
             <td class="text-center text-emerald-700">${stats.totalEff}</td>
             <td class="text-center">${stats.totalJpEff}</td>
-            <td class="text-[11px] font-normal">Basis: Kaldik Kab. Malang 2026/2027 (Kep. Kadisdik No. 400.3.1/048/KEP/35.07.301/2026) &amp; Kaldik Jatim</td>
+            <td class="text-[11px] font-normal">Basis: Keputusan Kepala Dinas Pendidikan Kabupaten Malang No. 400.3.1/048/KEP/35.07.301/2026 • Ditetapkan 10 Juli 2026</td>
           </tr>
         </tbody>
       </table>
@@ -3783,7 +3788,7 @@
               <li>Permendikdasmen Nomor 13 Tahun 2025 tentang Perubahan Kurikulum.</li>
               <li>Permendikdasmen Nomor 1 Tahun 2026 tentang Standar Proses.</li>
               <li>Keputusan Kepala BKPDM Nomor 020 Tahun 2026 &amp; Kepka BSKAP Nomor 046/H/KR/2025 tentang Capaian Pembelajaran.</li>
-              <li>Keputusan Kepala Dinas Pendidikan Provinsi Jawa Timur Nomor 400.3/2876/101.1/2026 (Kaldik Jatim 2026/2027).</li>
+              <li>Keputusan Kepala Dinas Pendidikan Kabupaten Malang No. 400.3.1/048/KEP/35.07.301/2026 • Ditetapkan 10 Juli 2026 (Kaldik Kab. Malang 2026/2027).</li>
             </ul>
           </div>
 
@@ -6076,7 +6081,7 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
    * - Muat CP resmi verbatim dari Bank CP sesuai Mapel (tanpa mengarang).
    * - Jika materi kosong / tidak cocok mapel: bangun materi & TP dari klausul CP resmi.
    * - Jika materi sudah diisi guru: pertahankan, tautkan ke CP, turunkan TP/ATP.
-   * - JP Prota/Promes diselaraskan ke Minggu Efektif Kaldik (Kab. Malang / Jatim 2026/2027).
+   * - JP Prota/Promes diselaraskan ke Minggu Efektif Kaldik (Kaldik Kab. Malang 2026/2027).
    * - Soal STS/SAS & jurnal disesuaikan ke TP semester aktif.
    */
   function syncAllFeatures(opts = {}) {
