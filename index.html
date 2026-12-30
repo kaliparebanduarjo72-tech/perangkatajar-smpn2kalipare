@@ -87,8 +87,22 @@
       .ineffective-ket-cell { padding: 2px 1px !important; width: 18px !important; min-width: 16px !important; vertical-align: middle !important; }
       .ne-vertical-text { font-size: 7px !important; line-height: 1.05 !important; max-height: 150px !important; color: #7f1d1d !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .active-jp-cell { background-color: #bbf7d0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .kop-official { gap: 12px !important; padding-bottom: 7px !important; margin-bottom: 12px !important; border-bottom: 3px double #0f172a !important; }
+      .kop-logo-box { width: 62px !important; height: 62px !important; min-width: 62px !important; }
+      .kop-logo-img { width: 60px !important; height: 60px !important; object-fit: contain !important; }
+      .kop-pemda { font-size: 10.5pt !important; line-height: 1.2 !important; letter-spacing: 0.06em !important; }
+      .kop-sekolah { font-size: 14.5pt !important; line-height: 1.18 !important; letter-spacing: 0.03em !important; margin-top: 2px !important; }
+      .kop-alamat { font-size: 8.5pt !important; line-height: 1.25 !important; margin-top: 2px !important; }
+      table.print-kop-shell { width: 100% !important; border-collapse: collapse !important; border: none !important; margin: 0 !important; }
+      table.print-kop-shell > thead { display: table-header-group !important; }
+      table.print-kop-shell > tbody > tr > td,
+      table.print-kop-shell > thead > tr > td { border: none !important; padding: 0 !important; background: transparent !important; }
+      table.print-kop-shell > thead > tr > td .kop-official { margin-bottom: 10px !important; }
       .page-break { page-break-before: always; }
     }
+    .kop-official { border-bottom: 3px double #0f172a; }
+    .kop-logo-box { width: 66px; height: 66px; min-width: 66px; }
+    .kop-logo-img { width: 64px; height: 64px; object-fit: contain; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
@@ -230,9 +244,9 @@
     <aside id="input-panel" class="no-print w-full lg:w-[440px] xl:w-[470px] shrink-0 space-y-3">
       <!-- Sub-navigasi Panel Input -->
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-1.5 flex flex-wrap gap-1">
-        <button type="button" data-form-sec="identitas" class="form-sec-btn active flex-1 min-w-[90px] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition bg-navy-800 text-white">1. Identitas</button>
+        <button type="button" data-form-sec="identitas" class="form-sec-btn active flex-1 min-w-[90px] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition bg-navy-800 text-white">1. Identitas &amp; Materi</button>
         <button type="button" data-form-sec="kaldik" class="form-sec-btn flex-1 min-w-[90px] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition text-slate-600 hover:bg-slate-100">2. Kaldik</button>
-        <button type="button" data-form-sec="konten" class="form-sec-btn flex-1 min-w-[90px] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition text-slate-600 hover:bg-slate-100">3. CP &amp; Materi</button>
+        <button type="button" data-form-sec="konten" class="form-sec-btn flex-1 min-w-[90px] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition text-slate-600 hover:bg-slate-100">3. CP Resmi</button>
         <button type="button" data-form-sec="jadwal" class="form-sec-btn flex-1 min-w-[90px] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition text-slate-600 hover:bg-slate-100">4. Jadwal</button>
         <button type="button" data-form-sec="siswa" class="form-sec-btn flex-1 min-w-[90px] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition text-slate-600 hover:bg-slate-100">5. Siswa</button>
       </div>
@@ -396,6 +410,28 @@
               </datalist>
             </div>
             <div>
+              <label class="block font-medium text-slate-600 mb-1">Tingkat (Jurnal &amp; Kaldik)</label>
+              <select id="f-jurnal-tingkat" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-navy-600">
+                <option value="VII">VII (Kelas 7)</option>
+                <option value="VIII">VIII (Kelas 8)</option>
+                <option value="IX">IX (Kelas 9)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-medium text-slate-600 mb-1">Kelas Jurnal (Tersimpan per Kelas)</label>
+              <select id="f-jurnal-kelas" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-navy-600">
+                <option value="7A">7A</option>
+                <option value="7B">7B</option>
+                <option value="7C">7C</option>
+                <option value="8A">8A</option>
+                <option value="8B">8B</option>
+                <option value="8C">8C</option>
+                <option value="9A">9A</option>
+                <option value="9B">9B</option>
+                <option value="9C">9C</option>
+              </select>
+            </div>
+            <div>
               <label class="block font-medium text-slate-600 mb-1">JP per Minggu</label>
               <input id="f-jp-minggu" type="number" min="1" max="20" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-navy-600" />
             </div>
@@ -408,6 +444,88 @@
               <input id="f-kktp-batas" type="number" min="50" max="95" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-navy-600" />
             </div>
           </div>
+        </div>
+
+        <div class="pt-3 border-t-2 border-slate-200">
+        <div>
+          <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-slate-100">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-navy-800 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4"></i> Daftar Materi Pokok / Bab
+            </h2>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-save-materi-manual" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-navy-800 hover:bg-navy-900 text-white text-[11px] font-medium transition" title="Simpan daftar materi ke penyimpanan browser agar tidak hilang &amp; bisa dipanggil lagi">
+                <i data-lucide="save" class="w-3 h-3"></i> Simpan
+              </button>
+              <button id="btn-add-materi" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-medium">
+                <i data-lucide="plus" class="w-3 h-3"></i> Materi
+              </button>
+            </div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 space-y-2 mb-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-amber-900 flex items-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-amber-700"></i> Template Materi per Mapel</span>
+              <span id="bank-materi-badge" class="px-1.5 py-0.5 rounded bg-amber-600 text-white text-[10px] font-semibold">Sesuai Mapel</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btn-template-materi" type="button" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-semibold transition">
+                <i data-lucide="file-down" class="w-3 h-3"></i> Template Materi
+              </button>
+              <button id="btn-upload-materi" type="button" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold transition">
+                <i data-lucide="upload" class="w-3 h-3"></i> Upload Materi
+              </button>
+              <button id="btn-save-materi" type="button" class="col-span-2 inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md bg-navy-800 hover:bg-navy-900 text-white text-[10px] font-semibold transition" title="Simpan materi saat ini ke browser agar tidak hilang dan bisa dipanggil kembali">
+                <i data-lucide="save" class="w-3 h-3"></i> Simpan Materi ke Browser
+              </button>
+              <input id="input-upload-materi" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-load-ref-atp" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-2 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-semibold transition" title="Muat referensi materi &amp; ATP bawaan (Seni Musik &amp; Bahasa Jawa Kelas VIII)">
+                <i data-lucide="sparkles" class="w-3 h-3"></i> Muat ATP Bawaan (Seni Musik / B. Jawa)
+              </button>
+            </div>
+            <div class="pt-1.5 border-t border-amber-200/80 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-semibold text-amber-900 flex items-center gap-1"><i data-lucide="database" class="w-3 h-3 text-amber-700"></i> Materi Tersimpan</span>
+                <span id="saved-materi-count" class="px-1.5 py-0.5 rounded bg-white border border-amber-200 text-amber-800 text-[9px] font-semibold">0 Tersimpan</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <select id="select-saved-materi" class="flex-1 min-w-0 rounded border border-amber-300 bg-white px-2 py-1 text-[10px] text-slate-800 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                  <option value="">-- Belum ada materi tersimpan --</option>
+                </select>
+                <button id="btn-load-saved-materi" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-sky-700 hover:bg-sky-800 disabled:opacity-40 text-white text-[10px] font-semibold transition shrink-0" title="Panggil / muat ulang materi tersimpan">
+                  <i data-lucide="folder-open" class="w-3 h-3"></i> Panggil
+                </button>
+                <button id="btn-delete-saved-materi" type="button" class="inline-flex items-center justify-center p-1 rounded bg-white hover:bg-rose-50 disabled:opacity-40 text-rose-600 border border-rose-200 transition shrink-0" title="Hapus materi tersimpan yang dipilih">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-600 leading-tight">Unduh template Excel khusus untuk <strong>Mapel &amp; Kelas aktif</strong>, unggah atau isi manual, lalu klik <strong>Simpan</strong> agar data tersimpan di browser &amp; bisa dipanggil lagi kapan saja.</p>
+          </div>
+          <div class="p-2.5 rounded-lg bg-sky-50 border border-sky-200 space-y-2 mb-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sky-900 flex items-center gap-1.5">
+                <i data-lucide="pen-line" class="w-3.5 h-3.5 text-sky-700"></i> Input Cepat Materi Pokok Manual
+              </span>
+              <select id="select-materi-prefix" class="rounded border border-sky-300 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-sky-900 focus:outline-none focus:ring-1 focus:ring-sky-500" title="Format penomoran otomatis">
+                <option value="Bab">Bab 1, Bab 2…</option>
+                <option value="Unit">Unit 1, Unit 2…</option>
+              </select>
+            </div>
+            <textarea id="input-materi-manual" rows="3" placeholder="Ketik atau tempel Materi Pokok manual (1 baris = 1 Bab/Unit), contoh:&#10;Pengenalan Unsur Musik&#10;Teknik Vokal dan Pernapasan&#10;Bermain Alat Musik Ansambel" class="w-full rounded-md border border-sky-300 bg-white px-2.5 py-1.5 text-[11px] leading-snug focus:outline-none focus:ring-2 focus:ring-sky-500 resize-y"></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-1.5 text-[10px] text-sky-900 cursor-pointer select-none">
+                <input id="chk-materi-append" type="checkbox" class="accent-sky-600" />
+                <span>Tambahkan ke daftar (tidak menimpa)</span>
+              </label>
+              <button id="btn-generate-bab-manual" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-sky-700 hover:bg-sky-800 text-white text-[10px] font-semibold transition shrink-0">
+                <i data-lucide="wand-2" class="w-3 h-3"></i> Bentuk Bab/Unit &amp; Sinkron
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-600 leading-tight">Otomatis memberi nomor <strong>Bab/Unit</strong>, menautkan ke <strong>CP</strong>, membagi <strong>JP sesuai Minggu Efektif Kaldik</strong>, dan menyinkronkan ke <strong>TP/ATP, Prota, Promes, Jurnal, Modul Ajar &amp; Soal</strong>.</p>
+          </div>
+          <div id="materi-list" class="space-y-3 max-h-[380px] overflow-y-auto pr-1"></div>
+        </div>
         </div>
       </section>
 
@@ -441,10 +559,11 @@
             <span id="kaldik-saved-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium">Default</span>
           </div>
           <select id="select-kaldik-jenjang" class="w-full rounded-md border border-slate-300 px-2 py-1.5 bg-white text-xs font-medium text-slate-800">
-            <option value="k78">Kelas VII &amp; VIII (Reguler)</option>
+            <option value="k7">Kelas VII (Reguler)</option>
+            <option value="k8">Kelas VIII (Reguler)</option>
             <option value="k9">Kelas IX (Akhir Jenjang • PSAJ/TKA/Kelulusan)</option>
           </select>
-          <p class="text-[10px] text-slate-500 leading-snug">Data tersimpan berlaku untuk <strong>seluruh mapel</strong>. Khusus Kelas IX memiliki minggu tidak efektif tambahan sehingga JP Promes otomatis berbeda.</p>
+          <p class="text-[10px] text-slate-500 leading-snug">Terhubung otomatis ke <strong>Identitas (Kelas &amp; Semester)</strong>, <strong>Minggu Efektif</strong>, <strong>Prota</strong>, dan <strong>Promes</strong>. Kelas IX memiliki jadwal PSAJ/TKA &amp; kelulusan tersendiri.</p>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -507,63 +626,8 @@
           </div>
         </div>
 
-        <div>
-          <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-slate-100">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-navy-800 flex items-center gap-1.5">
-              <i data-lucide="layers" class="w-4 h-4"></i> Daftar Materi Pokok / Bab
-            </h2>
-            <div class="flex items-center gap-1.5">
-              <button id="btn-save-materi-manual" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-navy-800 hover:bg-navy-900 text-white text-[11px] font-medium transition" title="Simpan daftar materi ke penyimpanan browser agar tidak hilang &amp; bisa dipanggil lagi">
-                <i data-lucide="save" class="w-3 h-3"></i> Simpan
-              </button>
-              <button id="btn-add-materi" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-medium">
-                <i data-lucide="plus" class="w-3 h-3"></i> Materi
-              </button>
-            </div>
-          </div>
-          <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 space-y-2 mb-2.5 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-amber-900 flex items-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-amber-700"></i> Template Materi per Mapel</span>
-              <span id="bank-materi-badge" class="px-1.5 py-0.5 rounded bg-amber-600 text-white text-[10px] font-semibold">Sesuai Mapel</span>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button id="btn-template-materi" type="button" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-semibold transition">
-                <i data-lucide="file-down" class="w-3 h-3"></i> Template Materi
-              </button>
-              <button id="btn-upload-materi" type="button" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold transition">
-                <i data-lucide="upload" class="w-3 h-3"></i> Upload Materi
-              </button>
-              <button id="btn-save-materi" type="button" class="col-span-2 inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md bg-navy-800 hover:bg-navy-900 text-white text-[10px] font-semibold transition" title="Simpan materi saat ini ke browser agar tidak hilang dan bisa dipanggil kembali">
-                <i data-lucide="save" class="w-3 h-3"></i> Simpan Materi ke Browser
-              </button>
-              <input id="input-upload-materi" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button id="btn-load-ref-atp" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-2 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-semibold transition" title="Muat referensi materi &amp; ATP bawaan (Seni Musik &amp; Bahasa Jawa Kelas VIII)">
-                <i data-lucide="sparkles" class="w-3 h-3"></i> Muat ATP Bawaan (Seni Musik / B. Jawa)
-              </button>
-            </div>
-            <div class="pt-1.5 border-t border-amber-200/80 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-semibold text-amber-900 flex items-center gap-1"><i data-lucide="database" class="w-3 h-3 text-amber-700"></i> Materi Tersimpan</span>
-                <span id="saved-materi-count" class="px-1.5 py-0.5 rounded bg-white border border-amber-200 text-amber-800 text-[9px] font-semibold">0 Tersimpan</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <select id="select-saved-materi" class="flex-1 min-w-0 rounded border border-amber-300 bg-white px-2 py-1 text-[10px] text-slate-800 focus:outline-none focus:ring-1 focus:ring-amber-500">
-                  <option value="">-- Belum ada materi tersimpan --</option>
-                </select>
-                <button id="btn-load-saved-materi" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-sky-700 hover:bg-sky-800 disabled:opacity-40 text-white text-[10px] font-semibold transition shrink-0" title="Panggil / muat ulang materi tersimpan">
-                  <i data-lucide="folder-open" class="w-3 h-3"></i> Panggil
-                </button>
-                <button id="btn-delete-saved-materi" type="button" class="inline-flex items-center justify-center p-1 rounded bg-white hover:bg-rose-50 disabled:opacity-40 text-rose-600 border border-rose-200 transition shrink-0" title="Hapus materi tersimpan yang dipilih">
-                  <i data-lucide="trash-2" class="w-3 h-3"></i>
-                </button>
-              </div>
-            </div>
-            <p class="text-[10px] text-slate-600 leading-tight">Unduh template Excel khusus untuk <strong>Mapel &amp; Kelas aktif</strong>, unggah atau isi manual, lalu klik <strong>Simpan</strong> agar data tersimpan di browser &amp; bisa dipanggil lagi kapan saja.</p>
-          </div>
-          <div id="materi-list" class="space-y-3 max-h-[380px] overflow-y-auto pr-1"></div>
-        </div>
+      <!-- Daftar Materi Pokok dipindahkan ke Tab 1 (Identitas & Materi) agar lebih ringkas -->
+
       </section>
 
       <!-- SECTION 4: JADWAL MENGAJAR ANTI-BENTROK -->
@@ -633,11 +697,37 @@
           <button type="button" data-tab="10" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-transparent transition">10. Modul Ajar &amp; LKPD</button>
           <button type="button" data-tab="11" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-transparent transition">11. Soal STS &amp; SAS</button>
           <button type="button" data-tab="12" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-transparent transition">12. Analisis Kaldik</button>
+          <button type="button" data-tab="13" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-transparent transition">13. Rekap Absensi &amp; Tindak Lanjut</button>
         </div>
       </nav>
 
       <!-- PETA KETERHUBUNGAN DATA ANTAR DOKUMEN (LIVE) -->
       <div id="connection-bar" class="no-print bg-white rounded-xl border border-slate-200 shadow-sm px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]"></div>
+
+      <!-- AKSI CETAK & UNDUH PER PANEL AKTIF -->
+      <div id="panel-action-bar" class="no-print bg-white rounded-xl border border-slate-200 shadow-sm px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-navy-900 text-white shrink-0">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          </span>
+          <span class="text-slate-500 font-medium hidden sm:inline">Panel Aktif:</span>
+          <span id="panel-active-label" class="font-bold text-navy-900 truncate">1. Cover &amp; Jadwal</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btn-panel-print" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-[11px] font-semibold transition" title="Cetak atau simpan PDF khusus panel aktif">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Cetak Panel</span>
+          </button>
+          <button id="btn-panel-download-word" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-semibold transition" title="Unduh khusus panel aktif sebagai dokumen Word (.doc)">
+            <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+            <span>Unduh Word</span>
+          </button>
+          <button id="btn-panel-download-excel" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition" title="Unduh khusus panel aktif sebagai file Excel (.xlsx)">
+            <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
+            <span>Unduh Excel</span>
+          </button>
+        </div>
+      </div>
 
       <!-- KONTEN DOKUMEN AKTIF -->
       <div id="output-area" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-6 min-h-[600px] doc-card overflow-x-auto">
@@ -1179,8 +1269,29 @@
     return /\b(ix|9)\b/i.test(raw) ? 'k9' : 'k78';
   }
 
+  function getSelectedKaldikKelas(faseKelas) {
+    const raw = String(faseKelas ?? state?.identitas?.faseKelas ?? '');
+    if (/\b(ix|9)\b/i.test(raw)) return 'k9';
+    if (/\b(vii|7)\b/i.test(raw) && !/\b(viii|8)\b/i.test(raw)) return 'k7';
+    return 'k8';
+  }
+
+  function kaldikKelasToTier(kelasCode) {
+    return kelasCode === 'k9' ? 'k9' : 'k78';
+  }
+
+  function kaldikKelasToFaseLabel(kelasCode) {
+    if (kelasCode === 'k7') return 'Fase D / Kelas VII';
+    if (kelasCode === 'k9') return 'Fase D / Kelas IX';
+    return 'Fase D / Kelas VIII';
+  }
+
   function getKaldikJenjangLabel(jenjang) {
-    return jenjang === 'k9' ? 'Kelas IX' : 'Kelas VII–VIII';
+    if (jenjang === 'k9') return 'Kelas IX';
+    const cls = getSelectedKaldikKelas();
+    if (cls === 'k7') return 'Kelas VII';
+    if (cls === 'k8') return 'Kelas VIII';
+    return 'Kelas VII–VIII';
   }
 
   function loadGlobalKaldik() {
@@ -1378,7 +1489,8 @@
       autoFillCP: true,
       slmList: [{ id: 'SLM1', label: 'SLM 1' }],
       nilaiMap: {}, // { `${siswaId}_${tpKode}`: number, `${siswaId}_${slmId}`: number, `${siswaId}_NTS`: number, `${siswaId}_SAS`: number }
-      jurnalMeta: {}, // { `${idx}`: { absensi: '', refleksi: '' } }
+      jurnalMeta: {}, // legacy fallback
+      jurnalMetaByKelas: {}, // { '7A': { '0': { absensi: '', refleksi: '' } }, ... }
       checklistModul: Array(10).fill(true),
       soalConfig: {
         jenis: 'STS',
@@ -1833,10 +1945,35 @@
     const totalNe = rows.reduce((s, r) => s + r.neCount, 0);
     const totalEff = rows.reduce((s, r) => s + r.eff, 0);
     const jpMinggu = Number(state.identitas.jpMinggu) || 2;
-    const hariEfektif = state.sistemHari === '6'
-      ? (sem === 'Ganjil' ? 136 : 123)
-      : (sem === 'Ganjil' ? 115 : 102);
-    return { rows, totalMinggu, totalNe, totalEff, totalJpEff: totalEff * jpMinggu, hariEfektif };
+    const ring = state.sistemHari === '6'
+      ? KALDIK_MALANG_2026_2027.ringkasan.hari6
+      : KALDIK_MALANG_2026_2027.ringkasan.hari5;
+    const hariEfektif = sem === 'Ganjil' ? ring.ganjil : ring.genap;
+    const ktsHari = ring.kts;
+
+    // Deteksi minggu mulai ujian sumatif akhir / PSAJ & jumlah minggu otomatis Non-KBM pasca ujian
+    let sasStartLabel = null;
+    let postSasWeeks = 0;
+    const orderedWeeks = [];
+    months.forEach(m => {
+      for (let w = 1; w <= m.minggu; w++) orderedWeeks.push({ bulan: m.key, nama: m.nama, mingguKe: w });
+    });
+    let sasIdx = -1;
+    for (let i = 0; i < orderedWeeks.length; i++) {
+      const slot = orderedWeeks[i];
+      const match = neList.find(n => n.bulan === slot.bulan && Number(n.mingguKe) === slot.mingguKe && isSumatifAkhirKet(n.ket));
+      if (match) {
+        sasIdx = i;
+        sasStartLabel = `${slot.nama} Mgg ke-${slot.mingguKe} (${match.ket})`;
+        break;
+      }
+    }
+    if (sasIdx !== -1) postSasWeeks = orderedWeeks.length - (sasIdx + 1);
+    return {
+      rows, totalMinggu, totalNe, totalEff, totalJpEff: totalEff * jpMinggu,
+      hariEfektif, ktsHari,
+      postSasInfo: { detected: sasIdx !== -1, sasStartLabel, postSasWeeks }
+    };
   }
 
   function generateEffectiveDates(sem, neededCount) {
@@ -1889,17 +2026,19 @@
   function buildKopHTML() {
     const id = state.identitas;
     return `
-      <div class="flex items-center justify-between gap-3 pb-3 mb-4 kop-border">
-        <div class="w-16 sm:w-20 shrink-0 flex items-center justify-center">
-          <img src="${KOP_LOGO_DATA_URI}" alt="Logo Kabupaten Malang" class="h-16 sm:h-20 w-auto object-contain" />
+      <div class="kop-official flex items-center justify-between gap-3 sm:gap-4 pb-2.5 mb-4 kop-border">
+        <div class="kop-logo-box shrink-0 flex items-center justify-center">
+          <img src="${KOP_LOGO_DATA_URI}" alt="Logo Kabupaten Malang" class="kop-logo-img" />
         </div>
-        <div class="flex-1 text-center">
-          <div class="text-xs sm:text-sm font-bold tracking-wide uppercase text-slate-800">${esc(id.pemda)}</div>
-          <div class="text-xs sm:text-sm font-bold tracking-wide uppercase text-slate-800">${esc(id.instansi)}</div>
-          <div class="text-base sm:text-xl font-extrabold uppercase text-navy-900 mt-0.5">${esc(id.sekolah)}</div>
-          <div class="text-[11px] sm:text-xs text-slate-600 mt-0.5">${esc(id.alamat)}</div>
+        <div class="flex-1 min-w-0 text-center px-1">
+          <div class="kop-pemda text-[11px] sm:text-[13px] font-bold tracking-[0.06em] uppercase text-slate-800 leading-tight">${esc(id.pemda)}</div>
+          <div class="kop-pemda text-[11px] sm:text-[13px] font-bold tracking-[0.06em] uppercase text-slate-800 leading-tight">${esc(id.instansi)}</div>
+          <div class="kop-sekolah text-[15px] sm:text-[19px] font-extrabold tracking-[0.03em] uppercase text-navy-900 leading-tight mt-0.5">${esc(id.sekolah)}</div>
+          <div class="kop-alamat text-[10px] sm:text-[11px] text-slate-600 leading-snug mt-0.5">${esc(id.alamat)}</div>
         </div>
-        <div class="hidden sm:block w-16 sm:w-20 shrink-0" aria-hidden="true"></div>
+        <div class="kop-logo-box shrink-0 flex items-center justify-center">
+          <img src="${KOP_LOGO_SMP_DATA_URI}" alt="Logo ${esc(id.sekolah || 'Sekolah')}" class="kop-logo-img" />
+        </div>
       </div>
     `;
   }
@@ -1951,6 +2090,131 @@
   }
 
   // ===== RENDER FORM PANEL =====
+  // ===== HELPER JURNAL PER KELAS & ABSENSI SISWA =====
+  const JURNAL_KELAS_BY_TINGKAT = {
+    VII: ['7A', '7B', '7C'],
+    VIII: ['8A', '8B', '8C'],
+    IX: ['9A', '9B', '9C']
+  };
+  const JURNAL_ALL_KELAS_DEFAULT = ['7A', '7B', '7C', '8A', '8B', '8C', '9A', '9B', '9C'];
+
+  function normalizeKelasKey(val) {
+    let s = String(val || '').trim().toUpperCase().replace(/\s+/g, '');
+    s = s.replace(/^KELAS/, '');
+    if (s.startsWith('VIII')) s = '8' + s.slice(4);
+    else if (s.startsWith('VII')) s = '7' + s.slice(3);
+    else if (s.startsWith('IX')) s = '9' + s.slice(2);
+    return s;
+  }
+
+  function inferTingkatFromText(txt) {
+    const s = String(txt || '').toUpperCase();
+    if (/\b(IX|9[A-Z]?)\b/.test(s) || /^9/.test(s.trim())) return 'IX';
+    if (/\b(VII|7[A-Z]?)\b/.test(s) || /^7/.test(s.trim())) return 'VII';
+    if (/\b(VIII|8[A-Z]?)\b/.test(s) || /^8/.test(s.trim())) return 'VIII';
+    return 'VIII';
+  }
+
+  function getAvailableJurnalKelas(tingkatFilter = null) {
+    const base = tingkatFilter && JURNAL_KELAS_BY_TINGKAT[tingkatFilter]
+      ? [...JURNAL_KELAS_BY_TINGKAT[tingkatFilter]]
+      : [...JURNAL_ALL_KELAS_DEFAULT];
+    const seen = new Set(base.map(normalizeKelasKey));
+    (state.siswaList || []).forEach(sw => {
+      const raw = String(sw.kelas || '').trim().toUpperCase();
+      const norm = normalizeKelasKey(raw);
+      if (!norm || seen.has(norm)) return;
+      if (!tingkatFilter || inferTingkatFromText(norm) === tingkatFilter) {
+        seen.add(norm);
+        base.push(norm);
+      }
+    });
+    return base;
+  }
+
+  function getActiveJurnalTingkat() {
+    const id = state.identitas || {};
+    if (id.jurnalTingkat && JURNAL_KELAS_BY_TINGKAT[id.jurnalTingkat]) return id.jurnalTingkat;
+    if (id.jurnalKelas) return inferTingkatFromText(id.jurnalKelas);
+    return inferTingkatFromText(id.faseKelas || '');
+  }
+
+  function getActiveJurnalKelas() {
+    const id = state.identitas || {};
+    const t = getActiveJurnalTingkat();
+    const list = getAvailableJurnalKelas(t);
+    const saved = id.jurnalKelas ? normalizeKelasKey(id.jurnalKelas) : '';
+    if (saved && list.some(k => normalizeKelasKey(k) === saved)) return saved;
+    return list[0] || JURNAL_KELAS_BY_TINGKAT[t][0] || '8A';
+  }
+
+  function ensureJurnalKelasStore(kelas) {
+    if (!state.jurnalMetaByKelas || typeof state.jurnalMetaByKelas !== 'object') {
+      state.jurnalMetaByKelas = {};
+    }
+    const key = normalizeKelasKey(kelas || getActiveJurnalKelas()) || '8A';
+    if (!state.jurnalMetaByKelas[key]) {
+      state.jurnalMetaByKelas[key] = {};
+    }
+    return state.jurnalMetaByKelas[key];
+  }
+
+  function getJurnalMetaForKelas(kelas, idx) {
+    const store = ensureJurnalKelasStore(kelas);
+    if (store[idx]) return store[idx];
+    // Compat fallback for legacy single-class jurnalMeta
+    if (state.jurnalMeta && state.jurnalMeta[idx] && Object.keys(store).length === 0) {
+      return state.jurnalMeta[idx];
+    }
+    return { absensi: 'Hadir lengkap', refleksi: '' };
+  }
+
+  function getSiswaByKelas(kelas) {
+    const target = normalizeKelasKey(kelas);
+    if (!target) return [];
+    return (state.siswaList || []).filter(sw => normalizeKelasKey(sw.kelas) === target);
+  }
+
+  function syncJurnalKelasControls() {
+    const selT = document.getElementById('f-jurnal-tingkat');
+    const selK = document.getElementById('f-jurnal-kelas');
+    const t = getActiveJurnalTingkat();
+    const k = getActiveJurnalKelas();
+    state.identitas.jurnalTingkat = t;
+    state.identitas.jurnalKelas = k;
+    if (selT) selT.value = t;
+    if (selK) {
+      const opts = getAvailableJurnalKelas(t);
+      selK.innerHTML = opts.map(cls => `<option value="${esc(cls)}" ${normalizeKelasKey(cls) === normalizeKelasKey(k) ? 'selected' : ''}>${esc(cls)}</option>`).join('');
+      selK.value = k;
+    }
+  }
+
+  function applyJurnalTingkatChange(newTingkat) {
+    const t = JURNAL_KELAS_BY_TINGKAT[newTingkat] ? newTingkat : 'VIII';
+    state.identitas.jurnalTingkat = t;
+    const opts = getAvailableJurnalKelas(t);
+    state.identitas.jurnalKelas = opts[0] || JURNAL_KELAS_BY_TINGKAT[t][0];
+    // Sync Kaldik profile tier (k7 / k8 / k9)
+    const tier = t === 'VII' ? 'k7' : (t === 'IX' ? 'k9' : 'k8');
+    if (typeof kaldikEditJenjang !== 'undefined') kaldikEditJenjang = tier;
+    syncJurnalKelasControls();
+    if (typeof renderKaldikForm === 'function') renderKaldikForm();
+    renderOutput();
+  }
+
+  function applyJurnalKelasChange(newKelas) {
+    const norm = normalizeKelasKey(newKelas) || '8A';
+    const t = inferTingkatFromText(norm);
+    state.identitas.jurnalTingkat = t;
+    state.identitas.jurnalKelas = norm;
+    const tier = t === 'VII' ? 'k7' : (t === 'IX' ? 'k9' : 'k8');
+    if (typeof kaldikEditJenjang !== 'undefined') kaldikEditJenjang = tier;
+    syncJurnalKelasControls();
+    if (typeof renderKaldikForm === 'function') renderKaldikForm();
+    renderOutput();
+  }
+
   function syncIdentitasInputs() {
     const id = state.identitas;
     document.getElementById('f-pemda').value = id.pemda;
@@ -1973,6 +2237,7 @@
     document.getElementById('f-jp-minggu').value = id.jpMinggu;
     document.getElementById('f-menit-jp').value = id.menitJp;
     document.getElementById('f-kktp-batas').value = id.kktpBatas;
+    syncJurnalKelasControls();
 
     document.querySelectorAll('input[name="sistem-hari"]').forEach(r => {
       r.checked = r.value === state.sistemHari;
@@ -1986,18 +2251,25 @@
     ensureKaldikByJenjang();
     if (!kaldikEditJenjang) kaldikEditJenjang = getActiveKaldikJenjang();
     const selJenjang = document.getElementById('select-kaldik-jenjang');
-    if (selJenjang) selJenjang.value = kaldikEditJenjang;
+    if (selJenjang) {
+      const clsCode = kaldikEditJenjang === 'k9' ? 'k9' : (getSelectedKaldikKelas() === 'k7' ? 'k7' : 'k8');
+      selJenjang.value = clsCode;
+    }
     const sem = state.identitas.semester;
     document.getElementById('label-kaldik-sem').textContent = `${sem} • ${getKaldikJenjangLabel(kaldikEditJenjang)}`;
     updateKaldikSavedBadge();
     const months = KALDIK_BULAN[sem] || KALDIK_BULAN.Ganjil;
-    const list = getKaldikNeList(sem, kaldikEditJenjang);
+    const rawList = (state.kaldikByJenjang[kaldikEditJenjang] && Array.isArray(state.kaldikByJenjang[kaldikEditJenjang][sem]))
+      ? state.kaldikByJenjang[kaldikEditJenjang][sem]
+      : [];
+    const fullList = getKaldikNeList(sem, kaldikEditJenjang);
+    const autoList = fullList.filter(item => item.autoPostSas);
     const container = document.getElementById('kaldik-list');
-    if (list.length === 0) {
+    if (rawList.length === 0 && autoList.length === 0) {
       container.innerHTML = `<div class="text-center text-xs text-slate-400 py-4 border border-dashed rounded-lg">Belum ada minggu tidak efektif.</div>`;
       return;
     }
-    container.innerHTML = list.map((item, idx) => `
+    const rawHtml = rawList.map((item, idx) => `
       <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50 space-y-2 text-xs">
         <div class="flex items-center gap-2">
           <select data-kaldik-idx="${idx}" data-kaldik-field="bulan" class="flex-1 rounded border border-slate-300 px-2 py-1 bg-white">
@@ -2013,6 +2285,19 @@
         <input type="text" data-kaldik-idx="${idx}" data-kaldik-field="ket" value="${esc(item.ket)}" placeholder="Keterangan agenda tidak efektif" class="w-full rounded border border-slate-300 px-2 py-1 bg-white" />
       </div>
     `).join('');
+    const autoHtml = autoList.map(item => {
+      const mObj = months.find(m => m.key === item.bulan);
+      const mNama = mObj ? mObj.nama : item.bulan;
+      return `
+      <div class="p-2 rounded-lg border border-rose-200 bg-rose-50/70 text-[11px] text-rose-900 flex items-center justify-between gap-2">
+        <div>
+          <span class="font-bold">${esc(mNama)} • Mgg ke-${item.mingguKe}</span>
+          <span class="text-rose-700"> — ${esc(item.ket)}</span>
+        </div>
+        <span class="shrink-0 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[9px] font-bold uppercase tracking-wide">Otomatis</span>
+      </div>`;
+    }).join('');
+    container.innerHTML = rawHtml + (autoHtml ? `<div class="pt-1.5 space-y-1.5"><div class="text-[10px] font-bold uppercase tracking-wider text-rose-700">Non-KBM Otomatis Pasca Sumatif Akhir / PSAJ</div>${autoHtml}</div>` : '');
     lucide.createIcons();
   }
 
@@ -2405,6 +2690,11 @@
           = <strong>${stats.totalJpEff} JP efektif</strong> per semester
           <span class="text-slate-600">(${stats.totalJpEff} JP &times; ${Number(id.menitJp) || 40} menit/JP = <strong>${(stats.totalJpEff * (Number(id.menitJp) || 40)).toLocaleString('id-ID')} menit</strong> efektif)</span>.
         </p>
+        ${stats.postSasInfo && stats.postSasInfo.detected ? `
+        <p class="text-rose-800 pt-1 border-t border-amber-200/80">
+          <strong>Aturan Otomatis Non-KBM (${esc(getKaldikJenjangLabel(getActiveKaldikJenjang()))}):</strong>
+          Setelah dimulainya <strong>${esc(stats.postSasInfo.sasStartLabel)}</strong>, seluruh <strong>${stats.postSasInfo.postSasWeeks} minggu berikutnya</strong> otomatis dihitung <strong>Non-KBM (tanpa tatap muka)</strong> dan tidak dialokasikan ke Prota, Promes, maupun Jurnal.
+        </p>` : ''}
       </div>
       ${buildSignatureHTML()}
     `;
@@ -2566,13 +2856,33 @@
     const genap = state.materiList.filter(m => m.semester === 'Genap');
     const totalGanjil = ganjil.reduce((s, m) => s + (Number(m.jp) || 0), 0);
     const totalGenap = genap.reduce((s, m) => s + (Number(m.jp) || 0), 0);
+    const statsGanjil = getKaldikStats('Ganjil');
+    const statsGenap = getKaldikStats('Genap');
+    const targetTahunan = statsGanjil.totalJpEff + statsGenap.totalJpEff;
+    const matchGanjil = totalGanjil === statsGanjil.totalJpEff;
+    const matchGenap = totalGenap === statsGenap.totalJpEff;
+    const allMatched = matchGanjil && matchGenap;
     return `
       ${buildKopHTML()}
       <div class="text-center mb-4">
         <h2 class="text-lg font-bold text-navy-900 uppercase">PROGRAM TAHUNAN (PROTA)</h2>
-        <p class="text-xs text-slate-600">${esc(id.mapel)} • ${esc(id.faseKelas)} • Tahun Pelajaran ${esc(id.tapel)}</p>
+        <p class="text-xs text-slate-600">${esc(id.mapel)} • ${esc(id.faseKelas)} • Tahun Pelajaran ${esc(id.tapel)} • <span class="font-semibold text-navy-800">Kaldik Kab. Malang 2026/2027 (${esc(getKaldikJenjangLabel(getActiveKaldikJenjang()))})</span></p>
       </div>
       ${buildTabIdentityHTML()}
+
+      <div class="no-print mb-3 p-2.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2 ${allMatched ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-amber-50 border-amber-300 text-amber-900'}">
+        <div class="space-y-0.5">
+          <div>
+            <strong>Sinkronisasi Kaldik → Prota:</strong>
+            Ganjil <strong>${totalGanjil}/${statsGanjil.totalJpEff} JP</strong> (${statsGanjil.totalEff} mgg eff)${matchGanjil ? ' ✓' : ''} •
+            Genap <strong>${totalGenap}/${statsGenap.totalJpEff} JP</strong> (${statsGenap.totalEff} mgg eff)${matchGenap ? ' ✓' : ''} •
+            Total <strong>${totalGanjil + totalGenap}/${targetTahunan} JP</strong>
+            ${allMatched ? ' <span class="font-bold text-emerald-700">✓ SINKRON</span>' : ''}
+          </div>
+          <div class="text-[11px] opacity-85">Minggu pasca PSAS/PSAT/PSAJ otomatis Non-KBM (tidak termasuk JP tatap muka).</div>
+        </div>
+        ${!allMatched && state.materiList.length > 0 ? `<button id="btn-sync-jp-prota" type="button" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] shadow-sm">Sinkron JP Prota &amp; Promes ke Kaldik</button>` : ''}
+      </div>
 
       <table class="doc-table">
         <thead>
@@ -2783,6 +3093,10 @@
   function renderTab7() {
     const id = state.identitas;
     const tps = buildTPList(id.semester);
+    const activeTingkat = getActiveJurnalTingkat();
+    const activeKelas = getActiveJurnalKelas();
+    const kelasOptions = getAvailableJurnalKelas(activeTingkat);
+    const siswaKelas = getSiswaByKelas(activeKelas);
     const totalPertemuan = tps.reduce((s, t) => s + t.pertemuan, 0);
     const dates = generateEffectiveDates(id.semester, Math.max(totalPertemuan, 1));
     const rows = [];
@@ -2790,42 +3104,69 @@
 
     tps.forEach(tp => {
       for (let k = 1; k <= tp.pertemuan; k++) {
-        const dt = dates[pCounter] || { formatted: '-', hari: '-', kelas: id.faseKelas, jamKe: '-' };
-        const meta = state.jurnalMeta[pCounter] || { absensi: 'Hadir lengkap', refleksi: '' };
+        const dt = dates[pCounter] || { formatted: '-', hari: '-', kelas: activeKelas, jamKe: '-' };
+        const meta = getJurnalMetaForKelas(activeKelas, pCounter);
         rows.push({
           idx: pCounter,
           pertemuanKe: k,
           tanggal: `${dt.hari}, ${dt.formatted}`,
-          kelas: id.faseKelas || dt.kelas || '-', 
+          kelas: activeKelas,
           kodeTp: tp.kode,
           materi: `${tp.bab}: ${tp.materi}`,
           aktivitas: k === 1 ? 'Pendahuluan, identifikasi awal, diskusi konsep inti (Memahami)' : 'Aplikatif/praktik kolaboratif, presentasi, dan refleksi akhir',
-          absensi: meta.absensi,
-          refleksi: meta.refleksi
+          absensi: meta.absensi || 'Hadir lengkap',
+          refleksi: meta.refleksi || ''
         });
         pCounter++;
       }
     });
 
+    const siswaOptionHTML = siswaKelas.length > 0
+      ? `<option value="">-- Pilih Siswa (${esc(activeKelas)}) --</option>` + siswaKelas.map(sw => `<option value="${esc(sw.nama)}">${esc(sw.nama)}</option>`).join('')
+      : `<option value="">Belum ada siswa kelas ${esc(activeKelas)}</option>`;
+
     return `
       ${buildKopHTML()}
       <div class="text-center mb-4">
         <h2 class="text-lg font-bold text-navy-900 uppercase">JURNAL MENGAJAR HARIAN</h2>
-        <p class="text-xs text-slate-600">${esc(id.mapel)} • ${esc(id.faseKelas)} • Semester ${esc(id.semester)} • TP ${esc(id.tapel)}</p>
+        <p class="text-xs text-slate-600">${esc(id.mapel)} • Kelas <strong>${esc(activeKelas)}</strong> (Tingkat ${esc(activeTingkat)}) • Semester ${esc(id.semester)} • TP ${esc(id.tapel)}</p>
       </div>
       ${buildTabIdentityHTML()}
+
+      <div class="no-print mb-3 p-2.5 rounded-lg bg-sky-50 border border-sky-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold text-sky-900">Filter Jurnal per Kelas:</span>
+          <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700">
+            Tingkat
+            <select id="jurnal-filter-tingkat" class="rounded border border-sky-300 bg-white px-2 py-1 text-[11px] font-semibold text-navy-900 focus:outline-none focus:ring-1 focus:ring-sky-500">
+              <option value="VII" ${activeTingkat === 'VII' ? 'selected' : ''}>VII</option>
+              <option value="VIII" ${activeTingkat === 'VIII' ? 'selected' : ''}>VIII</option>
+              <option value="IX" ${activeTingkat === 'IX' ? 'selected' : ''}>IX</option>
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700">
+            Kelas
+            <select id="jurnal-filter-kelas" class="rounded border border-sky-300 bg-white px-2 py-1 text-[11px] font-semibold text-navy-900 focus:outline-none focus:ring-1 focus:ring-sky-500">
+              ${kelasOptions.map(cls => `<option value="${esc(cls)}" ${normalizeKelasKey(cls) === normalizeKelasKey(activeKelas) ? 'selected' : ''}>${esc(cls)}</option>`).join('')}
+            </select>
+          </label>
+          <span class="px-2 py-0.5 rounded bg-white border border-sky-200 text-[10px] font-semibold text-sky-800">${siswaKelas.length} siswa di kelas ${esc(activeKelas)}</span>
+        </div>
+        <span class="text-[10px] text-slate-600">Tersimpan terpisah khusus kelas <strong>${esc(activeKelas)}</strong></span>
+      </div>
+
       <p class="no-print text-[11px] text-slate-500 mb-3">Tanggal efektif ditarik otomatis dari hari mengajar pada Jadwal Anti-Bentrok dengan melewati minggu tidak efektif Kaldik.</p>
 
       <table class="doc-table">
         <thead>
           <tr>
             <th class="w-10">No</th>
-            <th class="w-36">Hari / Tanggal Efektif</th>
-            <th class="w-16">Pert.</th>
-            <th class="w-16">Kelas</th>
-            <th class="w-16">TP</th>
+            <th class="w-32">Hari / Tanggal Efektif</th>
+            <th class="w-14">Pert.</th>
+            <th class="w-14">Kelas</th>
+            <th class="w-14">TP</th>
             <th>Materi Pokok &amp; Aktivitas Pembelajaran</th>
-            <th class="w-32">Absensi Siswa</th>
+            <th class="w-48">Absensi Siswa</th>
             <th class="w-40">Catatan Refleksi</th>
           </tr>
         </thead>
@@ -2837,10 +3178,29 @@
                 <td class="text-center">${i + 1}</td>
                 <td class="text-[11px]">${esc(r.tanggal)}</td>
                 <td class="text-center font-semibold">Ke-${r.pertemuanKe}</td>
-                <td class="text-center">${esc(r.kelas)}</td>
+                <td class="text-center font-semibold">${esc(r.kelas)}</td>
                 <td class="text-center font-bold text-navy-800">${esc(r.kodeTp)}</td>
                 <td class="text-[11px]"><div class="font-semibold">${esc(r.materi)}</div><div class="text-slate-600 mt-0.5">${esc(r.aktivitas)}</div></td>
-                <td><input type="text" data-jurnal-idx="${r.idx}" data-jurnal-field="absensi" value="${esc(r.absensi)}" class="w-full text-[11px] border border-slate-200 rounded px-1.5 py-1 bg-white" /></td>
+                <td class="text-[11px]">
+                  <div class="font-medium text-slate-800 mb-1" data-jurnal-absen-display="${r.idx}">${esc(r.absensi)}</div>
+                  <div class="no-print space-y-1">
+                    <div class="flex items-center gap-1">
+                      <select data-jurnal-absen-siswa="${r.idx}" class="flex-1 min-w-0 text-[10px] border border-slate-300 rounded px-1 py-0.5 bg-white">
+                        ${siswaOptionHTML}
+                      </select>
+                      <select data-jurnal-absen-status="${r.idx}" class="w-12 text-[10px] border border-slate-300 rounded px-1 py-0.5 bg-white font-semibold" title="Status ketidakhadiran">
+                        <option value="S">S</option>
+                        <option value="I">I</option>
+                        <option value="A">A</option>
+                        <option value="D">D</option>
+                      </select>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button type="button" data-jurnal-absen-add="${r.idx}" class="flex-1 px-1.5 py-0.5 rounded bg-sky-700 hover:bg-sky-800 text-white text-[10px] font-semibold transition">+ Catat</button>
+                      <button type="button" data-jurnal-absen-reset="${r.idx}" class="px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-semibold transition" title="Reset ke Hadir lengkap">Hadir</button>
+                    </div>
+                  </div>
+                </td>
                 <td><input type="text" data-jurnal-idx="${r.idx}" data-jurnal-field="refleksi" value="${esc(r.refleksi)}" placeholder="Catatan..." class="w-full text-[11px] border border-slate-200 rounded px-1.5 py-1 bg-white" /></td>
               </tr>
             `).join('')}
@@ -6428,18 +6788,235 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     );
   }
 
+  // ===== TAB 13: REKAP ABSENSI SISWA, SISWA BERMASALAH & REKOMENDASI TINDAK LANJUT =====
+  function getAbsensiRekomendasi(s, i, a, d) {
+    const total = s + i + a + d;
+    if (a >= 3) {
+      return {
+        level: 'Berat',
+        status: 'Bermasalah (Prioritas Tinggi)',
+        badgeCls: 'bg-rose-600 text-white',
+        rowCls: 'bg-rose-50/70',
+        rekomendasi: 'Kirim surat panggilan orang tua/wali atau lakukan home visit; koordinasi intensif Guru BK & Wali Kelas; buat kesepakatan kehadiran tertulis dan jadwal pendampingan materi tertinggal.'
+      };
+    }
+    if (a >= 1) {
+      return {
+        level: 'Sedang',
+        status: 'Perlu Dipantau (Ada Alfa)',
+        badgeCls: 'bg-amber-500 text-slate-950',
+        rowCls: 'bg-amber-50/60',
+        rekomendasi: 'Lakukan teguran edukatif & konseling singkat oleh Wali Kelas; konfirmasi ke orang tua/wali via telepon/WhatsApp; berikan tugas susulan agar tidak tertinggal capaian TP.'
+      };
+    }
+    if (s >= 3) {
+      return {
+        level: 'Sedang',
+        status: 'Perlu Dipantau (Sakit Berulang)',
+        badgeCls: 'bg-sky-600 text-white',
+        rowCls: 'bg-sky-50/50',
+        rekomendasi: 'Konfirmasi kondisi kesehatan siswa kepada orang tua/wali dan arsipkan surat keterangan dokter; koordinasi UKS/Wali Kelas; sediakan bahan ajar mandiri fleksibel & tugas pengganti.'
+      };
+    }
+    if (i >= 3 || total >= 3) {
+      return {
+        level: 'Sedang',
+        status: 'Perlu Dipantau (Kehadiran Kurang)',
+        badgeCls: 'bg-amber-500 text-slate-950',
+        rowCls: 'bg-amber-50/50',
+        rekomendasi: 'Evaluasi alasan ketidakhadiran bersama orang tua/wali; ingatkan komitmen disiplin kehadiran; pantau ketercapaian TP/KKTP dan berikan pendampingan materi esensial.'
+      };
+    }
+    return {
+      level: 'Ringan',
+      status: 'Aman / Terkendali',
+      badgeCls: 'bg-emerald-600 text-white',
+      rowCls: '',
+      rekomendasi: 'Pertahankan komunikasi positif dengan siswa dan orang tua; pastikan siswa tetap mengikuti materi pertemuan berikutnya.'
+    };
+  }
+
+  function buildAbsensiRekapData(kelasFilter = 'SEMUA') {
+    const id = state.identitas;
+    const tps = buildTPList(id.semester);
+    const dates = generateEffectiveDates(id.semester, Math.max(tps.reduce((s, t) => s + t.pertemuan, 0), 1));
+    const map = new Map(); // key: kelas__namaLower
+
+    const metaByKelas = (state.jurnalMetaByKelas && typeof state.jurnalMetaByKelas === 'object') ? state.jurnalMetaByKelas : {};
+    const kelasKeys = Object.keys(metaByKelas);
+
+    const processStore = (kelasLabel, store) => {
+      const kNorm = normalizeKelasKey(kelasLabel) || 'UMUM';
+      if (kelasFilter && kelasFilter !== 'SEMUA' && kNorm !== normalizeKelasKey(kelasFilter)) return;
+      Object.keys(store || {}).forEach(idxStr => {
+        const entry = store[idxStr];
+        if (!entry || !entry.absensi) return;
+        const absText = String(entry.absensi || '').trim();
+        if (!absText || absText.toLowerCase() === 'hadir lengkap') return;
+        const idxNum = Number(idxStr);
+        const dt = dates[idxNum] ? `${dates[idxNum].formatted}` : `Pert. #${isNaN(idxNum) ? idxStr : idxNum + 1}`;
+        absText.split(/,\s*/).forEach(part => {
+          const m = part.trim().match(/^(.+?)\s*\(([SIAD])\)$/i);
+          if (!m) return;
+          const nama = m[1].trim();
+          const st = m[2].toUpperCase();
+          const key = `${kNorm}__${nama.toLowerCase()}`;
+          if (!map.has(key)) {
+            map.set(key, { nama, kelas: kNorm, S: 0, I: 0, A: 0, D: 0, detail: [] });
+          }
+          const rec = map.get(key);
+          if (rec[st] !== undefined) rec[st]++;
+          rec.detail.push(`${dt} (${st})`);
+        });
+      });
+    };
+
+    if (kelasKeys.length > 0) {
+      kelasKeys.forEach(k => processStore(k, metaByKelas[k]));
+    } else if (state.jurnalMeta && Object.keys(state.jurnalMeta).length > 0) {
+      processStore(getActiveJurnalKelas(), state.jurnalMeta);
+    }
+
+    const list = Array.from(map.values()).map(r => {
+      const total = r.S + r.I + r.A + r.D;
+      const evalRes = getAbsensiRekomendasi(r.S, r.I, r.A, r.D);
+      return { ...r, total, ...evalRes };
+    });
+    list.sort((a, b) => (b.A - a.A) || (b.total - a.total) || a.kelas.localeCompare(b.kelas) || a.nama.localeCompare(b.nama));
+    return list;
+  }
+
+  function renderTab13() {
+    const id = state.identitas;
+    const filterKelas = state.rekapAbsenFilterKelas || 'SEMUA';
+    const kelasList = getAvailableJurnalKelas(null);
+    const rekap = buildAbsensiRekapData(filterKelas);
+    const bermasalah = rekap.filter(r => r.level === 'Berat' || r.level === 'Sedang');
+    const totalCatatan = rekap.reduce((s, r) => s + r.total, 0);
+    const totalAlfa = rekap.reduce((s, r) => s + r.A, 0);
+
+    return `
+      ${buildKopHTML()}
+      <div class="text-center mb-4">
+        <h2 class="text-lg font-bold text-navy-900 uppercase">REKAP ABSENSI SISWA &amp; REKOMENDASI TINDAK LANJUT</h2>
+        <p class="text-xs text-slate-600">${esc(id.mapel)} • Semester ${esc(id.semester)} • TP ${esc(id.tapel)} • Sumber: Catatan Jurnal Mengajar Harian (${filterKelas === 'SEMUA' ? 'Semua Kelas' : 'Kelas ' + esc(filterKelas)})</p>
+      </div>
+      ${buildTabIdentityHTML()}
+
+      <div class="no-print mb-4 p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold text-navy-900">Filter Kelas Rekap:</span>
+          <select id="rekap-absen-filter-kelas" class="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-navy-900 focus:outline-none focus:ring-1 focus:ring-navy-600">
+            <option value="SEMUA" ${filterKelas === 'SEMUA' ? 'selected' : ''}>Semua Kelas (7A–9C)</option>
+            ${kelasList.map(k => `<option value="${esc(k)}" ${normalizeKelasKey(k) === normalizeKelasKey(filterKelas) ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
+          </select>
+        </div>
+        <span class="text-[11px] text-slate-600">Otomatis dirangkum dari tab <strong>7. Jurnal Mengajar Harian</strong></span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4 text-center">
+        <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+          <div class="text-[10px] uppercase font-semibold text-slate-500">Total Catatan Absen</div>
+          <div class="text-xl font-extrabold text-navy-900 mt-0.5">${totalCatatan}</div>
+        </div>
+        <div class="p-2.5 rounded-lg border border-sky-200 bg-sky-50">
+          <div class="text-[10px] uppercase font-semibold text-sky-700">Siswa Tercatat Absen</div>
+          <div class="text-xl font-extrabold text-sky-900 mt-0.5">${rekap.length}</div>
+        </div>
+        <div class="p-2.5 rounded-lg border border-rose-200 bg-rose-50">
+          <div class="text-[10px] uppercase font-semibold text-rose-700">Siswa Perlu Tindak Lanjut</div>
+          <div class="text-xl font-extrabold text-rose-700 mt-0.5">${bermasalah.length}</div>
+        </div>
+        <div class="p-2.5 rounded-lg border border-amber-200 bg-amber-50">
+          <div class="text-[10px] uppercase font-semibold text-amber-800">Total Alfa (A)</div>
+          <div class="text-xl font-extrabold text-amber-900 mt-0.5">${totalAlfa}</div>
+        </div>
+      </div>
+
+      <h3 class="text-xs font-bold uppercase tracking-wider text-navy-900 mb-2">A. Rekapitulasi Absensi Siswa (Dari Catatan Jurnal Guru)</h3>
+      <table class="doc-table mb-5">
+        <thead>
+          <tr>
+            <th class="w-10">No</th>
+            <th>Nama Siswa</th>
+            <th class="w-16">Kelas</th>
+            <th class="w-12">S</th>
+            <th class="w-12">I</th>
+            <th class="w-12">A</th>
+            <th class="w-12">D</th>
+            <th class="w-16">Total</th>
+            <th class="w-36">Status</th>
+            <th>Rincian Tanggal / Pertemuan</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rekap.length === 0
+            ? `<tr><td colspan="10" class="text-center text-slate-500 py-6">Belum ada catatan ketidakhadiran siswa (S/I/A/D) di tab <strong>7. Jurnal Mengajar Harian</strong> untuk filter ini. Semua siswa tercatat hadir lengkap.</td></tr>`
+            : rekap.map((r, idx) => `
+              <tr class="${r.rowCls}">
+                <td class="text-center">${idx + 1}</td>
+                <td class="font-semibold text-slate-900">${esc(r.nama)}</td>
+                <td class="text-center font-semibold">${esc(r.kelas)}</td>
+                <td class="text-center">${r.S}</td>
+                <td class="text-center">${r.I}</td>
+                <td class="text-center font-bold ${r.A > 0 ? 'text-rose-700' : ''}">${r.A}</td>
+                <td class="text-center">${r.D}</td>
+                <td class="text-center font-bold">${r.total}</td>
+                <td class="text-center"><span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold ${r.badgeCls}">${esc(r.status)}</span></td>
+                <td class="text-[11px] text-slate-700">${esc(r.detail.join(', '))}</td>
+              </tr>
+            `).join('')}
+        </tbody>
+      </table>
+
+      <h3 class="text-xs font-bold uppercase tracking-wider text-rose-800 mb-2">B. Daftar Siswa Bermasalah &amp; Rekomendasi Tindak Lanjut</h3>
+      <table class="doc-table mb-4">
+        <thead>
+          <tr>
+            <th class="w-10">No</th>
+            <th>Nama Siswa</th>
+            <th class="w-16">Kelas</th>
+            <th class="w-28">Rekap (S/I/A/D)</th>
+            <th class="w-36">Kategori Masalah</th>
+            <th>Rekomendasi Tindak Lanjut</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${bermasalah.length === 0
+            ? `<tr><td colspan="6" class="text-center text-emerald-700 py-5 font-medium">Tidak ada siswa yang teridentifikasi bermasalah berdasarkan catatan jurnal saat ini (kriteria: Alfa &ge; 1, atau Sakit/Izin/Total ketidakhadiran &ge; 3).</td></tr>`
+            : bermasalah.map((r, idx) => `
+              <tr class="${r.rowCls}">
+                <td class="text-center">${idx + 1}</td>
+                <td class="font-bold text-slate-900">${esc(r.nama)}</td>
+                <td class="text-center font-semibold">${esc(r.kelas)}</td>
+                <td class="text-center font-semibold">S:${r.S} / I:${r.I} / A:${r.A} / D:${r.D}</td>
+                <td class="text-center"><span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold ${r.badgeCls}">${esc(r.status)}</span></td>
+                <td class="text-[11px] leading-snug text-slate-800">${esc(r.rekomendasi)}</td>
+              </tr>
+            `).join('')}
+        </tbody>
+      </table>
+      ${buildSignatureHTML()}
+    `;
+  }
+
   function renderOutput() {
     reconcileInterconnections();
     renderConnectionBar();
     const area = document.getElementById('output-area');
     const renderers = {
       1: renderTab1, 2: renderTab2, 3: renderTab3, 4: renderTab4, 5: renderTab5,
-      6: renderTab6, 7: renderTab7, 8: renderTab8, 9: renderTab9, 10: renderTab10, 11: renderTab11, 12: renderTab12
+      6: renderTab6, 7: renderTab7, 8: renderTab8, 9: renderTab9, 10: renderTab10, 11: renderTab11, 12: renderTab12, 13: renderTab13
     };
     area.innerHTML = (renderers[state.activeTab] || renderTab1)();
+    let activeTabLabel = `Panel ${state.activeTab}`;
     document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.classList.toggle('active', Number(btn.dataset.tab) === state.activeTab);
+      const isAct = Number(btn.dataset.tab) === state.activeTab;
+      btn.classList.toggle('active', isAct);
+      if (isAct) activeTabLabel = (btn.textContent || '').trim();
     });
+    const panelLbl = document.getElementById('panel-active-label');
+    if (panelLbl) panelLbl.textContent = activeTabLabel;
     lucide.createIcons();
     saveLocal();
   }
@@ -6536,8 +7113,9 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       tpsSem.forEach(tp => {
         for (let k = 1; k <= tp.pertemuan; k++) {
           const dt = dates[c] || { hari: '-', formatted: '-', kelas: '-' };
-          const meta = state.jurnalMeta[c] || { absensi: 'Hadir lengkap', refleksi: '' };
-          aoa.push([c + 1, `${dt.hari}, ${dt.formatted}`, `Ke-${k}`, id.faseKelas || dt.kelas || '-', tp.kode, `${tp.bab}: ${tp.materi}`, meta.absensi, meta.refleksi]);
+          const activeKlsExp = getActiveJurnalKelas();
+          const meta = getJurnalMetaForKelas(activeKlsExp, c);
+          aoa.push([c + 1, `${dt.hari}, ${dt.formatted}`, `Ke-${k}`, activeKlsExp || '-', tp.kode, `${tp.bab}: ${tp.materi}`, meta.absensi || 'Hadir lengkap', meta.refleksi || '']);
           c++;
         }
       });
@@ -6608,6 +7186,27 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     });
     return aoa;
   }
+
+  // Tab 13 support in buildSheetAOAForTab via wrapper check
+  const _origBuildSheetAOAForTab = buildSheetAOAForTab;
+  buildSheetAOAForTab = function(tabNum) {
+    if (tabNum === 13) {
+      const id = state.identitas;
+      const filterKelas = state.rekapAbsenFilterKelas || 'SEMUA';
+      const rekap = buildAbsensiRekapData(filterKelas);
+      const aoa = [
+        [id.pemda], [id.instansi], [id.sekolah], [id.alamat], [],
+        ['REKAP ABSENSI SISWA & REKOMENDASI TINDAK LANJUT'],
+        [`Mapel: ${id.mapel} | Semester: ${id.semester} | Filter: ${filterKelas === 'SEMUA' ? 'Semua Kelas' : 'Kelas ' + filterKelas}`], [],
+        ['No', 'Nama Siswa', 'Kelas', 'S (Sakit)', 'I (Izin)', 'A (Alfa)', 'D (Dispensasi)', 'Total', 'Status', 'Rekomendasi Tindak Lanjut', 'Rincian Tanggal']
+      ];
+      rekap.forEach((r, i) => {
+        aoa.push([i + 1, r.nama, r.kelas, r.S, r.I, r.A, r.D, r.total, r.status, r.rekomendasi, r.detail.join(', ')]);
+      });
+      return aoa;
+    }
+    return _origBuildSheetAOAForTab(tabNum);
+  };
 
   function autoFitCols(ws, aoa) {
     const colWidths = [];
@@ -7214,25 +7813,41 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       el.addEventListener(ev, () => {
         state.identitas[key] = el.value;
         if (key === 'semester') {
+          const nextSem = normSemester(el.value);
+          state.identitas.semester = nextSem;
           renderKaldikForm();
           // Reset pilihan unit/topik Modul Ajar agar otomatis sinkron ke semester baru
           const mCfg = ensureModulConfig();
           mCfg.selectedBab = '';
           state.activeModulIdx = 0;
-          // JP Promes mengikuti minggu efektif semester aktif
+          // JP Prota & Promes mengikuti minggu efektif Kaldik kedua semester
           if ((state.materiList || []).length) {
-            syncMateriJpToEfektif(true, normSemester(el.value));
+            syncMateriJpToEfektif(true, 'Ganjil');
+            syncMateriJpToEfektif(true, 'Genap');
+            renderMateriForm();
           }
+          renderScheduleForm();
         }
         if (key === 'faseKelas') {
           kaldikEditJenjang = getActiveKaldikJenjang(state.identitas.faseKelas);
           state.kaldikTidakEfektif = state.kaldikByJenjang[kaldikEditJenjang];
           renderKaldikForm();
+          if ((state.materiList || []).length) {
+            syncMateriJpToEfektif(true, 'Ganjil');
+            syncMateriJpToEfektif(true, 'Genap');
+            renderMateriForm();
+          }
         }
-        if (key === 'mapel' && state.autoFillCP !== false) {
-          // Otomatis: CP resmi → materi/TP/ATP/Prota/Promes (JP = minggu efektif)
+        if (key === 'mapel') {
+          // Otomatis: CP resmi → Materi, TP/ATP, Minggu Efektif, Prota, Promes & Modul Ajar
           if (String(el.value || '').trim()) {
-            syncAllFeatures({ silent: true });
+            const mCfg = ensureModulConfig();
+            mCfg.selectedBab = '';
+            state.activeModulIdx = 0;
+            syncAllFeatures({ silent: true, forceRegenMateri: false });
+            renderKaldikForm();
+            renderCPForm();
+            renderMateriForm();
             return;
           }
         }
@@ -7257,14 +7872,29 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     const selKaldikJenjang = document.getElementById('select-kaldik-jenjang');
     if (selKaldikJenjang) {
       selKaldikJenjang.addEventListener('change', (e) => {
-        kaldikEditJenjang = e.target.value === 'k9' ? 'k9' : 'k78';
+        const clsCode = e.target.value;
+        kaldikEditJenjang = kaldikKelasToTier(clsCode);
+        state.kaldikTidakEfektif = state.kaldikByJenjang[kaldikEditJenjang];
+        // Sinkron balik ke Identitas (Kelas/Rombel & Fase) agar semua tab ikut berubah
+        state.identitas.faseKelas = kaldikKelasToFaseLabel(clsCode);
+        const inpFase = document.getElementById('f-fase-kelas');
+        if (inpFase) inpFase.value = state.identitas.faseKelas;
+        if ((state.materiList || []).length) {
+          syncMateriJpToEfektif(true, 'Ganjil');
+          syncMateriJpToEfektif(true, 'Genap');
+          renderMateriForm();
+        }
         renderKaldikForm();
+        renderOutput();
       });
     }
     const btnSaveKaldik = document.getElementById('btn-save-kaldik');
     if (btnSaveKaldik) {
       btnSaveKaldik.addEventListener('click', () => {
         saveGlobalKaldik(false);
+        syncMateriJpToEfektif(true, 'Ganjil');
+        syncMateriJpToEfektif(true, 'Genap');
+        renderMateriForm();
         renderOutput();
       });
     }
@@ -7274,7 +7904,9 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       const sem = state.identitas.semester;
       state.kaldikByJenjang[tier][sem].push({ id: uid(), bulan: KALDIK_BULAN[sem][0].key, mingguKe: 1, ket: 'Agenda Tidak Efektif' });
       state.kaldikTidakEfektif = state.kaldikByJenjang[getActiveKaldikJenjang()];
+      syncMateriJpToEfektif(true, sem);
       renderKaldikForm();
+      renderMateriForm();
       renderOutput();
     });
     document.getElementById('kaldik-list').addEventListener('input', (e) => {
@@ -7283,8 +7915,14 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       if (idx !== undefined && f) {
         ensureKaldikByJenjang();
         const tier = kaldikEditJenjang || getActiveKaldikJenjang();
-        state.kaldikByJenjang[tier][state.identitas.semester][idx][f] = f === 'mingguKe' ? Number(e.target.value) : e.target.value;
+        const sem = state.identitas.semester;
+        if (state.kaldikByJenjang[tier][sem][idx]) {
+          state.kaldikByJenjang[tier][sem][idx][f] = f === 'mingguKe' ? Number(e.target.value) : e.target.value;
+        }
         state.kaldikTidakEfektif = state.kaldikByJenjang[getActiveKaldikJenjang()];
+        syncMateriJpToEfektif(true, sem);
+        if (f === 'bulan' || f === 'mingguKe') renderKaldikForm();
+        renderMateriForm();
         renderOutput();
       }
     });
@@ -7293,9 +7931,12 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       if (btn) {
         ensureKaldikByJenjang();
         const tier = kaldikEditJenjang || getActiveKaldikJenjang();
-        state.kaldikByJenjang[tier][state.identitas.semester].splice(Number(btn.dataset.kaldikDel), 1);
+        const sem = state.identitas.semester;
+        state.kaldikByJenjang[tier][sem].splice(Number(btn.dataset.kaldikDel), 1);
         state.kaldikTidakEfektif = state.kaldikByJenjang[getActiveKaldikJenjang()];
+        syncMateriJpToEfektif(true, sem);
         renderKaldikForm();
+        renderMateriForm();
         renderOutput();
       }
     });
@@ -7336,18 +7977,108 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       }
     });
 
-    // Materi dynamic events
+    // Materi dynamic events (Manual -> Auto Bab/Unit & Cross-Panel Sync)
+    function parseManualMateriLines(rawText) {
+      const raw = String(rawText || '').trim();
+      if (!raw) return [];
+      const pieces = raw.includes('\n') ? raw.split(/\r?\n+/) : raw.split(/[;,]+/);
+      return pieces
+        .map(line => line.trim())
+        .map(line => line.replace(/^(?:[-*•]+|\d+[.)]|(?:bab|unit|modul|tema|topik)\s*\d+\s*[:.\-–]?)\s*/i, '').trim())
+        .filter(Boolean);
+    }
+
+    function getMateriPrefix() {
+      const sel = document.getElementById('select-materi-prefix');
+      return (sel && sel.value === 'Unit') ? 'Unit' : 'Bab';
+    }
+
+    function getNextMateriNumber(sem, prefix) {
+      const semNorm = normSemester(sem);
+      const count = (state.materiList || []).filter(m => normSemester(m.semester) === semNorm).length;
+      return `${prefix} ${count + 1}`;
+    }
+
+    function applyManualMateriToAllPanels() {
+      const ta = document.getElementById('input-materi-manual');
+      const chkAppend = document.getElementById('chk-materi-append');
+      const lines = parseManualMateriLines(ta ? ta.value : '');
+      if (lines.length === 0) {
+        showToast('Ketik atau tempel minimal 1 materi pokok terlebih dahulu.', 'warning');
+        if (ta) ta.focus();
+        return;
+      }
+      const prefix = getMateriPrefix();
+      const semAktif = normSemester(state.identitas.semester);
+      const append = !!(chkAppend && chkAppend.checked);
+      const cpPool = (state.cpList || []).filter(c => c && c.id);
+      const defaultCpId = cpPool[0] ? cpPool[0].id : '';
+
+      const kept = append
+        ? (state.materiList || [])
+        : (state.materiList || []).filter(m => normSemester(m.semester) !== semAktif);
+
+      const startIdx = append
+        ? kept.filter(m => normSemester(m.semester) === semAktif).length
+        : 0;
+
+      const added = lines.map((judul, i) => {
+        const cpRef = cpPool.length > 0 ? cpPool[(startIdx + i) % cpPool.length].id : defaultCpId;
+        return {
+          id: uid(),
+          semester: semAktif,
+          bab: `${prefix} ${startIdx + i + 1}`,
+          judul,
+          cpId: cpRef,
+          jp: 2,
+          pertemuan: 1,
+          dimensi: ['Penalaran kritis', 'Kolaborasi']
+        };
+      });
+
+      state.materiList = [...kept, ...added];
+
+      // Sinkronkan JP & Pertemuan ke Minggu Efektif Kaldik Kab. Malang 2026/2027
+      syncMateriJpToEfektif(true, semAktif);
+      // Reset pilihan bab aktif di Modul Ajar agar mengikuti Bab/Unit baru
+      const mCfg = ensureModulConfig();
+      mCfg.selectedBab = '';
+      state.activeModulIdx = 0;
+      // Hubungkan CP, TP/ATP, Prota, Promes, Jurnal, Modul Ajar, & Soal
+      reconcileInterconnections();
+      if (typeof generateSoalHOTS === 'function') {
+        try { generateSoalHOTS(true); } catch (_) {}
+      }
+      renderAllForms();
+      renderOutput();
+      if (ta) ta.value = '';
+      const stats = getKaldikStats(semAktif);
+      showToast(
+        `${added.length} ${prefix} (${semAktif}) berhasil dibentuk & terhubung ke CP, TP/ATP, Prota/Promes (${stats.totalJpEff || 0} JP efektif), Jurnal, Modul Ajar & Soal.`,
+        'success'
+      );
+    }
+
+    const btnGenBabManual = document.getElementById('btn-generate-bab-manual');
+    if (btnGenBabManual) {
+      btnGenBabManual.addEventListener('click', applyManualMateriToAllPanels);
+    }
+
     document.getElementById('btn-add-materi').addEventListener('click', () => {
+      const semAktif = normSemester(state.identitas.semester);
+      const prefix = getMateriPrefix();
       state.materiList.push({
         id: uid(),
-        semester: state.identitas.semester,
-        bab: `Bab ${state.materiList.length + 1}`,
+        semester: semAktif,
+        bab: getNextMateriNumber(semAktif, prefix),
         judul: '',
         cpId: state.cpList[0] ? state.cpList[0].id : '',
         jp: 4,
         pertemuan: 2,
         dimensi: ['Penalaran kritis', 'Kolaborasi']
       });
+      syncMateriJpToEfektif(true, semAktif);
+      reconcileInterconnections();
       renderMateriForm();
       renderOutput();
     });
@@ -7356,20 +8087,37 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       const f = e.target.dataset.mField;
       const dim = e.target.dataset.mDim;
       if (idx !== undefined && f) {
-        state.materiList[idx][f] = (f === 'jp' || f === 'pertemuan') ? Number(e.target.value) : e.target.value;
+        const numIdx = Number(idx);
+        state.materiList[numIdx][f] = (f === 'jp' || f === 'pertemuan') ? Number(e.target.value) : e.target.value;
+        if (f === 'semester') {
+          state.materiList[numIdx].semester = normSemester(e.target.value);
+          syncMateriJpToEfektif(true, 'Ganjil');
+          syncMateriJpToEfektif(true, 'Genap');
+          reconcileInterconnections();
+          renderMateriForm();
+          renderOutput();
+          return;
+        }
+        reconcileInterconnections();
         renderOutput();
       } else if (idx !== undefined && dim) {
-        const arr = state.materiList[idx].dimensi || [];
+        const numIdx = Number(idx);
+        const arr = state.materiList[numIdx].dimensi || [];
         if (e.target.checked && !arr.includes(dim)) arr.push(dim);
-        if (!e.target.checked) state.materiList[idx].dimensi = arr.filter(x => x !== dim);
-        else state.materiList[idx].dimensi = arr;
+        if (!e.target.checked) state.materiList[numIdx].dimensi = arr.filter(x => x !== dim);
+        else state.materiList[numIdx].dimensi = arr;
+        reconcileInterconnections();
         renderOutput();
       }
     });
     document.getElementById('materi-list').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-m-del]');
       if (btn) {
-        state.materiList.splice(Number(btn.dataset.mDel), 1);
+        const delIdx = Number(btn.dataset.mDel);
+        const delSem = state.materiList[delIdx] ? normSemester(state.materiList[delIdx].semester) : normSemester(state.identitas.semester);
+        state.materiList.splice(delIdx, 1);
+        syncMateriJpToEfektif(true, delSem);
+        reconcileInterconnections();
         renderMateriForm();
         renderOutput();
       }
@@ -7462,12 +8210,55 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
         saveLocal();
       } else if (e.target.dataset.jurnalIdx !== undefined) {
         const idx = e.target.dataset.jurnalIdx;
-        if (!state.jurnalMeta[idx]) state.jurnalMeta[idx] = { absensi: '', refleksi: '' };
-        state.jurnalMeta[idx][e.target.dataset.jurnalField] = e.target.value;
+        const activeKls = getActiveJurnalKelas();
+        const store = ensureJurnalKelasStore(activeKls);
+        if (!store[idx]) store[idx] = { absensi: 'Hadir lengkap', refleksi: '' };
+        store[idx][e.target.dataset.jurnalField] = e.target.value;
         saveLocal();
       }
     });
     document.getElementById('output-area').addEventListener('click', (e) => {
+      const btnAbsenAdd = e.target.closest('[data-jurnal-absen-add]');
+      const btnAbsenReset = e.target.closest('[data-jurnal-absen-reset]');
+      if (btnAbsenAdd) {
+        const idx = btnAbsenAdd.dataset.jurnalAbsenAdd;
+        const selSiswa = document.querySelector(`[data-jurnal-absen-siswa="${idx}"]`);
+        const selStatus = document.querySelector(`[data-jurnal-absen-status="${idx}"]`);
+        const nama = selSiswa ? String(selSiswa.value || '').trim() : '';
+        const status = selStatus ? String(selStatus.value || 'S').trim() : 'S';
+        if (!nama) {
+          showToast('Pilih nama siswa dari dropdown kelas aktif terlebih dahulu.', 'warning');
+          return;
+        }
+        const activeKls = getActiveJurnalKelas();
+        const store = ensureJurnalKelasStore(activeKls);
+        if (!store[idx]) store[idx] = { absensi: 'Hadir lengkap', refleksi: '' };
+        const cur = String(store[idx].absensi || '').trim();
+        const entry = `${nama} (${status})`;
+        if (!cur || cur.toLowerCase() === 'hadir lengkap') {
+          store[idx].absensi = entry;
+        } else {
+          const parts = cur.split(/,\s*/).filter(p => !p.toLowerCase().startsWith(nama.toLowerCase() + ' ('));
+          parts.push(entry);
+          store[idx].absensi = parts.join(', ');
+        }
+        const disp = document.querySelector(`[data-jurnal-absen-display="${idx}"]`);
+        if (disp) disp.textContent = store[idx].absensi;
+        if (selSiswa) selSiswa.value = '';
+        saveLocal();
+        return;
+      }
+      if (btnAbsenReset) {
+        const idx = btnAbsenReset.dataset.jurnalAbsenReset;
+        const activeKls = getActiveJurnalKelas();
+        const store = ensureJurnalKelasStore(activeKls);
+        if (!store[idx]) store[idx] = { absensi: 'Hadir lengkap', refleksi: '' };
+        store[idx].absensi = 'Hadir lengkap';
+        const disp = document.querySelector(`[data-jurnal-absen-display="${idx}"]`);
+        if (disp) disp.textContent = 'Hadir lengkap';
+        saveLocal();
+        return;
+      }
       if (e.target.closest('#btn-mode-murid')) {
         if (!state.soalList || state.soalList.length === 0) {
           showToast('Susun soal terlebih dahulu sebelum membuka Mode Ujian Murid.', 'warning');
@@ -7577,6 +8368,14 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
           renderOutput();
           showToast('Modul dikembalikan ke mode otomatis dinamis (offline).', 'info');
         }
+      } else if (e.target.closest('#btn-sync-jp-prota')) {
+        syncMateriJpToEfektif(true, 'Ganjil');
+        syncMateriJpToEfektif(true, 'Genap');
+        renderMateriForm();
+        renderOutput();
+        const sg = getKaldikStats('Ganjil');
+        const sn = getKaldikStats('Genap');
+        showToast(`Prota & Promes disinkronkan ke Kaldik Kab. Malang: Ganjil ${sg.totalJpEff} JP (${sg.totalEff} mgg), Genap ${sn.totalJpEff} JP (${sn.totalEff} mgg)!`, 'success');
       } else if (e.target.closest('#btn-sync-jp-promes')) {
         syncAllFeatures({ silent: false });
       } else if (e.target.closest('#btn-shuffle-soal')) {
@@ -7622,7 +8421,15 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     });
 
     document.getElementById('output-area').addEventListener('change', (e) => {
-      if (e.target.id === 'select-modul-idx') {
+      if (e.target.id === 'rekap-absen-filter-kelas') {
+        state.rekapAbsenFilterKelas = e.target.value;
+        saveLocal();
+        renderOutput();
+      } else if (e.target.id === 'jurnal-filter-tingkat') {
+        applyJurnalTingkatChange(e.target.value);
+      } else if (e.target.id === 'jurnal-filter-kelas') {
+        applyJurnalKelasChange(e.target.value);
+      } else if (e.target.id === 'select-modul-idx') {
         state.activeModulIdx = Number(e.target.value);
         saveLocal();
         renderOutput();
@@ -7753,7 +8560,100 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     });
 
     document.getElementById('btn-export-excel-all').addEventListener('click', exportAllExcel);
+    function getActivePanelTitle() {
+      const lbl = document.getElementById('panel-active-label');
+      if (lbl && lbl.textContent.trim()) return lbl.textContent.trim();
+      const activeBtn = document.querySelector('.tab-btn.active');
+      return activeBtn ? activeBtn.textContent.trim() : `Panel_${state.activeTab}`;
+    }
+
+    function downloadActivePanelWord() {
+      const area = document.getElementById('output-area');
+      if (!area || !area.innerHTML.trim()) {
+        showToast('Panel aktif belum memiliki konten untuk diunduh.', 'warning');
+        return;
+      }
+      const clone = area.cloneNode(true);
+      clone.querySelectorAll('.no-print, button, select, input[type="file"]').forEach(el => el.remove());
+      const title = getActivePanelTitle();
+      const id = state.identitas || {};
+      const safeTitle = title.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+      const safeMapel = String(id.mapel || 'Mapel').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+      const safeSem = normSemester(id.semester);
+      const filename = `${safeTitle}_${safeMapel}_${safeSem}.doc`;
+
+      const wordDoc = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8" />
+<title>${esc(title)} - ${esc(id.mapel || '')}</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm; }
+  body { font-family: Calibri, Arial, sans-serif; font-size: 9.5pt; color: #0f172a; line-height: 1.3; }
+  .kop-official { display: table; width: 100%; border-bottom: 3px double #0f172a; padding-bottom: 6px; margin-bottom: 12px; }
+  .kop-official > div { display: table-cell; vertical-align: middle; }
+  .kop-logo-box { width: 62px; text-align: center; }
+  .kop-logo-img { width: 58px; height: 58px; object-fit: contain; }
+  .kop-pemda { font-size: 10.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; text-align: center; line-height: 1.2; }
+  .kop-sekolah { font-size: 14pt; font-weight: bold; text-transform: uppercase; color: #0f172a; text-align: center; line-height: 1.2; margin-top: 2px; }
+  .kop-alamat { font-size: 8.5pt; color: #475569; text-align: center; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; margin-bottom: 8px; }
+  th, td { border: 1px solid #334155; padding: 4px 5px; font-size: 8.5pt; vertical-align: top; }
+  thead th { background-color: #e2e8f0; color: #0f172a; font-weight: bold; }
+  .ineffective-cell { background-color: #fecaca; }
+  .active-jp-cell { background-color: #bbf7d0; }
+  h1, h2, h3, h4 { margin: 6px 0 4px 0; color: #0f172a; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>${clone.innerHTML}</body>
+</html>`;
+
+      const blob = new Blob(['﻿', wordDoc], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Panel "${title}" berhasil diunduh sebagai Word (${filename}).`, 'success');
+    }
+
     document.getElementById('btn-print').addEventListener('click', () => window.print());
+    const btnPanelPrint = document.getElementById('btn-panel-print');
+    if (btnPanelPrint) btnPanelPrint.addEventListener('click', () => window.print());
+    const btnPanelWord = document.getElementById('btn-panel-download-word');
+    if (btnPanelWord) btnPanelWord.addEventListener('click', downloadActivePanelWord);
+    // Repeat official school letterhead (kop resmi) on EVERY printed page
+    let _savedOutputBeforePrint = null;
+    window.addEventListener('beforeprint', () => {
+      const area = document.getElementById('output-area');
+      if (!area || area.querySelector('table.print-kop-shell')) return;
+      _savedOutputBeforePrint = area.innerHTML;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = _savedOutputBeforePrint;
+      const firstKop = tmp.querySelector('.kop-official');
+      const kopMarkup = firstKop ? firstKop.outerHTML : buildKopHTML();
+      if (firstKop) firstKop.remove();
+      area.innerHTML = `<table class="print-kop-shell"><thead><tr><td>${kopMarkup}</td></tr></thead><tbody><tr><td>${tmp.innerHTML}</td></tr></tbody></table>`;
+    });
+    window.addEventListener('afterprint', () => {
+      const area = document.getElementById('output-area');
+      if (!area || _savedOutputBeforePrint === null) return;
+      area.innerHTML = _savedOutputBeforePrint;
+      _savedOutputBeforePrint = null;
+      if (window.lucide && lucide.createIcons) lucide.createIcons();
+    });
+
+    const btnPanelExcel = document.getElementById('btn-panel-download-excel');
+    if (btnPanelExcel) btnPanelExcel.addEventListener('click', exportActiveTabExcel);
+
+    const elJurnalTingkat = document.getElementById('f-jurnal-tingkat');
+    if (elJurnalTingkat) elJurnalTingkat.addEventListener('change', (e) => applyJurnalTingkatChange(e.target.value));
+    const elJurnalKelas = document.getElementById('f-jurnal-kelas');
+    if (elJurnalKelas) elJurnalKelas.addEventListener('change', (e) => applyJurnalKelasChange(e.target.value));
 
     document.getElementById('btn-import-excel').addEventListener('click', () => {
       document.getElementById('input-import-excel').click();
@@ -7779,8 +8679,16 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       if (g) {
         applyGuruEntry(g);
         syncIdentitasInputs();
+        kaldikEditJenjang = getActiveKaldikJenjang(state.identitas.faseKelas);
+        state.kaldikTidakEfektif = state.kaldikByJenjang[kaldikEditJenjang];
+        if (String(state.identitas.mapel || '').trim()) {
+          syncAllFeatures({ silent: true, forceRegenMateri: false });
+        }
+        renderKaldikForm();
+        renderCPForm();
+        renderMateriForm();
         renderOutput();
-        showToast(`Data "${g.nama}" diterapkan ke formulir.`, 'success');
+        showToast(`"${g.nama}" (${state.identitas.mapel || '-'} • ${state.identitas.faseKelas || '-'}) aktif — CP, Materi, TP/ATP, Kaldik, Prota, Promes & Modul Ajar otomatis tersinkron!`, 'success');
       }
     });
 
