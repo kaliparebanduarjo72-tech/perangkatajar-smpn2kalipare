@@ -150,6 +150,21 @@
             <span>Ekspor Excel (.xlsx)</span>
           </button>
 
+          <button id="btn-header-backup-json" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm" title="Unduh backup lengkap seluruh data (.json) untuk dipindahkan ke komputer lain">
+            <i data-lucide="hard-drive-download" class="w-3.5 h-3.5"></i>
+            <span class="hidden lg:inline">Backup JSON</span>
+          </button>
+
+          <button id="btn-header-restore-json" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition shadow-sm" title="Pulihkan seluruh data dari file backup (.json)">
+            <i data-lucide="hard-drive-upload" class="w-3.5 h-3.5"></i>
+            <span class="hidden lg:inline">Pulihkan JSON</span>
+          </button>
+
+          <button id="btn-cloud-sync" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/25 transition shadow-sm" title="Pengaturan Sinkronisasi Realtime Firebase Firestore">
+            <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+            <span id="cloud-sync-label" class="hidden xl:inline">Cloud Offline</span>
+          </button>
+
           <button id="btn-print" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium transition">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
             <span class="hidden md:inline">Cetak Tab</span>
@@ -218,6 +233,67 @@
           <i data-lucide="trash-2" class="w-4 h-4"></i>
           <span>Kosongkan / Reset Semua Data</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE CLOUD SYNC MODAL -->
+  <div id="modal-cloud-sync" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden">
+      <div class="px-4 py-3 bg-navy-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cloud" class="w-4 h-4 text-emerald-400"></i>
+          <h3 class="text-sm font-bold">Sinkronisasi Realtime Firebase Firestore</h3>
+        </div>
+        <button id="btn-close-cloud-modal" type="button" class="text-slate-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3 text-xs text-slate-700 max-h-[80vh] overflow-y-auto">
+        <div id="cloud-sync-status-box" class="p-2.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-slate-800" id="cloud-modal-status-title">Belum Terhubung (Mode Lokal)</div>
+            <div class="text-[11px] text-slate-500" id="cloud-modal-status-detail">Data tersimpan di browser lokal (localStorage). Masukkan firebaseConfig untuk sinkron realtime antar komputer.</div>
+          </div>
+          <span id="cloud-modal-badge" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold shrink-0">OFFLINE</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kode Sekolah (ID Ruang)</label>
+            <input id="fb-school-code" type="text" placeholder="mis. smpn02kalipare" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-navy-600" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kunci Guru / Mapel Aktif</label>
+            <input id="fb-teacher-key-preview" type="text" readonly class="w-full rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-[11px] text-slate-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Konfigurasi Web Firebase (<code>firebaseConfig</code>)</label>
+          <textarea id="fb-config-input" rows="6" placeholder='{&#10;  "apiKey": "AIzaSy...",&#10;  "authDomain": "nama-project.firebaseapp.com",&#10;  "projectId": "nama-project",&#10;  "storageBucket": "nama-project.appspot.com",&#10;  "messagingSenderId": "1234567890",&#10;  "appId": "1:1234567890:web:abc..."&#10;}' class="w-full font-mono text-[10.5px] rounded-lg border border-slate-300 px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-navy-600"></textarea>
+          <p class="text-[10px] text-slate-500 mt-1">Bisa tempel objek <code>firebaseConfig</code> langsung dari Firebase Console (format JSON maupun JS object).</p>
+        </div>
+
+        <div class="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-[10.5px] leading-snug text-sky-900 space-y-1">
+          <div class="font-bold">Struktur Pembagian Data Realtime di Firestore:</div>
+          <div>1. <code>schools/{kode}/shared/school_data</code> &rarr; Kaldik Global, Daftar Guru, Daftar Siswa, Bank CP</div>
+          <div>2. <code>schools/{kode}/teachers/{guru_mapel}</code> &rarr; Identitas, Materi, CP Aktif, Jadwal, Nilai, Soal, Modul Ajar</div>
+          <div>3. <code>schools/{kode}/jurnal/{7A..9C}</code> &rarr; Jurnal &amp; Absensi tersimpan terpisah per kelas</div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button id="btn-fb-connect" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">
+            <i data-lucide="plug-zap" class="w-3.5 h-3.5"></i> Simpan &amp; Hubungkan
+          </button>
+          <button id="btn-fb-push" type="button" class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg bg-navy-800 hover:bg-navy-900 text-white font-semibold transition" title="Kirim seluruh data lokal ke Cloud sekarang">
+            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Push
+          </button>
+          <button id="btn-fb-pull" type="button" class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold transition" title="Ambil data terbaru dari Cloud sekarang">
+            <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> Pull
+          </button>
+          <button id="btn-fb-disconnect" type="button" class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold transition" title="Putuskan koneksi Firebase">
+            Putus
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1600,10 +1676,13 @@
   let draftTPList = [];
   let showDraftTPEditor = false;
 
-  function saveLocal() {
+  function saveLocal(skipCloud = false) {
     try {
       localStorage.setItem('perangkat_ajar_v1', JSON.stringify(state));
     } catch (_) {}
+    if (!skipCloud && typeof window.scheduleFirebaseSync === 'function') {
+      window.scheduleFirebaseSync();
+    }
   }
 
   function loadLocal() {
@@ -8747,39 +8826,79 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     document.getElementById('btn-export-tab-excel').addEventListener('click', () => { moreModal.classList.add('hidden'); exportActiveTabExcel(); });
     document.getElementById('btn-download-template').addEventListener('click', () => { moreModal.classList.add('hidden'); downloadTemplateExcel(); });
 
+    function exportFullBackupJSON() {
+      let kaldikGlobalRaw = null;
+      try {
+        const g = localStorage.getItem(KALDIK_GLOBAL_KEY);
+        if (g) kaldikGlobalRaw = JSON.parse(g);
+      } catch (_) {}
+      const payload = {
+        _backupFormat: 'perangkat_ajar_full_v2',
+        exportedAt: new Date().toISOString(),
+        state,
+        kaldikGlobal: kaldikGlobalRaw
+      };
+      const safeMapel = String(state.identitas.mapel || 'Mapel').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+      const safeSem = normSemester(state.identitas.semester);
+      const tgl = new Date().toISOString().slice(0, 10);
+      const filename = `Backup_Perangkat_Ajar_${safeMapel}_${safeSem}_${tgl}.json`;
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Backup lengkap berhasil diunduh (${filename}).`, 'success');
+    }
+
+    function restoreFullBackupJSON(file) {
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const nextState = (parsed && parsed._backupFormat && parsed.state && parsed.state.identitas)
+            ? parsed.state
+            : (parsed && parsed.identitas ? parsed : null);
+          if (!nextState) {
+            showToast('Format file backup JSON tidak dikenali.', 'error');
+            return;
+          }
+          state = { ...createEmptyState(), ...nextState };
+          if (parsed && parsed.kaldikGlobal) {
+            try { localStorage.setItem(KALDIK_GLOBAL_KEY, JSON.stringify(parsed.kaldikGlobal)); } catch (_) {}
+          }
+          saveLocal();
+          renderAllForms();
+          renderOutput();
+          showToast('Seluruh data (Identitas, CP, Materi, Kaldik, Jurnal per kelas, Rekap Absensi, Nilai & Modul) berhasil dipulihkan!', 'success');
+        } catch (_) {
+          showToast('File JSON tidak valid atau rusak.', 'error');
+        }
+      };
+      r.readAsText(file);
+    }
+
     document.getElementById('btn-save-json').addEventListener('click', () => {
       moreModal.classList.add('hidden');
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `Cadangan_Perangkat_Ajar_${state.identitas.semester}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-      showToast('Cadangan proyek JSON berhasil diunduh.', 'success');
+      exportFullBackupJSON();
     });
+    const btnHdrBackup = document.getElementById('btn-header-backup-json');
+    if (btnHdrBackup) btnHdrBackup.addEventListener('click', exportFullBackupJSON);
 
     document.getElementById('btn-load-json').addEventListener('click', () => {
       moreModal.classList.add('hidden');
       document.getElementById('input-load-json').click();
     });
+    const btnHdrRestore = document.getElementById('btn-header-restore-json');
+    if (btnHdrRestore) btnHdrRestore.addEventListener('click', () => {
+      document.getElementById('input-load-json').click();
+    });
     document.getElementById('input-load-json').addEventListener('change', (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = (ev) => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (parsed && parsed.identitas) {
-            state = { ...createEmptyState(), ...parsed };
-            renderAllForms();
-            renderOutput();
-            showToast('Cadangan proyek JSON berhasil dipulihkan.', 'success');
-          }
-        } catch (_) {
-          showToast('File JSON tidak valid.', 'error');
-        }
-      };
-      r.readAsText(f);
+      if (e.target.files[0]) restoreFullBackupJSON(e.target.files[0]);
       e.target.value = '';
     });
 
@@ -8900,6 +9019,457 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
   renderAllForms();
   renderOutput();
 })();
+
+  // =========================================================================
+  // FIREBASE FIRESTORE REALTIME SYNC (3-TIER: SHARED, TEACHER/MAPEL, JURNAL)
+  // =========================================================================
+  // Opsional: isi DEFAULT_FIREBASE_CONFIG jika ingin langsung terhubung otomatis
+  // di semua komputer saat di-host di GitHub Pages (tanpa perlu tempel manual).
+  const DEFAULT_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCrNw4FLy06I8May8XyuVvdKqye_ipH7tM",
+    authDomain: "perangkatsmpn2.firebaseapp.com",
+    databaseURL: "https://perangkatsmpn2-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "perangkatsmpn2",
+    storageBucket: "perangkatsmpn2.firebasestorage.app",
+    messagingSenderId: "827962095800",
+    appId: "1:827962095800:web:e2afb7b3b630ed23739c4d",
+    measurementId: "G-9RPC2NQ6DZ"
+  };
+  const FIREBASE_CFG_STORAGE_KEY = 'perangkat_ajar_firebase_cfg_v1';
+  const FB_CLIENT_ID = 'cli_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
+
+  let fbApp = null;
+  let fbDb = null;
+  let fbSchoolCode = 'smpn02kalipare';
+  let fbActiveTeacherKey = '';
+  let fbUnsubsShared = [];
+  let fbUnsubsTeacher = [];
+  let fbUnsubsJurnal = [];
+  let fbConnected = false;
+  let fbSyncTimer = null;
+  let fbSuppressEcho = false;
+
+  function sanitizeDocKey(val, fallback = 'default') {
+    const clean = String(val || '').trim().toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 80);
+    return clean || fallback;
+  }
+
+  function getTeacherDocKey() {
+    const id = state.identitas || {};
+    const guruPart = (id.guruNip && String(id.guruNip).trim() && String(id.guruNip).replace(/[^0-9]/g, '').length >= 5)
+      ? id.guruNip
+      : (id.guruNama || 'guru_umum');
+    const mapelPart = id.mapel || 'mapel_umum';
+    return sanitizeDocKey(`${guruPart}__${mapelPart}`, 'guru_umum__mapel_umum');
+  }
+
+  function parseFirebaseConfigText(rawText) {
+    const s = String(rawText || '').trim();
+    if (!s) return null;
+    try {
+      const parsed = JSON.parse(s);
+      if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+    } catch (_) {}
+    // Parse JS object literal snippet (e.g. const firebaseConfig = { apiKey: "...", ... };)
+    try {
+      const start = s.indexOf('{');
+      const end = s.lastIndexOf('}');
+      if (start !== -1 && end > start) {
+        const objStr = s.slice(start, end + 1);
+        const fn = new Function(`return (${objStr});`);
+        const parsed = fn();
+        if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function updateCloudStatusUI(mode, title, detail) {
+    const dot = document.getElementById('cloud-sync-dot');
+    const lbl = document.getElementById('cloud-sync-label');
+    const mTitle = document.getElementById('cloud-modal-status-title');
+    const mDetail = document.getElementById('cloud-modal-status-detail');
+    const mBadge = document.getElementById('cloud-modal-badge');
+    const tPrev = document.getElementById('fb-teacher-key-preview');
+    if (tPrev) tPrev.value = getTeacherDocKey();
+
+    if (mode === 'online') {
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+      if (lbl) lbl.textContent = 'Realtime Aktif';
+      if (mBadge) { mBadge.textContent = 'ONLINE'; mBadge.className = 'px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold shrink-0'; }
+    } else if (mode === 'connecting') {
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
+      if (lbl) lbl.textContent = 'Menghubungkan…';
+      if (mBadge) { mBadge.textContent = 'SYNC…'; mBadge.className = 'px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-bold shrink-0'; }
+    } else if (mode === 'error') {
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+      if (lbl) lbl.textContent = 'Cloud Error';
+      if (mBadge) { mBadge.textContent = 'ERROR'; mBadge.className = 'px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold shrink-0'; }
+    } else {
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+      if (lbl) lbl.textContent = 'Cloud Offline';
+      if (mBadge) { mBadge.textContent = 'OFFLINE'; mBadge.className = 'px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold shrink-0'; }
+    }
+    if (mTitle && title) mTitle.textContent = title;
+    if (mDetail && detail) mDetail.textContent = detail;
+  }
+
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
+      const sc = document.createElement('script');
+      sc.src = src;
+      sc.async = true;
+      sc.onload = resolve;
+      sc.onerror = () => reject(new Error('Gagal memuat SDK: ' + src));
+      document.head.appendChild(sc);
+    });
+  }
+
+  async function ensureFirebaseSDK() {
+    if (window.firebase && firebase.firestore) return;
+    await loadScriptOnce('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+    await loadScriptOnce('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+  }
+
+  function clearUnsubList(arr) {
+    while (arr.length) {
+      const fn = arr.pop();
+      try { if (typeof fn === 'function') fn(); } catch (_) {}
+    }
+  }
+
+  function disconnectFirebase(clearSaved = false) {
+    clearUnsubList(fbUnsubsShared);
+    clearUnsubList(fbUnsubsTeacher);
+    clearUnsubList(fbUnsubsJurnal);
+    fbConnected = false;
+    fbActiveTeacherKey = '';
+    if (clearSaved) {
+      try { localStorage.removeItem(FIREBASE_CFG_STORAGE_KEY); } catch (_) {}
+    }
+    updateCloudStatusUI('offline', 'Belum Terhubung (Mode Lokal)', 'Data tersimpan di localStorage browser ini.');
+  }
+
+  function buildSharedPayload() {
+    let kaldikGlobalRaw = null;
+    try {
+      const g = localStorage.getItem(KALDIK_GLOBAL_KEY);
+      if (g) kaldikGlobalRaw = JSON.parse(g);
+    } catch (_) {}
+    return {
+      kaldikGlobal: kaldikGlobalRaw,
+      guruList: state.guruList || [],
+      siswaList: state.siswaList || [],
+      customBankCP: state.customBankCP || [],
+      sistemHari: state.sistemHari || '6',
+      updatedAt: Date.now(),
+      updatedBy: FB_CLIENT_ID
+    };
+  }
+
+  function buildTeacherPayload() {
+    return {
+      identitas: state.identitas || {},
+      materiList: state.materiList || [],
+      cpList: state.cpList || [],
+      jadwalList: state.jadwalList || [],
+      nilaiMap: state.nilaiMap || {},
+      slmList: state.slmList || [],
+      soalList: state.soalList || [],
+      soalConfig: state.soalConfig || {},
+      modulConfig: state.modulConfig || {},
+      rekapAbsenFilterKelas: state.rekapAbsenFilterKelas || 'SEMUA',
+      updatedAt: Date.now(),
+      updatedBy: FB_CLIENT_ID
+    };
+  }
+
+  function subscribeTeacherDoc() {
+    if (!fbDb || !fbConnected) return;
+    clearUnsubList(fbUnsubsTeacher);
+    const tKey = getTeacherDocKey();
+    fbActiveTeacherKey = tKey;
+    const tPrev = document.getElementById('fb-teacher-key-preview');
+    if (tPrev) tPrev.value = tKey;
+
+    const ref = fbDb.collection('schools').doc(fbSchoolCode).collection('teachers').doc(tKey);
+    const unsub = ref.onSnapshot((snap) => {
+      if (!snap.exists) return;
+      const d = snap.data() || {};
+      if (d.updatedBy === FB_CLIENT_ID) return;
+      fbSuppressEcho = true;
+      if (d.identitas) state.identitas = { ...state.identitas, ...d.identitas };
+      if (Array.isArray(d.materiList)) state.materiList = d.materiList;
+      if (Array.isArray(d.cpList)) state.cpList = d.cpList;
+      if (Array.isArray(d.jadwalList)) state.jadwalList = d.jadwalList;
+      if (d.nilaiMap && typeof d.nilaiMap === 'object') state.nilaiMap = d.nilaiMap;
+      if (Array.isArray(d.slmList)) state.slmList = d.slmList;
+      if (Array.isArray(d.soalList)) state.soalList = d.soalList;
+      if (d.soalConfig && typeof d.soalConfig === 'object') state.soalConfig = d.soalConfig;
+      if (d.modulConfig && typeof d.modulConfig === 'object') state.modulConfig = d.modulConfig;
+      if (d.rekapAbsenFilterKelas) state.rekapAbsenFilterKelas = d.rekapAbsenFilterKelas;
+      saveLocal(true);
+      renderAllForms();
+      renderOutput();
+      fbSuppressEcho = false;
+      updateCloudStatusUI('online', `Terhubung Realtime (${fbSchoolCode})`, `Data guru/mapel diperbarui otomatis • ${new Date().toLocaleTimeString('id-ID')}`);
+    }, (err) => {
+      updateCloudStatusUI('error', 'Gagal Sinkron Data Guru', err.message || 'Periksa aturan keamanan Firestore.');
+    });
+    fbUnsubsTeacher.push(unsub);
+  }
+
+  function subscribeAllRealtime() {
+    if (!fbDb) return;
+    clearUnsubList(fbUnsubsShared);
+    clearUnsubList(fbUnsubsJurnal);
+    const base = fbDb.collection('schools').doc(fbSchoolCode);
+
+    // 1. Shared School Data
+    const unsubShared = base.collection('shared').doc('school_data').onSnapshot((snap) => {
+      if (!snap.exists) return;
+      const d = snap.data() || {};
+      if (d.updatedBy === FB_CLIENT_ID) return;
+      fbSuppressEcho = true;
+      if (d.kaldikGlobal) {
+        try { localStorage.setItem(KALDIK_GLOBAL_KEY, JSON.stringify(d.kaldikGlobal)); } catch (_) {}
+        if (d.kaldikGlobal.k78 || d.kaldikGlobal.k9) {
+          state.kaldikByJenjang = { ...(state.kaldikByJenjang || {}), k78: d.kaldikGlobal.k78, k9: d.kaldikGlobal.k9 };
+        }
+      }
+      if (Array.isArray(d.guruList)) state.guruList = d.guruList;
+      if (Array.isArray(d.siswaList)) state.siswaList = d.siswaList;
+      if (Array.isArray(d.customBankCP)) state.customBankCP = d.customBankCP;
+      if (d.sistemHari === '5' || d.sistemHari === '6') state.sistemHari = d.sistemHari;
+      saveLocal(true);
+      renderAllForms();
+      renderOutput();
+      fbSuppressEcho = false;
+      updateCloudStatusUI('online', `Terhubung Realtime (${fbSchoolCode})`, `Data sekolah diperbarui otomatis • ${new Date().toLocaleTimeString('id-ID')}`);
+    }, (err) => {
+      updateCloudStatusUI('error', 'Gagal Sinkron Data Sekolah', err.message || 'Periksa aturan keamanan Firestore.');
+    });
+    fbUnsubsShared.push(unsubShared);
+
+    // 2. Teacher / Mapel Data
+    subscribeTeacherDoc();
+
+    // 3. Per-Class Jurnal (7A..9C + custom)
+    const unsubJurnal = base.collection('jurnal').onSnapshot((qs) => {
+      let changed = false;
+      qs.docChanges().forEach((chg) => {
+        const d = chg.doc.data() || {};
+        if (d.updatedBy === FB_CLIENT_ID) return;
+        const kNorm = normalizeKelasKey(chg.doc.id);
+        if (!state.jurnalMetaByKelas) state.jurnalMetaByKelas = {};
+        if (chg.type === 'removed') {
+          delete state.jurnalMetaByKelas[kNorm];
+        } else {
+          state.jurnalMetaByKelas[kNorm] = (d.entries && typeof d.entries === 'object') ? d.entries : {};
+        }
+        changed = true;
+      });
+      if (changed) {
+        fbSuppressEcho = true;
+        saveLocal(true);
+        if (state.activeTab === 7 || state.activeTab === 13) renderOutput();
+        fbSuppressEcho = false;
+        updateCloudStatusUI('online', `Terhubung Realtime (${fbSchoolCode})`, `Jurnal kelas diperbarui otomatis • ${new Date().toLocaleTimeString('id-ID')}`);
+      }
+    }, (err) => {
+      updateCloudStatusUI('error', 'Gagal Sinkron Jurnal', err.message || 'Periksa aturan keamanan Firestore.');
+    });
+    fbUnsubsJurnal.push(unsubJurnal);
+  }
+
+  async function pushAllToFirebase(silent = false) {
+    if (!fbDb || !fbConnected) {
+      if (!silent) showToast('Hubungkan Firebase terlebih dahulu.', 'warning');
+      return;
+    }
+    try {
+      const base = fbDb.collection('schools').doc(fbSchoolCode);
+      const tKey = getTeacherDocKey();
+      const batch = fbDb.batch();
+      batch.set(base.collection('shared').doc('school_data'), buildSharedPayload(), { merge: true });
+      batch.set(base.collection('teachers').doc(tKey), buildTeacherPayload(), { merge: true });
+      const jurnalObj = (state.jurnalMetaByKelas && typeof state.jurnalMetaByKelas === 'object') ? state.jurnalMetaByKelas : {};
+      Object.keys(jurnalObj).forEach(k => {
+        const kNorm = normalizeKelasKey(k);
+        if (!kNorm) return;
+        batch.set(base.collection('jurnal').doc(kNorm), {
+          kelas: kNorm,
+          entries: jurnalObj[k] || {},
+          updatedAt: Date.now(),
+          updatedBy: FB_CLIENT_ID
+        }, { merge: true });
+      });
+      await batch.commit();
+      if (tKey !== fbActiveTeacherKey) subscribeTeacherDoc();
+      updateCloudStatusUI('online', `Terhubung Realtime (${fbSchoolCode})`, `Tersinkron ke Cloud • ${new Date().toLocaleTimeString('id-ID')}`);
+      if (!silent) showToast('Seluruh data berhasil dikirim (Push) ke Firebase Firestore!', 'success');
+    } catch (err) {
+      updateCloudStatusUI('error', 'Gagal Push ke Cloud', err.message || 'Cek koneksi & Rules Firestore.');
+      if (!silent) showToast('Gagal Push ke Firestore: ' + (err.message || err), 'error');
+    }
+  }
+
+  async function pullAllFromFirebase(silent = false) {
+    if (!fbDb || !fbConnected) {
+      if (!silent) showToast('Hubungkan Firebase terlebih dahulu.', 'warning');
+      return;
+    }
+    try {
+      const base = fbDb.collection('schools').doc(fbSchoolCode);
+      const [sharedSnap, teacherSnap, jurnalQS] = await Promise.all([
+        base.collection('shared').doc('school_data').get(),
+        base.collection('teachers').doc(getTeacherDocKey()).get(),
+        base.collection('jurnal').get()
+      ]);
+      fbSuppressEcho = true;
+      if (sharedSnap.exists) {
+        const d = sharedSnap.data() || {};
+        if (d.kaldikGlobal) {
+          try { localStorage.setItem(KALDIK_GLOBAL_KEY, JSON.stringify(d.kaldikGlobal)); } catch (_) {}
+        }
+        if (Array.isArray(d.guruList)) state.guruList = d.guruList;
+        if (Array.isArray(d.siswaList)) state.siswaList = d.siswaList;
+        if (Array.isArray(d.customBankCP)) state.customBankCP = d.customBankCP;
+        if (d.sistemHari === '5' || d.sistemHari === '6') state.sistemHari = d.sistemHari;
+      }
+      if (teacherSnap.exists) {
+        const d = teacherSnap.data() || {};
+        if (d.identitas) state.identitas = { ...state.identitas, ...d.identitas };
+        if (Array.isArray(d.materiList)) state.materiList = d.materiList;
+        if (Array.isArray(d.cpList)) state.cpList = d.cpList;
+        if (Array.isArray(d.jadwalList)) state.jadwalList = d.jadwalList;
+        if (d.nilaiMap && typeof d.nilaiMap === 'object') state.nilaiMap = d.nilaiMap;
+        if (Array.isArray(d.slmList)) state.slmList = d.slmList;
+        if (Array.isArray(d.soalList)) state.soalList = d.soalList;
+        if (d.soalConfig && typeof d.soalConfig === 'object') state.soalConfig = d.soalConfig;
+        if (d.modulConfig && typeof d.modulConfig === 'object') state.modulConfig = d.modulConfig;
+        if (d.rekapAbsenFilterKelas) state.rekapAbsenFilterKelas = d.rekapAbsenFilterKelas;
+      }
+      if (!jurnalQS.empty) {
+        if (!state.jurnalMetaByKelas) state.jurnalMetaByKelas = {};
+        jurnalQS.forEach(doc => {
+          const d = doc.data() || {};
+          state.jurnalMetaByKelas[normalizeKelasKey(doc.id)] = (d.entries && typeof d.entries === 'object') ? d.entries : {};
+        });
+      }
+      saveLocal(true);
+      renderAllForms();
+      renderOutput();
+      fbSuppressEcho = false;
+      updateCloudStatusUI('online', `Terhubung Realtime (${fbSchoolCode})`, `Data terbaru diambil dari Cloud • ${new Date().toLocaleTimeString('id-ID')}`);
+      if (!silent) showToast('Data terbaru berhasil diambil (Pull) dari Firebase Firestore!', 'success');
+    } catch (err) {
+      fbSuppressEcho = false;
+      updateCloudStatusUI('error', 'Gagal Pull dari Cloud', err.message || 'Cek koneksi & Rules Firestore.');
+      if (!silent) showToast('Gagal Pull dari Firestore: ' + (err.message || err), 'error');
+    }
+  }
+
+  window.scheduleFirebaseSync = function() {
+    if (!fbConnected || fbSuppressEcho) return;
+    if (fbSyncTimer) clearTimeout(fbSyncTimer);
+    fbSyncTimer = setTimeout(() => {
+      pushAllToFirebase(true);
+    }, 1200);
+  };
+
+  async function connectFirebaseWithConfig(cfg, schoolCode, silent = false) {
+    fbSchoolCode = sanitizeDocKey(schoolCode || 'smpn02kalipare', 'smpn02kalipare');
+    updateCloudStatusUI('connecting', 'Menghubungkan ke Firebase…', `Project: ${cfg.projectId} • Sekolah: ${fbSchoolCode}`);
+    try {
+      await ensureFirebaseSDK();
+      if (!firebase.apps.length) {
+        fbApp = firebase.initializeApp(cfg);
+      } else {
+        fbApp = firebase.app();
+      }
+      fbDb = firebase.firestore();
+      fbConnected = true;
+      subscribeAllRealtime();
+      updateCloudStatusUI('online', `Terhubung Realtime (${fbSchoolCode})`, `Project: ${cfg.projectId} • Sinkronisasi aktif otomatis`);
+      try {
+        localStorage.setItem(FIREBASE_CFG_STORAGE_KEY, JSON.stringify({ config: cfg, schoolCode: fbSchoolCode }));
+      } catch (_) {}
+      if (!silent) showToast(`Firebase Firestore terhubung realtime (${fbSchoolCode})!`, 'success');
+    } catch (err) {
+      fbConnected = false;
+      updateCloudStatusUI('error', 'Gagal Menghubungkan Firebase', err.message || 'Periksa konfigurasi firebaseConfig & koneksi internet.');
+      if (!silent) showToast('Gagal menghubungkan Firebase: ' + (err.message || err), 'error');
+    }
+  }
+
+  // Bind modal & auto-init on load
+  (function initCloudSyncUI() {
+    const modal = document.getElementById('modal-cloud-sync');
+    const btnOpen = document.getElementById('btn-cloud-sync');
+    const btnClose = document.getElementById('btn-close-cloud-modal');
+    const inpCode = document.getElementById('fb-school-code');
+    const inpCfg = document.getElementById('fb-config-input');
+    const btnConnect = document.getElementById('btn-fb-connect');
+    const btnPush = document.getElementById('btn-fb-push');
+    const btnPull = document.getElementById('btn-fb-pull');
+    const btnDisconnect = document.getElementById('btn-fb-disconnect');
+
+    if (btnOpen && modal) {
+      btnOpen.addEventListener('click', () => {
+        const tPrev = document.getElementById('fb-teacher-key-preview');
+        if (tPrev) tPrev.value = getTeacherDocKey();
+        modal.classList.remove('hidden');
+        if (window.lucide && lucide.createIcons) lucide.createIcons();
+      });
+    }
+    if (btnClose && modal) btnClose.addEventListener('click', () => modal.classList.add('hidden'));
+    if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+
+    if (btnConnect) {
+      btnConnect.addEventListener('click', () => {
+        const cfg = parseFirebaseConfigText(inpCfg ? inpCfg.value : '');
+        if (!cfg) {
+          showToast('Format firebaseConfig tidak valid. Pastikan berisi apiKey & projectId.', 'warning');
+          return;
+        }
+        connectFirebaseWithConfig(cfg, inpCode ? inpCode.value : 'smpn02kalipare', false);
+      });
+    }
+    if (btnPush) btnPush.addEventListener('click', () => pushAllToFirebase(false));
+    if (btnPull) btnPull.addEventListener('click', () => pullAllFromFirebase(false));
+    if (btnDisconnect) {
+      btnDisconnect.addEventListener('click', () => {
+        disconnectFirebase(true);
+        showToast('Koneksi Firebase diputuskan. Aplikasi kembali ke mode lokal.', 'warning');
+      });
+    }
+
+    // Auto-connect from saved localStorage config or DEFAULT_FIREBASE_CONFIG
+    let savedCfg = null;
+    try {
+      const raw = localStorage.getItem(FIREBASE_CFG_STORAGE_KEY);
+      if (raw) savedCfg = JSON.parse(raw);
+    } catch (_) {}
+
+    if (savedCfg && savedCfg.config && savedCfg.config.apiKey) {
+      if (inpCode) inpCode.value = savedCfg.schoolCode || 'smpn02kalipare';
+      if (inpCfg) inpCfg.value = JSON.stringify(savedCfg.config, null, 2);
+      connectFirebaseWithConfig(savedCfg.config, savedCfg.schoolCode || 'smpn02kalipare', true);
+    } else if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey) {
+      if (inpCode) inpCode.value = 'smpn02kalipare';
+      if (inpCfg) inpCfg.value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      connectFirebaseWithConfig(DEFAULT_FIREBASE_CONFIG, 'smpn02kalipare', true);
+    } else {
+      if (inpCode) inpCode.value = 'smpn02kalipare';
+      updateCloudStatusUI('offline', 'Belum Terhubung (Mode Lokal)', 'Masukkan firebaseConfig untuk mengaktifkan sinkronisasi realtime antar komputer.');
+    }
+  })();
+
 </script>
 </body>
 </html>
