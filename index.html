@@ -717,6 +717,34 @@
           </button>
         </div>
 
+        <div class="p-2.5 rounded-lg bg-sky-50 border border-sky-200 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-sky-900 flex items-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-sky-700"></i> Template &amp; Upload Jadwal (Kode &amp; Nama Guru)</span>
+            <span id="jadwal-master-badge" class="px-1.5 py-0.5 rounded bg-sky-700 text-white text-[10px] font-semibold">SMPN 2 Kalipare</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-template-jadwal" type="button" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md bg-white hover:bg-sky-100 text-sky-900 border border-sky-300 text-[10px] font-semibold transition">
+              <i data-lucide="file-down" class="w-3 h-3"></i> Template Jadwal
+            </button>
+            <button id="btn-upload-jadwal" type="button" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold transition">
+              <i data-lucide="upload" class="w-3 h-3"></i> Upload Jadwal
+            </button>
+            <input id="input-upload-jadwal" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          </div>
+          <div class="space-y-1 pt-1 border-t border-sky-200/80">
+            <label class="block text-[10px] font-semibold text-sky-900">Filter / Muat Jadwal per Kode &amp; Nama Guru:</label>
+            <div class="flex items-center gap-1.5">
+              <select id="select-jadwal-guru-filter" class="flex-1 min-w-0 rounded border border-sky-300 bg-white px-2 py-1 text-[10.5px] text-slate-800 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                <option value="">-- Pilih Kode / Nama Guru --</option>
+              </select>
+              <button id="btn-load-jadwal-smpn2" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-navy-800 hover:bg-navy-900 text-white text-[10px] font-semibold shrink-0 transition" title="Muat jadwal mengajar sesuai guru yang dipilih dari Jadwal SMPN 2 Kalipare 2026/2027">
+                <i data-lucide="calendar-check" class="w-3 h-3"></i> Muat
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-600 leading-tight">Template Excel berisi 3 sheet: <strong>Jadwal_Induk</strong> (format matriks sama persis dengan foto), <strong>Kode_Guru</strong>, dan <strong>Daftar_Flat</strong>. Upload mendukung <strong>kedua format</strong> tersebut. Di Tab <strong>3. Jadwal Mengajar</strong> tersedia tampilan <em>Per Kelas</em>, <em>Per Guru</em>, &amp; <em>Induk</em>.</p>
+          </div>
+        </div>
+
         <div id="jadwal-status-box" class="rounded-lg p-2.5 text-xs border"></div>
         <div id="jadwal-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
       </section>
@@ -1559,6 +1587,9 @@
       cpList: [],
       materiList: [],
       jadwalList: [],
+      jadwalViewMode: 'induk', // 'daftar' | 'kelas' | 'guru' | 'induk'
+      jadwalKelasViewFilter: 'ALL',
+      jadwalGuruViewFilter: 'ALL',
       siswaList: [],
       guruList: [],
       customBankCP: [],
@@ -1985,27 +2016,80 @@
 
   function detectScheduleConflicts() {
     const conflictIds = new Set();
+    const conflictCells = new Set(); // `${hari}|${jamNum}|${kelas}`
     const messages = [];
-    const list = state.jadwalList;
+    const list = state.jadwalList || [];
+    const formatHari = (h) => {
+      const s = String(h || '').replace(/jum['’]?at/i, 'Jumat').trim();
+      if (!s) return '';
+      return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+    };
+    const normHariKey = (h) => formatHari(h).toLowerCase();
+    const normKelas = (k) => String(k || '').trim().toUpperCase();
+    const VALID_KELAS_SET = new Set(['7A', '7B', '7C', '8A', '8B', '9A', '9B']);
+    const normNama = (n) => String(n || '').toLowerCase().replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim();
+    const getTeacherKey = (item) => {
+      const kd = String(item.kode || '').trim().toUpperCase();
+      const info = typeof resolveKodeGuru === 'function' ? resolveKodeGuru(kd) : null;
+      // Prioritaskan resolusi kode resmi agar kode sama/berbeda (mis. 2/2A/2B, 4A/4B, 6A/6B, 9A/9B, 10/10A/10B, 11/11A/11B) selalu merujuk ke guru yang sama
+      const nama = (info && info.nama) ? info.nama : (item.guru || '');
+      const key = normNama(nama);
+      return key || kd.toLowerCase();
+    };
+    const getTeacherLabel = (item) => {
+      const kd = String(item.kode || '').trim().toUpperCase();
+      const info = typeof resolveKodeGuru === 'function' ? resolveKodeGuru(kd) : null;
+      const nama = String((info && info.nama) ? info.nama : (item.guru || '')).trim();
+      if (kd && nama) return `${kd} (${nama})`;
+      return kd || nama || 'Guru';
+    };
 
     for (let i = 0; i < list.length; i++) {
       for (let j = i + 1; j < list.length; j++) {
         const a = list[i];
         const b = list[j];
-        if (!a.hari || !b.hari || a.hari !== b.hari) continue;
+        // 1) Wajib SATU NAUNGAN HARI yang sama (hari berbeda = BUKAN bentrok walau jam & guru sama)
+        const hKeyA = normHariKey(a.hari);
+        const hKeyB = normHariKey(b.hari);
+        if (!hKeyA || !hKeyB || hKeyA !== hKeyB) continue;
+
+        // 2) Wajib pada JAM yang sama (beririsan)
         const rangeA = parseJamRange(a.jamKe);
         const rangeB = parseJamRange(b.jamKe);
         const overlap = rangeA.filter(x => rangeB.includes(x));
-        if (overlap.length > 0) {
-          conflictIds.add(a.id);
-          conflictIds.add(b.id);
-          const sameClass = (a.kelas || '').trim().toLowerCase() === (b.kelas || '').trim().toLowerCase();
-          const label = sameClass ? 'Hari + Jam Ke- + Kelas Sama' : 'Hari + Jam Ke- Sama (Guru Bentrok)';
-          messages.push(`${label}: ${a.hari} Jam ke-${overlap.join(',')} (${a.kelas || '-'} vs ${b.kelas || '-'})`);
-        }
+        if (overlap.length === 0) continue;
+
+        // 3) Wajib di KELAS berbeda dalam naungan hari yang sama (7A/7B/7C/8A/8B/9A/9B; menurun di kelas sama = BUKAN bentrok)
+        const kelasA = normKelas(a.kelas);
+        const kelasB = normKelas(b.kelas);
+        if (!kelasA || !kelasB || kelasA === kelasB) continue;
+        // (Tetap cek kelas lain bila pengguna menambahkan kelas baru di luar 7A–9B)
+        const bothKnownOrCustom = (VALID_KELAS_SET.has(kelasA) && VALID_KELAS_SET.has(kelasB)) || (kelasA !== kelasB);
+        if (!bothKnownOrCustom) continue;
+
+        // 4) Wajib KODE SAMA atau KODE BERBEDA TETAPI GURU SAMA
+        const guruA = getTeacherKey(a);
+        const guruB = getTeacherKey(b);
+        if (!guruA || !guruB || guruA !== guruB) continue;
+
+        const hariLabel = formatHari(a.hari);
+        conflictIds.add(a.id);
+        conflictIds.add(b.id);
+        overlap.forEach(jm => {
+          conflictCells.add(`${hariLabel}|${jm}|${kelasA}`);
+          conflictCells.add(`${hariLabel}|${jm}|${kelasB}`);
+        });
+        const kodeA = String(a.kode || '').trim().toUpperCase();
+        const kodeB = String(b.kode || '').trim().toUpperCase();
+        const infoA = typeof resolveKodeGuru === 'function' ? resolveKodeGuru(kodeA) : null;
+        const namaGuru = (infoA && infoA.nama) ? infoA.nama : (a.guru || '');
+        const kodeText = (kodeA && kodeB && kodeA !== kodeB)
+          ? `${kodeA} & ${kodeB} (${namaGuru})`
+          : getTeacherLabel(a);
+        messages.push(`Bentrok — ${kodeText}: ${hariLabel} Jam ke-${overlap.join(',')} (Kelas ${kelasA} vs ${kelasB})`);
       }
     }
-    return { conflictIds, messages, hasConflict: conflictIds.size > 0 };
+    return { conflictIds, conflictCells, messages, hasConflict: conflictIds.size > 0 };
   }
 
   // ===== ENGINE: KALDIK & TANGGAL EFEKTIF =====
@@ -2460,6 +2544,721 @@
     lucide.createIcons();
   }
 
+  // ===== MASTER KODE & JADWAL MENGAJAR SMPN 2 KALIPARE TP 2026/2027 (GANJIL) =====
+  const KODE_GURU_SMPN2 = {
+    '2A':  { nama: 'Sulistiono, S.Pd',      mapel: 'Seni Budaya' },
+    '2B':  { nama: 'Sulistiono, S.Pd',      mapel: 'BADER KELAS 8' },
+    '2':   { nama: 'Sulistiono, S.Pd',      mapel: 'Seni Budaya' },
+    '3':   { nama: 'Bambang Rudi S, S.Pd',  mapel: 'Matematika' },
+    '4A':  { nama: 'Sutono, S.Pd',          mapel: 'IPA' },
+    '4B':  { nama: 'Sutono, S.Pd',          mapel: 'Matematika' },
+    '5':   { nama: 'Dra Ribuati',           mapel: 'Bahasa Indonesia' },
+    '6A':  { nama: 'Lilis Setyowati, S.Pd', mapel: 'IPA' },
+    '6B':  { nama: 'Lilis Setyowati, S.Pd', mapel: 'PKN' },
+    '7':   { nama: 'Abdul Rohim, S.Ag',     mapel: 'Pend. Agama Islam' },
+    '8':   { nama: 'Sugianto, S.Pd.',       mapel: 'PJOK' },
+    '9A':  { nama: 'Dwi Susanti, S.Pd',     mapel: 'Bahasa Indonesia' },
+    '9B':  { nama: 'Dwi Susanti, S.Pd',     mapel: 'BADER' },
+    '10A': { nama: 'Nova Agustina, SE.Gr',  mapel: 'IPS' },
+    '10B': { nama: 'Nova Agustina, SE.Gr',  mapel: 'TIK' },
+    '10':  { nama: 'Nova Agustina, SE.Gr',  mapel: 'IPS' },
+    '11A': { nama: 'Imarotul Fuada, S.Pd',  mapel: 'TIK' },
+    '11B': { nama: 'Imarotul Fuada, S.Pd',  mapel: 'PKN' },
+    '11':  { nama: 'Imarotul Fuada, S.Pd',  mapel: 'TIK' },
+    '12':  { nama: 'Aisah Febika Irnanda',  mapel: 'Bahasa Inggris' },
+    'BK':  { nama: 'Eva Anggun Saputri',    mapel: 'BK' }
+  };
+
+  // [hari, jamKe, pukul, [7A, 7B, 7C, 8A, 8B, 9A, 9B]]
+  const JADWAL_KELAS_HEADERS = ['7A', '7B', '7C', '8A', '8B', '9A', '9B'];
+  const JADWAL_GRID_SMPN2 = [
+    // SENIN
+    ['Senin', 1, '08.00 - 08.40', ['12','10A','8','4A','11A','6A','2A']],
+    ['Senin', 2, '08.40 - 09.20', ['12','10A','8','4A','11A','6A','9B']],
+    ['Senin', 3, '09.20 - 10.00', ['12','10A','6A','7','5','2A','9B']],
+    ['Senin', 4, '10.15 - 10.55', ['10A','9A','6A','7','5','2A','12']],
+    ['Senin', 5, '10.55 - 11.35', ['10A','9A','3','11A','4A','5','12']],
+    ['Senin', 6, '11.35 - 12.15', ['10A','9A','3','11A','4A','5','12']],
+    ['Senin', 8, '13.35 - 14.15', ['11A','10A','9A','8','7','12','2']],
+    // SELASA
+    ['Selasa', 1, '07.00 - 07.40', ['12','9A','7','11','4A','3','6A']],
+    ['Selasa', 2, '07.40 - 08.20', ['4A','11A','3','2A','8','9B','BK']],
+    ['Selasa', 3, '08.20 - 09.00', ['4A','11A','3','2A','8','9B','6A']],
+    ['Selasa', 4, '09.00 - 09.40', ['8','6B','7','4A','BK','3','11B']],
+    ['Selasa', 5, '09.55 - 10.35', ['8','6B','7','4A','2B','3','11B']],
+    ['Selasa', 6, '10.35 - 11.15', ['6B','12','9A','10A','2B','5','11B']],
+    ['Selasa', 7, '11.15 - 11.55', ['6B','12','9A','10A','11B','5','3']],
+    ['Selasa', 9, '13.15 - 13.55', ['2A','12','9A','10A','11B','5','3']],
+    ['Selasa', 10, '13.55 - 14.35', ['9A','7','12','4A','5','6A','11B']],
+    // RABU
+    ['Rabu', 1, '07.00 - 07.40', ['7','11','2A','3','12','10','5']],
+    ['Rabu', 2, '07.40 - 08.20', ['9B','4A','10A','11B','5','12','8']],
+    ['Rabu', 3, '08.20 - 09.00', ['9B','4A','10A','11B','5','12','8']],
+    ['Rabu', 4, '09.00 - 09.40', ['4B','9B','10A','8','5','12','6A']],
+    ['Rabu', 5, '09.55 - 10.35', ['4B','2A','9B','8','3','7','6A']],
+    ['Rabu', 6, '10.35 - 11.15', ['BK','2A','9B','12','3','7','5']],
+    ['Rabu', 7, '11.15 - 11.55', ['7','9A','6A','12','4A','10B','5']],
+    ['Rabu', 9, '13.15 - 13.55', ['7','9A','6A','12','4A','10B','5']],
+    ['Rabu', 10, '13.55 - 14.35', ['10A','2','11A','7','3','5','8']],
+    // KAMIS
+    ['Kamis', 1, '07.00 - 07.40', ['2A','4B','9A','5','8','11B','3']],
+    ['Kamis', 2, '07.40 - 08.20', ['4B','7','9A','2B','3','8','10A']],
+    ['Kamis', 3, '08.20 - 09.00', ['4B','7','9A','2B','3','8','10A']],
+    ['Kamis', 4, '09.00 - 09.40', ['9A','4B','BK','3','2A','6A','10A']],
+    ['Kamis', 5, '09.55 - 10.35', ['9A','4B','11A','3','2A','6A','5']],
+    ['Kamis', 6, '10.35 - 11.15', ['9A','4A','11A','BK','12','10A','5']],
+    ['Kamis', 7, '11.15 - 11.55', ['11A','4A','2A','5','12','10A','3']],
+    ['Kamis', 9, '13.15 - 13.55', ['11A','BK','2A','5','12','10A','3']],
+    // JUMAT
+    ['Jumat', 1, '07.30 - 08.10', ['4A','9B','12','5','10A','BK','2A']],
+    ['Jumat', 2, '08.10 - 08.50', ['4A','8','12','5','10A','3','7']],
+    ['Jumat', 3, '08.50 - 09.30', ['9A','8','12','5','10A','3','7']],
+    ['Jumat', 4, '09.45 - 10.25', ['9A','4B','6B','3','7','11B','10B']],
+    ['Jumat', 5, '10.25 - 11.05', ['2A','4B','6B','3','7','11B','10B']]
+  ];
+
+  function resolveKodeGuru(kode) {
+    const k = String(kode || '').trim().toUpperCase();
+    return KODE_GURU_SMPN2[k] || null;
+  }
+
+  function buildMasterJadwalList(filterKodeOrNama = '') {
+    const f = String(filterKodeOrNama || '').trim().toUpperCase();
+    const rawEntries = [];
+    JADWAL_GRID_SMPN2.forEach(([hari, jam, pukul, cells]) => {
+      cells.forEach((kode, ci) => {
+        const kUp = String(kode || '').trim().toUpperCase();
+        if (!kUp) return;
+        const info = resolveKodeGuru(kUp) || { nama: '-', mapel: '-' };
+        if (f) {
+          const isExactCode = kUp === f;
+          const isSameGuruPrefix = info.nama.toUpperCase().includes(f);
+          const isSameNum = f.replace(/[AB]$/, '') === kUp.replace(/[AB]$/, '') && /^\d+$/.test(f);
+          if (!isExactCode && !isSameGuruPrefix && !isSameNum) return;
+        }
+        const [mulai, selesai] = String(pukul).split('-').map(x => x.trim());
+        rawEntries.push({
+          hari, jamNum: Number(jam), mulai, selesai,
+          kelas: JADWAL_KELAS_HEADERS[ci],
+          kode: kUp,
+          guru: info.nama,
+          mapel: info.mapel
+        });
+      });
+    });
+
+    // Group contiguous jamKe per (hari, kelas, kode)
+    rawEntries.sort((a, b) => {
+      const hi = HARI_ORDER.indexOf(a.hari) - HARI_ORDER.indexOf(b.hari);
+      if (hi !== 0) return hi;
+      if (a.jamNum !== b.jamNum) return a.jamNum - b.jamNum;
+      return a.kelas.localeCompare(b.kelas);
+    });
+
+    const grouped = [];
+    rawEntries.forEach(cur => {
+      const prev = grouped.find(g =>
+        g.hari === cur.hari &&
+        g.kelas === cur.kelas &&
+        g.kode === cur.kode &&
+        g.lastJam + 1 === cur.jamNum
+      );
+      if (prev) {
+        prev.lastJam = cur.jamNum;
+        prev.jamKe = `${prev.firstJam}-${prev.lastJam}`;
+        prev.pukul = `${prev.mulai} - ${cur.selesai}`;
+      } else {
+        grouped.push({
+          id: uid(),
+          hari: cur.hari,
+          firstJam: cur.jamNum,
+          lastJam: cur.jamNum,
+          jamKe: String(cur.jamNum),
+          mulai: cur.mulai,
+          pukul: `${cur.mulai} - ${cur.selesai}`,
+          kelas: cur.kelas,
+          kode: cur.kode,
+          guru: cur.guru,
+          mapel: cur.mapel
+        });
+      }
+    });
+    return grouped.map(({ firstJam, lastJam, mulai, ...rest }) => rest);
+  }
+
+  function populateJadwalGuruFilterDropdown() {
+    const sel = document.getElementById('select-jadwal-guru-filter');
+    if (!sel) return;
+    const prev = sel.value;
+    const uniqueGuru = [];
+    const seenNama = new Set();
+    const grouped = getGroupedGuruLegend();
+    const optGroups = grouped.map(g => {
+      const opts = g.items.map(it =>
+        `<option value="${esc(it.kode)}">${esc(it.kode)} — ${esc(it.mapel)}</option>`
+      ).join('');
+      return `<optgroup label="${esc(g.nama)}">${opts}</optgroup>`;
+    }).join('');
+    sel.innerHTML = `<option value="">-- Pilih Kode / Nama Guru --</option>`
+      + `<option value="ALL">★ Semua Guru (Jadwal Lengkap SMPN 2)</option>`
+      + optGroups;
+    if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+  }
+
+  // Slot standar jam & kegiatan non-KBM sesuai foto Jadwal Pelajaran SMPN 2 Kalipare TP 2026/2027 Ganjil
+  const JADWAL_ROW_SLOTS = {
+    senin: [
+      { jam: '0', waktu: '06.30 - 07.00', type: 'bimbel', text: 'BIMBEL' },
+      { jam: '',  waktu: '07.00 - 08.00', type: 'merged', text: 'UPACARA' },
+      { jam: '1', waktu: '08.00 - 08.40', type: 'kbm' },
+      { jam: '2', waktu: '08.40 - 09.20', type: 'kbm' },
+      { jam: '3', waktu: '09.20 - 10.00', type: 'kbm' },
+      { jam: '',  waktu: '10.00 - 10.15', type: 'merged', text: 'ISTIRAHAT' },
+      { jam: '4', waktu: '10.15 - 10.55', type: 'kbm' },
+      { jam: '5', waktu: '10.55 - 11.35', type: 'kbm' },
+      { jam: '6', waktu: '11.35 - 12.15', type: 'kbm' },
+      { jam: '',  waktu: '12.15 - 12.55', type: 'merged', text: 'ISTIRAHAT + SHOLAT DHUHUR' },
+      { jam: '7', waktu: '12.55 - 13.35', type: 'merged', text: 'MADIN' },
+      { jam: '8', waktu: '13.35 - 14.15', type: 'kbm' },
+      { jam: '9', waktu: '14.15 - 14.30', type: 'merged', text: 'PIKET KELAS' },
+      { jam: '10', waktu: '14.30 - 15.10', type: 'merged', text: 'EC/DRUM BAND/BT/KOMBEL' },
+      { jam: '11', waktu: '15.10 - 15.50', type: 'merged', text: 'EC/DRUM BAND/BT/KOMBEL' }
+    ],
+    selasaRabu: [
+      { jam: '',  waktu: '06.30 - 07.00', type: 'bimbel', text: 'BIMBEL', rabuText: '' },
+      { jam: '1', waktu: '07.00 - 07.40', type: 'kbm' },
+      { jam: '2', waktu: '07.40 - 08.20', type: 'kbm' },
+      { jam: '3', waktu: '08.20 - 09.00', type: 'kbm' },
+      { jam: '4', waktu: '09.00 - 09.40', type: 'kbm' },
+      { jam: '',  waktu: '09.40 - 09.55', type: 'merged', text: 'ISTIRAHAT' },
+      { jam: '5', waktu: '09.55 - 10.35', type: 'kbm' },
+      { jam: '6', waktu: '10.35 - 11.15', type: 'kbm' },
+      { jam: '7', waktu: '11.15 - 11.55', type: 'kbm' },
+      { jam: '',  waktu: '11.55 - 12.35', type: 'merged', text: 'ISTIRAHAT + SHOLAT DHUHUR' },
+      { jam: '8', waktu: '12.35 - 13.15', type: 'merged', text: 'MADIN' },
+      { jam: '9', waktu: '13.15 - 13.55', type: 'kbm' },
+      { jam: '10', waktu: '13.55 - 14.35', type: 'kbm' },
+      { jam: '11', waktu: '14.35 - 14.50', type: 'merged', text: 'PIKET KELAS' },
+      { jam: '12', waktu: '14.50 - 16.10', type: 'merged', text: 'PRAMUKA INTI/BT', rabuText: 'PMR/ALBANJARI/BT' }
+    ],
+    kamis: [
+      { jam: '0', waktu: '06.30 - 07.00', type: 'bimbel', text: 'BIMBEL' },
+      { jam: '1', waktu: '07.00 - 07.40', type: 'kbm' },
+      { jam: '2', waktu: '07.40 - 08.20', type: 'kbm' },
+      { jam: '3', waktu: '08.20 - 09.00', type: 'kbm' },
+      { jam: '4', waktu: '09.00 - 09.40', type: 'kbm' },
+      { jam: '',  waktu: '09.40 - 09.40', type: 'merged', text: 'LAGU INDONESIA RAYA' },
+      { jam: '',  waktu: '09.40 - 09.55', type: 'merged', text: 'ISTIRAHAT' },
+      { jam: '5', waktu: '09.55 - 10.35', type: 'kbm' },
+      { jam: '6', waktu: '10.35 - 11.15', type: 'kbm' },
+      { jam: '7', waktu: '11.15 - 11.55', type: 'kbm' },
+      { jam: '',  waktu: '11.55 - 12.35', type: 'merged', text: 'ISTIRAHAT + SHOLAT DHUHUR' },
+      { jam: '8', waktu: '12.35 - 13.15', type: 'merged', text: 'MADIN' },
+      { jam: '9', waktu: '13.15 - 13.55', type: 'kbm' },
+      { jam: '10', waktu: '13.55 - 14.10', type: 'merged', text: 'PIKET KELAS' },
+      { jam: '11', waktu: '14.10 - 14.50', type: 'merged', text: 'BT/ LATIHAN UPACARA/OSIS' },
+      { jam: '12', waktu: '14.50 - 15.30', type: 'merged', text: 'BT/ LATIHAN UPACARA/OSIS' }
+    ],
+    jumatSabtu: [
+      { jam: '0', waktu: '07.00 - 07.30', type: 'merged', text: 'KEAGAMAAN', sabtuText: '' },
+      { jam: '1', waktu: '07.30 - 08.10', type: 'kbm', sabtuText: '' },
+      { jam: '2', waktu: '08.10 - 08.50', type: 'kbm', sabtuText: 'KARATE' },
+      { jam: '3', waktu: '08.50 - 09.30', type: 'kbm', sabtuText: 'KARATE' },
+      { jam: '',  waktu: '09.30 - 09.30', type: 'merged', text: 'LAGU INDONESIA RAYA', sabtuText: 'Seni Tari' },
+      { jam: '',  waktu: '09.30 - 09.45', type: 'merged', text: 'ISTIRAHAT', sabtuText: 'KARATE' },
+      { jam: '4', waktu: '09.45 - 10.25', type: 'kbm', sabtuText: 'SENI TARI' },
+      { jam: '5', waktu: '10.25 - 11.05', type: 'kbm', sabtuText: 'SENI TARI' },
+      { jam: '6', waktu: '11.05 - 12.20', type: 'merged', text: 'SHOLAT JUMAT-KEPUTRIAN', sabtuText: 'SENI TARI' },
+      { jam: '7', waktu: '12.20 - 12.35', type: 'merged', text: 'PIKET KELAS', sabtuText: '' },
+      { jam: '8', waktu: '12.35 - 13.50', type: 'merged', text: 'PRAMUKA SELURUH SISWA', sabtuText: '' },
+      { jam: '9', waktu: '13.50 - 14.30', type: 'merged', text: 'PRAMUKA SELURUH SISWA', sabtuText: '' },
+      { jam: '10', waktu: '14.30 - 15.10', type: 'merged', text: 'EKSTRAKURIKULER VOLLY', sabtuText: '' },
+      { jam: '11', waktu: '15.10 - 15.50', type: 'merged', text: 'EKSTRAKURIKULER VOLLY', sabtuText: '' },
+      { jam: '12', waktu: '15.50 - 16.30', type: 'merged', text: 'EKSTRAKURIKULER VOLLY', sabtuText: '' }
+    ]
+  };
+
+  function getActiveJadwalLookup() {
+    // Returns map: `${hari}|${jamNum}|${kelas}` -> { kode, guru, mapel }
+    const lookup = {};
+    const list = (state.jadwalList && state.jadwalList.length > 0) ? state.jadwalList : [];
+    const uniqueKelas = new Set(list.map(x => String(x.kelas || '').toUpperCase()).filter(Boolean));
+    // If user hasn't loaded multi-class schedule, fall back to master grid for matrix/template
+    if (list.length === 0) {
+      JADWAL_GRID_SMPN2.forEach(([hari, jam, pukul, cells]) => {
+        cells.forEach((kode, ci) => {
+          const kUp = String(kode || '').trim().toUpperCase();
+          if (!kUp) return;
+          const info = resolveKodeGuru(kUp) || { nama: '-', mapel: '-' };
+          lookup[`${hari}|${jam}|${JADWAL_KELAS_HEADERS[ci]}`] = { kode: kUp, guru: info.nama, mapel: info.mapel, pukul };
+        });
+      });
+      return { lookup, kelasList: [...JADWAL_KELAS_HEADERS], usingMaster: true };
+    }
+    list.forEach(item => {
+      const h = String(item.hari || '').replace(/jum'at/i, 'Jumat').trim();
+      const k = String(item.kelas || '').trim().toUpperCase();
+      const kode = String(item.kode || '').trim().toUpperCase();
+      const info = resolveKodeGuru(kode);
+      const guru = item.guru || (info ? info.nama : '');
+      const mapel = item.mapel || (info ? info.mapel : '');
+      parseJamRange(item.jamKe).forEach(jn => {
+        lookup[`${h}|${jn}|${k}`] = { kode, guru, mapel, pukul: item.pukul || '' };
+      });
+    });
+    const orderedKelas = [...JADWAL_KELAS_HEADERS];
+    uniqueKelas.forEach(k => { if (!orderedKelas.includes(k)) orderedKelas.push(k); });
+    return { lookup, kelasList: orderedKelas, usingMaster: false };
+  }
+
+  function downloadTemplateJadwal() {
+    if (typeof XLSX === 'undefined') { showToast('Library SheetJS belum termuat.', 'error'); return; }
+    const wb = XLSX.utils.book_new();
+    const id = state.identitas || {};
+    const { lookup } = getActiveJadwalLookup();
+    const kelasCols = JADWAL_KELAS_HEADERS; // 7A..9B (7 cols)
+
+    // Sheet 1: Jadwal_Induk (format matriks identik dengan foto unggahan SMPN 2 Kalipare)
+    // Total columns:
+    // 0: Jam ke | 1: WAKTU | 2..8: SENIN (7a-9b)
+    // 9: Jam ke | 10: WAKTU | 11..17: SELASA (7a-9b) | 18..24: RABU (7a-9b)
+    // 25: NAMA | 26: KODE | 27: MAPEL
+    const TOTAL_COLS = 28;
+    const blankRow = () => Array(TOTAL_COLS).fill('');
+    const aoa = [];
+    const merges = [];
+
+    const r0 = blankRow();
+    r0[0] = `JADWAL PELAJARAN ${(id.sekolah || 'SMP NEGERI 2 KALIPARE').toUpperCase()}`;
+    merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: 24 } });
+    r0[25] = 'REFERENSI';
+    r0[26] = 'KODE';
+    r0[27] = 'MAPEL';
+    aoa.push(r0);
+
+    const r1 = blankRow();
+    r1[0] = `TAHUN PELAJARAN ${id.tapel || '2026/2027'}`;
+    merges.push({ s: { r: 1, c: 0 }, e: { r: 1, c: 24 } });
+    aoa.push(r1);
+
+    const r2 = blankRow();
+    r2[0] = `SEMESTER ${(id.semester || 'GANJIL').toUpperCase()}`;
+    merges.push({ s: { r: 2, c: 0 }, e: { r: 2, c: 24 } });
+    aoa.push(r2);
+
+    // Header Block 1: SENIN | SELASA | RABU | NAMA | KODE | MAPEL (rows 3 & 4)
+    const r3 = blankRow();
+    r3[0] = 'Jam ke:'; r3[1] = 'WAKTU'; r3[2] = 'SENIN';
+    r3[9] = 'Jam ke:'; r3[10] = 'WAKTU'; r3[11] = 'SELASA'; r3[18] = 'RABU';
+    r3[25] = 'NAMA'; r3[26] = 'KODE'; r3[27] = 'MAPEL';
+    merges.push(
+      { s: { r: 3, c: 0 }, e: { r: 4, c: 0 } },
+      { s: { r: 3, c: 1 }, e: { r: 4, c: 1 } },
+      { s: { r: 3, c: 2 }, e: { r: 3, c: 8 } },
+      { s: { r: 3, c: 9 }, e: { r: 4, c: 9 } },
+      { s: { r: 3, c: 10 }, e: { r: 4, c: 10 } },
+      { s: { r: 3, c: 11 }, e: { r: 3, c: 17 } },
+      { s: { r: 3, c: 18 }, e: { r: 3, c: 24 } },
+      { s: { r: 3, c: 25 }, e: { r: 4, c: 25 } },
+      { s: { r: 3, c: 26 }, e: { r: 4, c: 26 } },
+      { s: { r: 3, c: 27 }, e: { r: 4, c: 27 } }
+    );
+    aoa.push(r3);
+
+    const r4 = blankRow();
+    kelasCols.forEach((k, i) => {
+      r4[2 + i] = k.toLowerCase();
+      r4[11 + i] = k.toLowerCase();
+      r4[18 + i] = k.toLowerCase();
+    });
+    aoa.push(r4);
+
+    const legendEntries = Object.keys(KODE_GURU_SMPN2)
+      .filter(k => !['2', '10', '11'].includes(k))
+      .map(k => ({ kode: k, nama: KODE_GURU_SMPN2[k].nama, mapel: KODE_GURU_SMPN2[k].mapel }));
+
+    const maxTopRows = Math.max(JADWAL_ROW_SLOTS.senin.length, JADWAL_ROW_SLOTS.selasaRabu.length, legendEntries.length);
+    for (let i = 0; i < maxTopRows; i++) {
+      const row = blankRow();
+      const rowIdx = aoa.length;
+      const sSlot = JADWAL_ROW_SLOTS.senin[i];
+      if (sSlot) {
+        row[0] = sSlot.jam;
+        row[1] = sSlot.waktu;
+        if (sSlot.type === 'merged') {
+          row[2] = sSlot.text;
+          merges.push({ s: { r: rowIdx, c: 2 }, e: { r: rowIdx, c: 8 } });
+        } else if (sSlot.type === 'bimbel') {
+          row[8] = sSlot.text;
+        } else if (sSlot.type === 'kbm') {
+          kelasCols.forEach((k, ci) => {
+            const cell = lookup[`Senin|${sSlot.jam}|${k}`];
+            row[2 + ci] = cell ? cell.kode : '';
+          });
+        }
+      }
+      const srSlot = JADWAL_ROW_SLOTS.selasaRabu[i];
+      if (srSlot) {
+        row[9] = srSlot.jam;
+        row[10] = srSlot.waktu;
+        if (srSlot.type === 'merged') {
+          row[11] = srSlot.text;
+          merges.push({ s: { r: rowIdx, c: 11 }, e: { r: rowIdx, c: 17 } });
+          row[18] = srSlot.rabuText !== undefined ? srSlot.rabuText : srSlot.text;
+          merges.push({ s: { r: rowIdx, c: 18 }, e: { r: rowIdx, c: 24 } });
+        } else if (srSlot.type === 'bimbel') {
+          row[17] = srSlot.text;
+        } else if (srSlot.type === 'kbm') {
+          kelasCols.forEach((k, ci) => {
+            const cSel = lookup[`Selasa|${srSlot.jam}|${k}`];
+            const cRab = lookup[`Rabu|${srSlot.jam}|${k}`];
+            row[11 + ci] = cSel ? cSel.kode : '';
+            row[18 + ci] = cRab ? cRab.kode : '';
+          });
+        }
+      }
+      const leg = legendEntries[i];
+      if (leg) {
+        row[25] = leg.nama;
+        row[26] = leg.kode;
+        row[27] = leg.mapel;
+      }
+      aoa.push(row);
+    }
+
+    // Blank spacer
+    aoa.push(blankRow());
+
+    // Header Block 2: KAMIS | JUM'AT | SABTU | KETERANGAN
+    const b2Start = aoa.length;
+    const rb0 = blankRow();
+    rb0[0] = 'Jam ke:'; rb0[1] = 'WAKTU'; rb0[2] = 'KAMIS';
+    rb0[9] = 'Jam ke:'; rb0[10] = 'WAKTU'; rb0[11] = "JUM'AT"; rb0[18] = 'SABTU';
+    rb0[25] = 'KETERANGAN';
+    merges.push(
+      { s: { r: b2Start, c: 0 }, e: { r: b2Start + 1, c: 0 } },
+      { s: { r: b2Start, c: 1 }, e: { r: b2Start + 1, c: 1 } },
+      { s: { r: b2Start, c: 2 }, e: { r: b2Start, c: 8 } },
+      { s: { r: b2Start, c: 9 }, e: { r: b2Start + 1, c: 9 } },
+      { s: { r: b2Start, c: 10 }, e: { r: b2Start + 1, c: 10 } },
+      { s: { r: b2Start, c: 11 }, e: { r: b2Start, c: 17 } },
+      { s: { r: b2Start, c: 18 }, e: { r: b2Start, c: 24 } },
+      { s: { r: b2Start, c: 25 }, e: { r: b2Start, c: 27 } }
+    );
+    aoa.push(rb0);
+
+    const rb1 = blankRow();
+    kelasCols.forEach((k, i) => {
+      rb1[2 + i] = k.toLowerCase();
+      rb1[11 + i] = k.toLowerCase();
+      rb1[18 + i] = k.toLowerCase();
+    });
+    aoa.push(rb1);
+
+    const maxBotRows = Math.max(JADWAL_ROW_SLOTS.kamis.length, JADWAL_ROW_SLOTS.jumatSabtu.length);
+    for (let i = 0; i < maxBotRows; i++) {
+      const row = blankRow();
+      const rowIdx = aoa.length;
+      const kSlot = JADWAL_ROW_SLOTS.kamis[i];
+      if (kSlot) {
+        row[0] = kSlot.jam;
+        row[1] = kSlot.waktu;
+        if (kSlot.type === 'merged') {
+          row[2] = kSlot.text;
+          merges.push({ s: { r: rowIdx, c: 2 }, e: { r: rowIdx, c: 8 } });
+        } else if (kSlot.type === 'bimbel') {
+          row[8] = kSlot.text;
+        } else if (kSlot.type === 'kbm') {
+          kelasCols.forEach((k, ci) => {
+            const cell = lookup[`Kamis|${kSlot.jam}|${k}`];
+            row[2 + ci] = cell ? cell.kode : '';
+          });
+        }
+      }
+      const jsSlot = JADWAL_ROW_SLOTS.jumatSabtu[i];
+      if (jsSlot) {
+        row[9] = jsSlot.jam;
+        row[10] = jsSlot.waktu;
+        if (jsSlot.type === 'merged') {
+          row[11] = jsSlot.text;
+          merges.push({ s: { r: rowIdx, c: 11 }, e: { r: rowIdx, c: 17 } });
+        } else if (jsSlot.type === 'kbm') {
+          kelasCols.forEach((k, ci) => {
+            const cell = lookup[`Jumat|${jsSlot.jam}|${k}`];
+            row[11 + ci] = cell ? cell.kode : '';
+          });
+        }
+        if (jsSlot.sabtuText) {
+          row[18] = jsSlot.sabtuText;
+          merges.push({ s: { r: rowIdx, c: 18 }, e: { r: rowIdx, c: 24 } });
+        }
+      }
+      if (i === 9) {
+        row[25] = `${id.tempat || 'Kalipare'}, ${formatTanggalID(id.tanggal || '2026-07-20')}`;
+        merges.push({ s: { r: rowIdx, c: 25 }, e: { r: rowIdx, c: 27 } });
+      } else if (i === 10) {
+        row[25] = 'Kepala Sekolah,';
+        merges.push({ s: { r: rowIdx, c: 25 }, e: { r: rowIdx, c: 27 } });
+      } else if (i === 14) {
+        row[25] = id.kepsekNama || 'ELISABET DWI BUDIATI, S.Pd';
+        merges.push({ s: { r: rowIdx, c: 25 }, e: { r: rowIdx, c: 27 } });
+      } else if (i === 15) {
+        row[25] = `NIP. ${id.kepsekNip || '197507312002122005'}`;
+        merges.push({ s: { r: rowIdx, c: 25 }, e: { r: rowIdx, c: 27 } });
+      }
+      aoa.push(row);
+    }
+
+    const wsInduk = XLSX.utils.aoa_to_sheet(aoa);
+    wsInduk['!merges'] = merges;
+    wsInduk['!cols'] = [
+      { wch: 6 }, { wch: 14 }, ...Array(7).fill({ wch: 5.5 }),
+      { wch: 6 }, { wch: 14 }, ...Array(7).fill({ wch: 5.5 }), ...Array(7).fill({ wch: 5.5 }),
+      { wch: 24 }, { wch: 7 }, { wch: 20 }
+    ];
+    XLSX.utils.book_append_sheet(wb, wsInduk, 'Jadwal_Induk');
+
+    // Sheet 2: Kode_Guru (Referensi kode & nama guru)
+    const kodeHeader = ['Kode', 'Nama Guru', 'Mata Pelajaran'];
+    const kodeRows = legendEntries.map(g => [g.kode, g.nama, g.mapel]);
+    const wsKode = XLSX.utils.aoa_to_sheet([kodeHeader, ...kodeRows]);
+    autoFitCols(wsKode, [kodeHeader, ...kodeRows]);
+    XLSX.utils.book_append_sheet(wb, wsKode, 'Kode_Guru');
+
+    // Sheet 3: Daftar_Flat (Opsional untuk impor format baris per slot)
+    const flatHeader = ['Hari', 'Jam Ke', 'Pukul', 'Kelas', 'Kode', 'Nama Guru', 'Mata Pelajaran'];
+    const sourceList = (state.jadwalList && state.jadwalList.length > 0)
+      ? state.jadwalList
+      : buildMasterJadwalList('');
+    const flatAOA = [flatHeader, ...sourceList.map(j => [
+      j.hari || '', j.jamKe || '', j.pukul || '', j.kelas || '',
+      j.kode || '', j.guru || (resolveKodeGuru(j.kode)?.nama || ''), j.mapel || ''
+    ])];
+    const wsFlat = XLSX.utils.aoa_to_sheet(flatAOA);
+    autoFitCols(wsFlat, flatAOA);
+    XLSX.utils.book_append_sheet(wb, wsFlat, 'Daftar_Flat');
+
+    XLSX.writeFile(wb, 'Template_Jadwal_Induk_SMPN2_Kalipare.xlsx');
+    showToast('Template Jadwal (.xlsx) sesuai format foto (Jadwal_Induk + Kode_Guru + Daftar_Flat) berhasil diunduh.', 'success');
+  }
+
+  function groupRawJadwalEntries(rawEntries) {
+    rawEntries.sort((a, b) => {
+      const hi = HARI_ORDER.indexOf(a.hari) - HARI_ORDER.indexOf(b.hari);
+      if (hi !== 0) return hi;
+      if (a.jamNum !== b.jamNum) return a.jamNum - b.jamNum;
+      return a.kelas.localeCompare(b.kelas);
+    });
+    const grouped = [];
+    rawEntries.forEach(cur => {
+      const prev = grouped.find(g =>
+        g.hari === cur.hari &&
+        g.kelas === cur.kelas &&
+        g.kode === cur.kode &&
+        g.lastJam + 1 === cur.jamNum
+      );
+      if (prev) {
+        prev.lastJam = cur.jamNum;
+        prev.jamKe = `${prev.firstJam}-${prev.lastJam}`;
+        prev.pukul = (prev.mulai && cur.selesai) ? `${prev.mulai} - ${cur.selesai}` : (prev.pukul || cur.pukul);
+      } else {
+        grouped.push({
+          id: uid(),
+          hari: cur.hari,
+          firstJam: cur.jamNum,
+          lastJam: cur.jamNum,
+          jamKe: String(cur.jamNum),
+          mulai: cur.mulai || '',
+          pukul: cur.pukul || ((cur.mulai && cur.selesai) ? `${cur.mulai} - ${cur.selesai}` : ''),
+          kelas: cur.kelas,
+          kode: cur.kode,
+          guru: cur.guru,
+          mapel: cur.mapel
+        });
+      }
+    });
+    return grouped.map(({ firstJam, lastJam, mulai, ...rest }) => rest);
+  }
+
+  function parseMatrixJadwalAOA(aoa, extraKodeMap) {
+    const dayAliases = {
+      'SENIN': 'Senin',
+      'SELASA': 'Selasa',
+      'RABU': 'Rabu',
+      'KAMIS': 'Kamis',
+      "JUM'AT": 'Jumat',
+      'JUMAT': 'Jumat'
+    };
+    const isNonKbm = (val) => {
+      const u = String(val || '').trim().toUpperCase();
+      if (!u) return true;
+      return /ISTIRAHAT|UPACARA|MADIN|PIKET|SHOLAT|PRAMUKA|EKSTRA|VOLLY|KEAGAMAAN|BIMBEL|LAGU|EC\/|BT\/|PMR|ALBANJARI|KOMBEL|KARATE|SENI TARI|DRUM/.test(u);
+    };
+    const kodeLookup = (k) => extraKodeMap[k] || resolveKodeGuru(k) || { nama: '', mapel: '' };
+
+    // Read NAMA | KODE | MAPEL legend if present in the same sheet
+    for (let r = 0; r < aoa.length; r++) {
+      const row = aoa[r] || [];
+      for (let c = 0; c < row.length - 1; c++) {
+        const hdr = String(row[c] || '').trim().toUpperCase();
+        const next = String(row[c + 1] || '').trim().toUpperCase();
+        if ((hdr === 'NAMA' || hdr === 'NAMA GURU') && next === 'KODE') {
+          for (let rr = r + 1; rr < aoa.length; rr++) {
+            const lr = aoa[rr] || [];
+            const nm = String(lr[c] || '').trim();
+            const kd = String(lr[c + 1] || '').trim().toUpperCase();
+            const mp = String(lr[c + 2] || '').trim();
+            if (!kd || kd === 'KETERANGAN' || nm.toUpperCase() === 'KETERANGAN') break;
+            if (nm && kd.length <= 5) {
+              extraKodeMap[kd] = { nama: nm, mapel: mp || (resolveKodeGuru(kd)?.mapel || '') };
+            }
+          }
+        }
+      }
+    }
+
+    const rawEntries = [];
+    for (let r = 0; r < aoa.length - 1; r++) {
+      const row = aoa[r] || [];
+      const dayBlocks = [];
+      for (let c = 0; c < row.length; c++) {
+        const cellUp = String(row[c] || '').trim().toUpperCase();
+        if (!dayAliases[cellUp]) continue;
+        // Find class columns directly underneath in row r+1
+        const subRow = aoa[r + 1] || [];
+        const classCols = [];
+        for (let cc = c; cc < Math.min(c + 12, subRow.length); cc++) {
+          const kv = String(subRow[cc] || '').trim().toUpperCase();
+          if (/^[789][A-Z]$/.test(kv)) classCols.push({ col: cc, kelas: kv });
+          else if (classCols.length > 0 && !kv) break;
+          else if (classCols.length > 0 && dayAliases[String(row[cc] || '').trim().toUpperCase()]) break;
+        }
+        if (classCols.length === 0) continue;
+        // Find nearest left Jam ke & Waktu cols in this block header row
+        let jamCol = c - 2;
+        let waktuCol = c - 1;
+        for (let lc = c - 1; lc >= Math.max(0, c - 12); lc--) {
+          const h = String(row[lc] || '').trim().toUpperCase();
+          if (h.includes('WAKTU') || h.includes('PUKUL')) { waktuCol = lc; }
+          if (h.includes('JAM')) { jamCol = lc; break; }
+        }
+        dayBlocks.push({ hari: dayAliases[cellUp], startCol: c, jamCol, waktuCol, classCols });
+      }
+      if (dayBlocks.length === 0) continue;
+
+      // Read data rows until blank line or next day header block
+      for (let rr = r + 2; rr < aoa.length; rr++) {
+        const dr = aoa[rr] || [];
+        const hasNextDayHeader = dr.some(cell => dayAliases[String(cell || '').trim().toUpperCase()]);
+        if (hasNextDayHeader) break;
+        const hasAny = dayBlocks.some(b => {
+          const w = String(dr[b.waktuCol] || '').trim();
+          const j = String(dr[b.jamCol] || '').trim();
+          const anyC = b.classCols.some(cc => String(dr[cc.col] || '').trim());
+          return Boolean(w || j || anyC);
+        });
+        if (!hasAny) break;
+
+        dayBlocks.forEach(b => {
+          const jamStr = String(dr[b.jamCol] || '').trim();
+          const jamNum = parseInt(jamStr, 10);
+          const waktuStr = String(dr[b.waktuCol] || '').trim();
+          if (!Number.isFinite(jamNum) || jamNum <= 0) return;
+          const [mulai, selesai] = waktuStr.split('-').map(x => x.trim());
+          b.classCols.forEach(cc => {
+            const rawVal = String(dr[cc.col] || '').trim().toUpperCase();
+            if (!rawVal || isNonKbm(rawVal)) return;
+            const info = kodeLookup(rawVal);
+            rawEntries.push({
+              hari: b.hari,
+              jamNum,
+              mulai: mulai || '',
+              selesai: selesai || '',
+              pukul: waktuStr,
+              kelas: cc.kelas,
+              kode: rawVal,
+              guru: info.nama || '',
+              mapel: info.mapel || ''
+            });
+          });
+        });
+      }
+    }
+    return groupRawJadwalEntries(rawEntries);
+  }
+
+  function handleImportJadwal(file) {
+    if (!file || typeof XLSX === 'undefined') return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        const extraKodeMap = {};
+        // Load Kode_Guru sheet if present
+        if (wb.Sheets['Kode_Guru']) {
+          const kRows = XLSX.utils.sheet_to_json(wb.Sheets['Kode_Guru'], { defval: '' });
+          kRows.forEach(r => {
+            const kd = String(pickCol(r, ['Kode', 'Kode Guru']) || '').trim().toUpperCase();
+            const nm = String(pickCol(r, ['Nama Guru', 'Nama', 'Guru']) || '').trim();
+            const mp = String(pickCol(r, ['Mata Pelajaran', 'Mapel']) || '').trim();
+            if (kd) extraKodeMap[kd] = { nama: nm, mapel: mp };
+          });
+        }
+
+        // 1) Try Matrix / Induk format (format sama dengan foto)
+        const matrixSheetName = wb.Sheets['Jadwal_Induk'] ? 'Jadwal_Induk' : wb.SheetNames[0];
+        const matrixAOA = XLSX.utils.sheet_to_json(wb.Sheets[matrixSheetName], { header: 1, defval: '' });
+        const flatText = matrixAOA.slice(0, 12).flat().map(x => String(x || '').toUpperCase()).join(' ');
+        let parsed = [];
+        let modeLabel = 'Matriks (Format Foto)';
+
+        if (flatText.includes('SENIN') && (flatText.includes('SELASA') || flatText.includes('RABU'))) {
+          parsed = parseMatrixJadwalAOA(matrixAOA, extraKodeMap);
+        }
+
+        // 2) Fallback to flat list format (Daftar_Flat / Jadwal / first sheet)
+        if (!parsed.length) {
+          modeLabel = 'Daftar Baris';
+          const flatSheetName = wb.Sheets['Daftar_Flat'] ? 'Daftar_Flat' : (wb.Sheets['Jadwal'] ? 'Jadwal' : wb.SheetNames[0]);
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[flatSheetName], { defval: '' });
+          parsed = rows.map(r => {
+            const hari = pickCol(r, ['Hari', 'Day']);
+            const jamKe = pickCol(r, ['Jam Ke', 'Jam Ke-', 'Jam']);
+            const pukul = pickCol(r, ['Pukul', 'Waktu']);
+            const kelas = pickCol(r, ['Kelas', 'Rombel']);
+            const kode = String(pickCol(r, ['Kode', 'Kode Guru']) || '').trim().toUpperCase();
+            const info = extraKodeMap[kode] || resolveKodeGuru(kode);
+            const guru = pickCol(r, ['Nama Guru', 'Guru']) || (info ? info.nama : '');
+            const mapel = pickCol(r, ['Mata Pelajaran', 'Mapel']) || (info ? info.mapel : '');
+            if (!hari || !kelas) return null;
+            return {
+              id: uid(),
+              hari: String(hari).replace(/jum'at/i, 'Jumat').trim(),
+              jamKe: String(jamKe || '1'),
+              pukul: String(pukul || ''),
+              kelas: String(kelas).trim().toUpperCase(),
+              kode,
+              guru,
+              mapel
+            };
+          }).filter(Boolean);
+        }
+
+        if (!parsed.length) {
+          showToast('File jadwal tidak terbaca. Pastikan memakai format Jadwal_Induk (seperti foto) atau Daftar_Flat.', 'warning');
+          return;
+        }
+        state.jadwalList = parsed;
+        renderJadwalForm();
+        renderOutput();
+        showToast(`Berhasil mengimpor ${parsed.length} slot jadwal mengajar (Format: ${modeLabel})!`, 'success');
+      } catch (err) {
+        showToast('Gagal membaca file jadwal: ' + (err.message || err), 'error');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
   function renderJadwalForm() {
     const { conflictIds, messages, hasConflict } = detectScheduleConflicts();
     const box = document.getElementById('jadwal-status-box');
@@ -2474,13 +3273,14 @@
       box.innerHTML = `<div class="font-bold flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px]">AMAN / TIDAK BENTROK</span> Semua ${state.jadwalList.length} slot jadwal valid dan bebas konflik.</div>`;
     }
 
+    populateJadwalGuruFilterDropdown();
     const container = document.getElementById('jadwal-list');
     container.innerHTML = state.jadwalList.map((j, idx) => {
       const isConflict = conflictIds.has(j.id);
       return `
         <div class="p-2.5 rounded-lg border ${isConflict ? 'border-rose-400 bg-rose-50' : 'border-slate-200 bg-slate-50'} space-y-1.5 text-xs">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-bold ${isConflict ? 'text-rose-700' : 'text-navy-800'}">Slot #${idx + 1} ${isConflict ? '• BENTROK!' : ''}</span>
+            <span class="font-bold ${isConflict ? 'text-rose-700' : 'text-navy-800'}">Slot #${idx + 1} ${j.kode ? `• Kode ${esc(j.kode)}` : ''} ${isConflict ? '• BENTROK!' : ''}</span>
             <button type="button" data-j-del="${idx}" class="text-rose-600 hover:bg-rose-100 p-1 rounded" title="Hapus">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
@@ -2492,6 +3292,8 @@
             <input type="text" data-j-idx="${idx}" data-j-field="jamKe" value="${esc(j.jamKe)}" placeholder="Jam Ke (mis. 1-2)" class="rounded border border-slate-300 px-2 py-1 bg-white" />
             <input type="text" data-j-idx="${idx}" data-j-field="pukul" value="${esc(j.pukul)}" placeholder="07.00 - 08.20" class="rounded border border-slate-300 px-2 py-1 bg-white" />
             <input type="text" data-j-idx="${idx}" data-j-field="kelas" value="${esc(j.kelas)}" placeholder="Kelas (mis. 8A)" class="rounded border border-slate-300 px-2 py-1 bg-white" />
+            <input type="text" data-j-idx="${idx}" data-j-field="kode" value="${esc(j.kode || '')}" placeholder="Kode (mis. 2A)" class="rounded border border-slate-300 px-2 py-1 bg-white font-semibold uppercase" />
+            <input type="text" data-j-idx="${idx}" data-j-field="guru" value="${esc(j.guru || '')}" placeholder="Nama Guru" class="rounded border border-slate-300 px-2 py-1 bg-white" />
           </div>
           <input type="text" data-j-idx="${idx}" data-j-field="mapel" value="${esc(j.mapel)}" placeholder="Mata Pelajaran" class="w-full rounded border border-slate-300 px-2 py-1 bg-white" />
         </div>
@@ -2779,59 +3581,582 @@
     `;
   }
 
+  function renderJadwalPerKelasHTML(lookup, kelasList, filterKelas, conflictCells = new Set()) {
+    const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+    const targetKelas = (!filterKelas || filterKelas === 'ALL') ? kelasList : kelasList.filter(k => k === filterKelas);
+    const maxJamByDay = { Senin: 8, Selasa: 10, Rabu: 10, Kamis: 9, Jumat: 5 };
+    const waktuByDayJam = {};
+    JADWAL_GRID_SMPN2.forEach(([h, j, p]) => { waktuByDayJam[`${h}|${j}`] = p; });
+
+    if (!targetKelas.length) {
+      return `<div class="p-6 text-center text-xs text-slate-400 border rounded-lg">Belum ada data jadwal kelas.</div>`;
+    }
+    return `
+      <div class="space-y-5">
+        ${targetKelas.map(kelas => {
+          const totalJpKelas = days.reduce((acc, h) => {
+            for (let j = 1; j <= maxJamByDay[h]; j++) {
+              if (lookup[`${h}|${j}|${kelas}`]) acc++;
+            }
+            return acc;
+          }, 0);
+          return `
+            <div class="border border-slate-300 rounded-lg overflow-hidden break-inside-avoid">
+              <div class="bg-navy-900 text-white px-3 py-1.5 flex items-center justify-between text-xs">
+                <span class="font-bold tracking-wide">JADWAL KELAS ${esc(kelas)}</span>
+                <span class="text-[11px] opacity-90">Total: ${totalJpKelas} JP / minggu</span>
+              </div>
+              <table class="doc-table !m-0 !border-0 text-[11px]">
+                <thead>
+                  <tr>
+                    <th class="w-14">Jam</th>
+                    ${days.map(h => `<th>${h}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${Array.from({ length: 10 }, (_, idx) => idx + 1).map(jam => `
+                    <tr>
+                      <td class="text-center font-bold bg-slate-50">Ke-${jam}</td>
+                      ${days.map(h => {
+                        if (jam > maxJamByDay[h]) return `<td class="bg-slate-100 text-center text-slate-300">—</td>`;
+                        const cell = lookup[`${h}|${jam}|${kelas}`];
+                        if (!cell) {
+                          if ((h === 'Senin' && jam === 7) || ((h === 'Selasa' || h === 'Rabu' || h === 'Kamis') && jam === 8)) {
+                            return `<td class="bg-purple-50 text-center text-[10px] font-semibold text-purple-800">MADIN</td>`;
+                          }
+                          if (h === 'Senin' && jam === 9) {
+                            return `<td class="bg-amber-50 text-center text-[10px] font-semibold text-amber-800">PIKET</td>`;
+                          }
+                          return `<td class="text-center text-slate-300">-</td>`;
+                        }
+                        const waktu = cell.pukul || waktuByDayJam[`${h}|${jam}`] || '';
+                        const cCol = getKodeColor(cell.kode);
+                        const isBtr = conflictCells.has(`${h}|${jam}|${kelas}`);
+                        return `
+                          <td class="p-1.5 align-top leading-tight ${isBtr ? '!bg-rose-600 !text-white ring-1 ring-inset ring-yellow-300' : ''}" style="${isBtr ? '' : 'background:' + cCol.bg + '88;border-left:3px solid ' + cCol.bd}">
+                            <div class="flex items-center justify-between gap-1">
+                              <span class="font-bold px-1 rounded text-[10px]" style="${isBtr ? 'background:#991b1b;color:#fff' : 'background:' + cCol.bg + ';color:' + cCol.fg}">${esc(cell.kode || '-')}</span>
+                              <span class="text-[9px] ${isBtr ? 'text-rose-100' : 'text-slate-500'}">${esc(waktu)}</span>
+                            </div>
+                            <div class="font-semibold mt-0.5 ${isBtr ? 'text-white' : 'text-slate-900'}">${esc(cell.mapel || '-')}</div>
+                            <div class="text-[9.5px] ${isBtr ? 'text-rose-100' : 'text-slate-700'}">${esc(cell.guru || '-')}</div>
+                            ${isBtr ? '<div class="text-[8.5px] font-bold uppercase text-yellow-200 mt-0.5">⚠ BENTROK!</div>' : ''}
+                          </td>
+                        `;
+                      }).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function renderJadwalPerGuruHTML(filterGuru) {
+    const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+    const maxJamByDay = { Senin: 8, Selasa: 10, Rabu: 10, Kamis: 9, Jumat: 5 };
+    const waktuByDayJam = {};
+    JADWAL_GRID_SMPN2.forEach(([h, j, p]) => { waktuByDayJam[`${h}|${j}`] = p; });
+
+    // Build guru list from active state.jadwalList (or fallback master)
+    const srcList = (state.jadwalList && state.jadwalList.length > 0) ? state.jadwalList : buildMasterJadwalList('');
+    const guruMap = {};
+    srcList.forEach(item => {
+      const kd = String(item.kode || '').trim().toUpperCase();
+      const info = resolveKodeGuru(kd);
+      const nama = (item.guru || (info ? info.nama : '') || kd || 'Guru').trim();
+      const key = nama;
+      if (!guruMap[key]) guruMap[key] = { nama, kodes: new Set(), mapels: new Set(), slots: {}, totalJp: 0 };
+      if (kd) guruMap[key].kodes.add(kd);
+      const mp = item.mapel || (info ? info.mapel : '');
+      if (mp) guruMap[key].mapels.add(mp);
+      const h = String(item.hari || '').replace(/jum'at/i, 'Jumat').trim();
+      parseJamRange(item.jamKe).forEach(jn => {
+        const sk = `${h}|${jn}`;
+        if (!guruMap[key].slots[sk]) guruMap[key].slots[sk] = [];
+        guruMap[key].slots[sk].push({ kelas: item.kelas, kode: kd, mapel: mp, pukul: item.pukul || waktuByDayJam[sk] || '' });
+        guruMap[key].totalJp++;
+      });
+    });
+
+    const allGurus = Object.values(guruMap).sort((a, b) => a.nama.localeCompare(b.nama));
+    const targetGurus = (!filterGuru || filterGuru === 'ALL') ? allGurus : allGurus.filter(g => g.nama === filterGuru);
+
+    if (!targetGurus.length) {
+      return `<div class="p-6 text-center text-xs text-slate-400 border rounded-lg">Belum ada data jadwal guru.</div>`;
+    }
+    return `
+      <div class="space-y-5">
+        ${targetGurus.map(g => {
+          const kodeStr = Array.from(g.kodes).join(', ') || '-';
+          const kodeMapelPairs = Array.from(g.kodes).map(kd => {
+            const inf = resolveKodeGuru(kd);
+            const mp = inf ? inf.mapel : '';
+            const cCol = getKodeColor(kd);
+            return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold" style="background:${cCol.bg};color:${cCol.fg}">${esc(kd)}${mp ? ': ' + esc(mp) : ''}</span>`;
+          }).join(' ');
+          return `
+            <div class="border border-slate-300 rounded-lg overflow-hidden break-inside-avoid">
+              <div class="bg-sky-900 text-white px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <span class="font-bold">${esc(g.nama)}</span>
+                  <span class="ml-2 inline-flex flex-wrap gap-1 align-middle">${kodeMapelPairs}</span>
+                </div>
+                <span class="font-bold text-[11px] bg-emerald-600 px-2 py-0.5 rounded">${g.totalJp} JP / minggu</span>
+              </div>
+              <table class="doc-table !m-0 !border-0 text-[11px]">
+                <thead>
+                  <tr>
+                    <th class="w-14">Jam</th>
+                    ${days.map(h => `<th>${h}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${Array.from({ length: 10 }, (_, idx) => idx + 1).map(jam => `
+                    <tr>
+                      <td class="text-center font-bold bg-slate-50">Ke-${jam}</td>
+                      ${days.map(h => {
+                        if (jam > maxJamByDay[h]) return `<td class="bg-slate-100 text-center text-slate-300">—</td>`;
+                        const hits = g.slots[`${h}|${jam}`];
+                        if (!hits || !hits.length) return `<td class="text-center text-slate-300">-</td>`;
+                        return `
+                          <td class="p-1.5 align-top bg-sky-50/60 leading-tight">
+                            ${hits.map(hit => `
+                              <div class="flex items-center justify-between gap-1">
+                                <span class="font-bold text-navy-900 text-[11.5px]">${esc(hit.kelas)}</span>
+                                <span class="text-[9.5px] font-semibold text-sky-800">${esc(hit.kode)}</span>
+                              </div>
+                              <div class="text-[10px] text-slate-700">${esc(hit.mapel)}</div>
+                              <div class="text-[9.5px] text-slate-500">${esc(hit.pukul)}</div>
+                            `).join('<hr class="my-0.5 border-slate-200">')}
+                          </td>
+                        `;
+                      }).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  // Palet warna unik & kontras tinggi untuk setiap kode guru
+  const KODE_COLOR_MAP = {
+    '2A':  { bg: '#fef08a', fg: '#713f12', bd: '#eab308' }, // Kuning cerah
+    '2B':  { bg: '#facc15', fg: '#422006', bd: '#ca8a04' }, // Kuning emas
+    '2':   { bg: '#fef08a', fg: '#713f12', bd: '#eab308' },
+    '3':   { bg: '#bbf7d0', fg: '#14532d', bd: '#22c55e' }, // Hijau daun
+    '4A':  { bg: '#bae6fd', fg: '#0c4a6e', bd: '#0284c7' }, // Biru langit
+    '4B':  { bg: '#7dd3fc', fg: '#082f49', bd: '#0369a1' }, // Biru laut
+    '5':   { bg: '#a7f3d0', fg: '#064e3b', bd: '#10b981' }, // Hijau mint
+    '6A':  { bg: '#ddd6fe', fg: '#4c1d95', bd: '#7c3aed' }, // Ungu lavender
+    '6B':  { bg: '#c4b5fd', fg: '#2e1065', bd: '#6d28d9' }, // Ungu violet
+    '7':   { bg: '#fef3c7', fg: '#78350f', bd: '#d97706' }, // Krem amber
+    '8':   { bg: '#fed7aa', fg: '#7c2d12', bd: '#ea580c' }, // Oranye lembut
+    '9A':  { bg: '#fbcfe8', fg: '#831843', bd: '#db2777' }, // Merah muda
+    '9B':  { bg: '#f9a8d4', fg: '#500724', bd: '#be185d' }, // Pink rose
+    '10A': { bg: '#a5f3fc', fg: '#164e63', bd: '#0891b2' }, // Cyan muda
+    '10B': { bg: '#67e8f9', fg: '#083344', bd: '#0e7490' }, // Teal terang
+    '10':  { bg: '#a5f3fc', fg: '#164e63', bd: '#0891b2' },
+    '11A': { bg: '#e2e8f0', fg: '#0f172a', bd: '#64748b' }, // Abu biru muda
+    '11B': { bg: '#cbd5e1', fg: '#0f172a', bd: '#475569' }, // Abu slate
+    '11':  { bg: '#e2e8f0', fg: '#0f172a', bd: '#64748b' },
+    '12':  { bg: '#fecdd3', fg: '#881337', bd: '#e11d48' }, // Coral rose
+    'BK':  { bg: '#f5d0fe', fg: '#701a75', bd: '#c026d3' }  // Fuchsia pastel
+  };
+
+  function getKodeColor(kd) {
+    const u = String(kd || '').trim().toUpperCase();
+    return KODE_COLOR_MAP[u] || { bg: '#ffffff', fg: '#1e293b', bd: '#cbd5e1' };
+  }
+
+  // Kelompokkan legenda sehingga nama guru sama dengan kode berbeda cukup muncul SATU nama,
+  // namun masing-masing kode tetap menampilkan mata pelajarannya sendiri.
+  function getGroupedGuruLegend() {
+    const orderedKeys = Object.keys(KODE_GURU_SMPN2).filter(k => !['2', '10', '11'].includes(k));
+    const groups = [];
+    const byNama = new Map();
+    orderedKeys.forEach(kode => {
+      const info = KODE_GURU_SMPN2[kode];
+      if (!byNama.has(info.nama)) {
+        const g = { nama: info.nama, items: [] };
+        byNama.set(info.nama, g);
+        groups.push(g);
+      }
+      byNama.get(info.nama).items.push({ kode, mapel: info.mapel });
+    });
+    return groups;
+  }
+
+  // Update satu sel jadwal secara langsung (edit manual di tabel Induk)
+  function updateJadwalCellDirect(hari, jamNum, kelas, newKodeRaw) {
+    const newKode = String(newKodeRaw || '').trim().toUpperCase();
+    const normHari = String(hari || '').replace(/jum'at/i, 'Jumat').trim();
+    const normKelas = String(kelas || '').trim().toUpperCase();
+    const targetJam = Number(jamNum);
+    if (!normHari || !normKelas || !Number.isFinite(targetJam)) return;
+
+    // Pastikan jika state.jadwalList masih kosong, seed dulu dari master agar edit tidak menghapus slot lain
+    if (!state.jadwalList || state.jadwalList.length === 0) {
+      state.jadwalList = buildMasterJadwalList('');
+    }
+
+    // Bongkar menjadi entry per 1 jam lalu ganti/hapus slot target
+    const waktuByDayJam = {};
+    JADWAL_GRID_SMPN2.forEach(([h, j, p]) => { waktuByDayJam[`${h}|${j}`] = p; });
+    const rawEntries = [];
+    state.jadwalList.forEach(item => {
+      const h = String(item.hari || '').replace(/jum'at/i, 'Jumat').trim();
+      const k = String(item.kelas || '').trim().toUpperCase();
+      const kd = String(item.kode || '').trim().toUpperCase();
+      const info = resolveKodeGuru(kd);
+      const guru = item.guru || (info ? info.nama : '');
+      const mapel = item.mapel || (info ? info.mapel : '');
+      parseJamRange(item.jamKe).forEach(jn => {
+        if (h === normHari && k === normKelas && jn === targetJam) return; // drop old target slot
+        const p = waktuByDayJam[`${h}|${jn}`] || item.pukul || '';
+        const [mulai, selesai] = String(p).split('-').map(x => x.trim());
+        rawEntries.push({ hari: h, jamNum: jn, mulai: mulai || '', selesai: selesai || '', pukul: p, kelas: k, kode: kd, guru, mapel });
+      });
+    });
+
+    if (newKode) {
+      const info = resolveKodeGuru(newKode) || { nama: '', mapel: '' };
+      const p = waktuByDayJam[`${normHari}|${targetJam}`] || '';
+      const [mulai, selesai] = String(p).split('-').map(x => x.trim());
+      rawEntries.push({
+        hari: normHari,
+        jamNum: targetJam,
+        mulai: mulai || '',
+        selesai: selesai || '',
+        pukul: p,
+        kelas: normKelas,
+        kode: newKode,
+        guru: info.nama,
+        mapel: info.mapel
+      });
+    }
+
+    state.jadwalList = groupRawJadwalEntries(rawEntries);
+    renderJadwalForm();
+    renderOutput();
+  }
+
+  function renderJadwalIndukMatrixHTML(lookup, conflictCells = new Set(), conflictMessages = []) {
+    const id = state.identitas || {};
+    const kCols = JADWAL_KELAS_HEADERS;
+    const groupedLegend = getGroupedGuruLegend();
+    const allValidKodes = Object.keys(KODE_GURU_SMPN2).filter(k => !['2', '10', '11'].includes(k));
+    const hasConflict = conflictMessages.length > 0;
+
+    // Baris khusus berwarna merah sesuai gambar sumber
+    const isRedRow = (hari, jam) =>
+      (hari === 'Senin' && String(jam) === '8') ||
+      (hari === 'Selasa' && String(jam) === '1') ||
+      (hari === 'Rabu' && String(jam) === '1') ||
+      (hari === 'Kamis' && String(jam) === '1');
+
+    const renderEditableCell = (hari, jam, k) => {
+      const c = lookup[`${hari}|${jam}|${k}`];
+      const kd = c ? c.kode : '';
+      const isBentrok = conflictCells.has(`${hari}|${jam}|${k}`);
+      const col = getKodeColor(kd);
+      const redHint = isRedRow(hari, jam);
+      const titleTxt = isBentrok
+        ? `BENTROK MENYAMPING! ${kd} (${c?.guru || ''}) mengajar di lebih dari 1 kelas pada ${hari} Jam ke-${jam}. Klik untuk mengubah.`
+        : kd
+          ? `${kd} — ${c?.guru || '-'} (${c?.mapel || '-'}) • Klik untuk ubah manual`
+          : `Kosong (${hari} Jam ke-${jam} Kelas ${k}) • Klik untuk isi kode guru`;
+      const cellStyle = isBentrok
+        ? 'background:#dc2626;color:#ffffff;'
+        : (redHint ? 'background:#b91c1c;color:#ffffff;' : `background:${col.bg};color:${col.fg};`);
+      return `<td class="border ${isBentrok ? 'border-rose-900 ring-2 ring-inset ring-yellow-300' : 'border-slate-400'} p-0 text-center align-middle" style="${cellStyle}" title="${esc(titleTxt)}">
+        <input type="text" list="dl-kode-guru-induk" maxlength="4" value="${esc(kd)}"
+          data-induk-hari="${esc(hari)}" data-induk-jam="${esc(jam)}" data-induk-kelas="${esc(k)}"
+          aria-label="Kode guru ${esc(hari)} Jam ${esc(jam)} Kelas ${esc(k)}"
+          class="induk-cell-input w-full h-full min-w-[26px] py-[2px] text-center font-bold text-[9.5px] bg-transparent border-0 outline-none focus:bg-white focus:text-slate-900 focus:ring-2 focus:ring-sky-500 uppercase cursor-pointer"
+          style="color:${isBentrok || redHint ? '#ffffff' : col.fg}" />
+      </td>`;
+    };
+
+    const renderBlockRow = (slot, hari, rabuMode = false) => {
+      if (!slot) return `<td class="border border-slate-400"></td><td class="border border-slate-400"></td><td colspan="7" class="border border-slate-400"></td>`;
+      const jamTd = `<td class="border border-slate-400 text-center font-bold bg-slate-100 text-slate-800 px-1 whitespace-nowrap">${esc(slot.jam)}</td>`;
+      const wktTd = `<td class="border border-slate-400 text-center whitespace-nowrap px-1 text-[8.5px] text-slate-700">${esc(slot.waktu)}</td>`;
+      if (slot.type === 'merged') {
+        const txt = (rabuMode && slot.rabuText !== undefined) ? slot.rabuText : slot.text;
+        const bg = /ISTIRAHAT/.test(txt) ? 'bg-[#1e293b] text-white'
+          : /UPACARA/.test(txt) ? 'bg-[#1e3a5f] text-white'
+          : /MADIN|KEAGAMAAN/.test(txt) ? 'bg-[#5b21b6] text-white'
+          : /SHOLAT/.test(txt) ? 'bg-[#0f172a] text-white'
+          : /PRAMUKA SELURUH/.test(txt) ? 'bg-[#0ea5e9] text-white'
+          : /EC\/|BT\/|PMR|PRAMUKA INTI|EKSTRA/.test(txt) ? 'bg-[#b91c1c] text-white'
+          : /LAGU/.test(txt) ? 'bg-[#fce7f3] text-[#831843]'
+          : 'bg-[#fef3c7] text-[#92400e]';
+        return `${jamTd}${wktTd}<td colspan="7" class="border border-slate-400 text-center font-bold ${bg} px-1 py-[2px] text-[8.5px] tracking-wide">${esc(txt)}</td>`;
+      }
+      if (slot.type === 'bimbel') {
+        return `${jamTd}${wktTd}<td colspan="6" class="border border-slate-400 bg-yellow-300"></td><td class="border border-slate-400 text-center font-bold bg-purple-700 text-white text-[8px] px-0.5">${rabuMode ? '' : 'BIMBEL'}</td>`;
+      }
+      return `${jamTd}${wktTd}${kCols.map(k => renderEditableCell(hari, slot.jam, k)).join('')}`;
+    };
+
+    const maxTop = Math.max(JADWAL_ROW_SLOTS.senin.length, JADWAL_ROW_SLOTS.selasaRabu.length);
+    const maxBot = Math.max(JADWAL_ROW_SLOTS.kamis.length, JADWAL_ROW_SLOTS.jumatSabtu.length);
+
+    return `
+      <datalist id="dl-kode-guru-induk">
+        ${allValidKodes.map(k => `<option value="${esc(k)}">${esc(KODE_GURU_SMPN2[k].nama)} — ${esc(KODE_GURU_SMPN2[k].mapel)}</option>`).join('')}
+      </datalist>
+
+      <div class="space-y-3">
+        <!-- Status Bar Anti-Bentrok & Petunjuk Edit Manual -->
+        <div class="no-print rounded-lg border px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] ${hasConflict ? 'bg-rose-50 border-rose-300 text-rose-900' : 'bg-emerald-50 border-emerald-300 text-emerald-900'}">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded font-bold text-white text-[10px] ${hasConflict ? 'bg-rose-600' : 'bg-emerald-600'}">${hasConflict ? `BENTROK: ${conflictMessages.length}` : 'AMAN: 0 BENTROK'}</span>
+            <span>${hasConflict ? esc(conflictMessages[0]) : 'Tidak ada guru yang mengajar di 2 kelas berbeda pada hari &amp; jam yang sama.'}</span>
+          </div>
+          <span class="text-[10.5px] font-medium text-slate-700 bg-white/80 border border-slate-200 px-2 py-0.5 rounded">✏️ Klik langsung kotak kode untuk edit manual</span>
+        </div>
+
+        <!-- BLOK ATAS: SENIN | SELASA | RABU  +  LEGEND NAMA | KODE | MAPEL DI SAMPINGNYA -->
+        <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_275px] gap-2.5 items-start">
+          <div class="overflow-x-auto rounded-lg border border-slate-400 shadow-sm bg-white">
+            <table class="w-full border-collapse text-[9.5px] leading-tight">
+              <thead>
+                <tr>
+                  <th rowspan="2" class="border border-slate-500 bg-[#0ea5e9] text-white px-1 py-1 text-[8.5px]">Jam<br>ke</th>
+                  <th rowspan="2" class="border border-slate-500 bg-[#bae6fd] text-slate-900 px-1 py-1 text-[8.5px]">WAKTU</th>
+                  <th colspan="7" class="border border-slate-500 border-r-2 border-r-slate-900 bg-[#0284c7] text-white py-1 font-bold tracking-wide">SENIN (7a–9b)</th>
+                  <th rowspan="2" class="border border-slate-500 bg-[#0ea5e9] text-white px-1 py-1 text-[8.5px]">Jam<br>ke</th>
+                  <th rowspan="2" class="border border-slate-500 bg-[#bae6fd] text-slate-900 px-1 py-1 text-[8.5px]">WAKTU</th>
+                  <th colspan="7" class="border border-slate-500 border-r-2 border-r-slate-900 bg-[#0284c7] text-white py-1 font-bold tracking-wide">SELASA (7a–9b)</th>
+                  <th colspan="7" class="border border-slate-500 bg-[#0284c7] text-white py-1 font-bold tracking-wide">RABU (7a–9b)</th>
+                </tr>
+                <tr class="bg-slate-100 text-slate-800">
+                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold">${k.toLowerCase()}</th>`).join('')}
+                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold">${k.toLowerCase()}</th>`).join('')}
+                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold">${k.toLowerCase()}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${Array.from({ length: maxTop }, (_, i) => {
+                  const sSlot = JADWAL_ROW_SLOTS.senin[i];
+                  const srSlot = JADWAL_ROW_SLOTS.selasaRabu[i];
+                  const rabuCells = !srSlot ? `<td colspan="7" class="border border-slate-400"></td>`
+                    : srSlot.type === 'merged'
+                      ? `<td colspan="7" class="border border-slate-400 text-center font-bold text-[8.5px] py-[2px] ${/ISTIRAHAT/.test(srSlot.text) ? 'bg-[#1e293b] text-white' : /MADIN/.test(srSlot.text) ? 'bg-[#5b21b6] text-white' : /PMR|PRAMUKA/.test(srSlot.rabuText || srSlot.text) ? 'bg-[#b91c1c] text-white' : 'bg-[#fef3c7] text-[#92400e]'} px-1">${esc(srSlot.rabuText !== undefined ? srSlot.rabuText : srSlot.text)}</td>`
+                    : srSlot.type === 'bimbel'
+                      ? `<td colspan="6" class="border border-slate-400 bg-yellow-300"></td><td class="border border-slate-400 text-center font-bold bg-purple-700 text-white text-[8px] px-0.5">BIMBEL</td>`
+                    : kCols.map(k => renderEditableCell('Rabu', srSlot.jam, k)).join('');
+                  return `<tr>${renderBlockRow(sSlot, 'Senin')}${renderBlockRow(srSlot, 'Selasa')}${rabuCells}</tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- LEGEND SAMPING: NAMA (digabung 1 baris) | KODE | MAPEL (sesuai kode) -->
+          <div class="rounded-lg border border-slate-400 shadow-sm overflow-hidden bg-white">
+            <table class="w-full border-collapse text-[9.5px] leading-tight">
+              <thead>
+                <tr class="bg-[#16a34a] text-white font-bold">
+                  <th class="border border-slate-400 px-1.5 py-1.5 text-left">NAMA</th>
+                  <th class="border border-slate-400 px-1 py-1.5 text-center w-10">KODE</th>
+                  <th class="border border-slate-400 px-1.5 py-1.5 text-left">MAPEL</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${groupedLegend.map(g => g.items.map((it, idx) => {
+                  const col = getKodeColor(it.kode);
+                  return `<tr>
+                    ${idx === 0 ? `<td rowspan="${g.items.length}" class="border border-slate-300 px-1.5 py-[3px] font-semibold text-slate-900 bg-white align-middle">${esc(g.nama)}</td>` : ''}
+                    <td class="border border-slate-300 px-1 py-[3px] text-center font-bold" style="background:${col.bg};color:${col.fg}">${esc(it.kode)}</td>
+                    <td class="border border-slate-300 px-1.5 py-[3px] font-medium" style="background:${col.bg}55;color:#1e293b">${esc(it.mapel)}</td>
+                  </tr>`;
+                }).join('')).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BLOK BAWAH: KAMIS | JUM'AT | SABTU  +  KETERANGAN & TTD DI SAMPINGNYA -->
+        <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_275px] gap-2.5 items-start">
+          <div class="overflow-x-auto rounded-lg border border-slate-400 shadow-sm bg-white">
+            <table class="w-full border-collapse text-[9.5px] leading-tight">
+              <thead>
+                <tr>
+                  <th rowspan="2" class="border border-slate-500 bg-[#0ea5e9] text-white px-1 py-1 text-[8.5px]">Jam<br>ke</th>
+                  <th rowspan="2" class="border border-slate-500 bg-[#bae6fd] text-slate-900 px-1 py-1 text-[8.5px]">WAKTU</th>
+                  <th colspan="7" class="border border-slate-500 border-r-2 border-r-slate-900 bg-[#0284c7] text-white py-1 font-bold tracking-wide">KAMIS (7a–9b)</th>
+                  <th rowspan="2" class="border border-slate-500 bg-[#0ea5e9] text-white px-1 py-1 text-[8.5px]">Jam<br>ke</th>
+                  <th rowspan="2" class="border border-slate-500 bg-[#bae6fd] text-slate-900 px-1 py-1 text-[8.5px]">WAKTU</th>
+                  <th colspan="7" class="border border-slate-500 border-r-2 border-r-slate-900 bg-[#0284c7] text-white py-1 font-bold tracking-wide">JUM'AT (7a–9b)</th>
+                  <th colspan="7" class="border border-slate-500 bg-[#0284c7] text-white py-1 font-bold tracking-wide">SABTU</th>
+                </tr>
+                <tr class="bg-slate-100 text-slate-800">
+                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold">${k.toLowerCase()}</th>`).join('')}
+                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold">${k.toLowerCase()}</th>`).join('')}
+                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold">${k.toLowerCase()}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${Array.from({ length: maxBot }, (_, i) => {
+                  const kSlot = JADWAL_ROW_SLOTS.kamis[i];
+                  const jsSlot = JADWAL_ROW_SLOTS.jumatSabtu[i];
+                  const sabtuCell = `<td colspan="7" class="border border-slate-400 text-center font-semibold bg-slate-200/80 text-slate-800 px-1 text-[8.5px]">${esc(jsSlot?.sabtuText || '')}</td>`;
+                  return `<tr>${renderBlockRow(kSlot, 'Kamis')}${renderBlockRow(jsSlot, 'Jumat')}${sabtuCell}</tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- PANEL KETERANGAN & PENGESAHAN DI SAMPING -->
+          <div class="rounded-lg border border-slate-400 shadow-sm overflow-hidden bg-white text-[9.5px] leading-snug">
+            <div class="bg-[#dc2626] text-white font-bold text-center py-1.5 tracking-wide uppercase">Keterangan</div>
+            <div class="p-2.5 space-y-2">
+              <div class="rounded p-2 border ${hasConflict ? 'bg-rose-50 border-rose-300 text-rose-900' : 'bg-emerald-50 border-emerald-300 text-emerald-900'}">
+                <div class="font-bold uppercase text-[9px] mb-0.5">${hasConflict ? '⚠ Perhatian (Cek Anti-Bentrok):' : '✓ Status Anti-Bentrok: Aman'}</div>
+                ${hasConflict
+                  ? `<ul class="list-disc pl-3.5 space-y-0.5 text-[9px]">${conflictMessages.map(m => `<li>${esc(m)}</li>`).join('')}</ul>`
+                  : `<p class="text-[9px]">Tidak ada guru yang bentrok menyamping pada hari &amp; jam yang sama.</p>`}
+              </div>
+
+              <div class="rounded p-2 bg-slate-50 border border-slate-200 text-slate-700 text-[9px] space-y-1">
+                <div class="font-bold text-slate-900">Catatan Sumber:</div>
+                <p>Baris merah = baris khusus pada jadwal sumber (Senin Jam 8, Selasa Jam 1, Rabu Jam 1, Kamis Jam 1).</p>
+                <p>Kode tanpa A/B di baris merah: <strong>2</strong> (Senin 8 / Rabu 10), <strong>10</strong> (Rabu 1), <strong>11</strong> (Selasa 1 / Rabu 1).</p>
+              </div>
+
+              <div class="pt-2 border-t border-slate-200 text-slate-800 text-[9.5px]">
+                <div>${esc(id.tempat || 'Kalipare')}, ${esc(formatTanggalID(id.tanggal || '2026-07-20'))}</div>
+                <div>Kepala Sekolah,</div>
+                <div class="h-10"></div>
+                <div class="font-bold underline">${esc(id.kepsekNama || 'ELISABET DWI BUDIATI, S.Pd')}</div>
+                <div class="text-[9px]">NIP. ${esc(id.kepsekNip || '197507312002122005')}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderTab3() {
     const id = state.identitas;
-    const { conflictIds, messages, hasConflict } = detectScheduleConflicts();
+    const { conflictIds, conflictCells, messages, hasConflict } = detectScheduleConflicts();
     const totalJp = state.jadwalList.reduce((sum, j) => sum + parseJamRange(j.jamKe).length, 0);
+    const mode = state.jadwalViewMode || 'daftar';
+    const { lookup, kelasList, usingMaster } = getActiveJadwalLookup();
+
+    // Build unique guru names for dropdown filter
+    const guruNamesSet = new Set();
+    const srcForGuru = (state.jadwalList && state.jadwalList.length > 0) ? state.jadwalList : buildMasterJadwalList('');
+    srcForGuru.forEach(item => {
+      const nm = item.guru || (resolveKodeGuru(item.kode)?.nama || '');
+      if (nm) guruNamesSet.add(nm);
+    });
+    const guruNames = Array.from(guruNamesSet).sort((a, b) => a.localeCompare(b));
+
+    let bodyHTML = '';
+    if (mode === 'kelas') {
+      bodyHTML = renderJadwalPerKelasHTML(lookup, kelasList, state.jadwalKelasViewFilter || 'ALL', conflictCells);
+    } else if (mode === 'guru') {
+      bodyHTML = renderJadwalPerGuruHTML(state.jadwalGuruViewFilter || 'ALL');
+    } else if (mode === 'induk') {
+      bodyHTML = renderJadwalIndukMatrixHTML(lookup, conflictCells, messages);
+    } else {
+      bodyHTML = `
+        <div class="mb-4 p-3 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2 ${hasConflict ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-emerald-50 border-emerald-300 text-emerald-800'}">
+          <div class="font-bold flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-white text-[11px] ${hasConflict ? 'bg-rose-600' : 'bg-emerald-600'}">${hasConflict ? 'STATUS: BENTROK!' : 'AMAN / TIDAK BENTROK'}</span>
+            <span>${hasConflict ? `${messages.length} konflik terdeteksi. Periksa baris berwarna merah!` : 'Seluruh jadwal bebas bentrok menyamping (tidak ada guru mengajar di 2 kelas berbeda pada hari &amp; jam yang sama).'}</span>
+          </div>
+          <div class="font-semibold">Total Beban Mengajar: ${totalJp} JP / minggu</div>
+        </div>
+        ${hasConflict ? `<ul class="mb-4 text-xs text-rose-700 list-disc pl-5 space-y-0.5">${messages.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th class="w-10">No</th>
+              <th>Hari</th>
+              <th class="w-24">Jam Ke-</th>
+              <th class="w-32">Pukul</th>
+              <th class="w-20">Kelas</th>
+              <th class="w-16">Kode</th>
+              <th>Nama Guru</th>
+              <th>Mata Pelajaran</th>
+              <th class="w-24">Validasi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.jadwalList.length === 0
+              ? `<tr><td colspan="9" class="text-center text-slate-400 py-6">Belum ada data jadwal mengajar. Klik <strong>Muat Semua Guru SMPN 2</strong> di atas atau pilih guru di panel kiri.</td></tr>`
+              : state.jadwalList.map((j, i) => {
+                  const bad = conflictIds.has(j.id);
+                  return `
+                    <tr class="${bad ? 'conflict-row' : ''}">
+                      <td class="text-center">${i + 1}</td>
+                      <td class="font-semibold">${esc(j.hari)}</td>
+                      <td class="text-center">${esc(j.jamKe)}</td>
+                      <td class="text-center">${esc(j.pukul)}</td>
+                      <td class="text-center font-semibold">${esc(j.kelas)}</td>
+                      <td class="text-center font-bold text-navy-800">${esc(j.kode || '-')}</td>
+                      <td class="text-[11px]">${esc(j.guru || (resolveKodeGuru(j.kode)?.nama || '-'))}</td>
+                      <td>${esc(j.mapel)}</td>
+                      <td class="text-center font-bold">${bad ? 'BENTROK!' : 'AMAN'}</td>
+                    </tr>
+                  `;
+                }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    const modeTitle = mode === 'kelas' ? 'JADWAL PELAJARAN PER KELAS'
+      : mode === 'guru' ? 'JADWAL MENGAJAR PER GURU'
+      : mode === 'induk' ? 'JADWAL PELAJARAN INDUK (FORMAT FOTO)'
+      : 'JADWAL MENGAJAR ANTI-BENTROK';
+
     return `
       ${buildKopHTML()}
-      <div class="text-center mb-4">
-        <h2 class="text-lg font-bold text-navy-900 uppercase">JADWAL MENGAJAR ANTI-BENTROK</h2>
+      <div class="text-center mb-3">
+        <h2 class="text-lg font-bold text-navy-900 uppercase">${modeTitle}</h2>
         <p class="text-xs text-slate-600">Guru: ${esc(id.guruNama || '-')} • Tahun Pelajaran ${esc(id.tapel)} • Semester ${esc(id.semester)}</p>
       </div>
       ${buildTabIdentityHTML()}
 
-      <div class="mb-4 p-3 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2 ${hasConflict ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-emerald-50 border-emerald-300 text-emerald-800'}">
-        <div class="font-bold flex items-center gap-2">
-          <span class="px-2 py-0.5 rounded text-white text-[11px] ${hasConflict ? 'bg-rose-600' : 'bg-emerald-600'}">${hasConflict ? 'STATUS: BENTROK!' : 'AMAN / TIDAK BENTROK'}</span>
-          <span>${hasConflict ? `${messages.length} konflik terdeteksi. Periksa baris berwarna merah!` : 'Seluruh jadwal bebas bentrok waktu dan kelas.'}</span>
+      <div class="no-print mb-4 p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-jadwal-mode="daftar" class="btn-jadwal-mode px-2.5 py-1 rounded-md font-semibold border transition ${mode === 'daftar' ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">Daftar &amp; Validasi</button>
+          <button type="button" data-jadwal-mode="kelas" class="btn-jadwal-mode px-2.5 py-1 rounded-md font-semibold border transition ${mode === 'kelas' ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">Per Kelas</button>
+          <button type="button" data-jadwal-mode="guru" class="btn-jadwal-mode px-2.5 py-1 rounded-md font-semibold border transition ${mode === 'guru' ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">Per Guru</button>
+          <button type="button" data-jadwal-mode="induk" class="btn-jadwal-mode px-2.5 py-1 rounded-md font-semibold border transition ${mode === 'induk' ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">Induk (Format Foto)</button>
         </div>
-        <div class="font-semibold">Total Beban Mengajar: ${totalJp} JP / minggu</div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          ${mode === 'kelas' ? `
+            <select id="select-tab3-kelas-filter" class="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-800">
+              <option value="ALL" ${(state.jadwalKelasViewFilter || 'ALL') === 'ALL' ? 'selected' : ''}>Semua Kelas (${kelasList.length})</option>
+              ${kelasList.map(k => `<option value="${esc(k)}" ${state.jadwalKelasViewFilter === k ? 'selected' : ''}>Kelas ${esc(k)}</option>`).join('')}
+            </select>
+          ` : ''}
+          ${mode === 'guru' ? `
+            <select id="select-tab3-guru-filter" class="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-800">
+              <option value="ALL" ${(state.jadwalGuruViewFilter || 'ALL') === 'ALL' ? 'selected' : ''}>Semua Guru (${guruNames.length})</option>
+              ${guruNames.map(g => `<option value="${esc(g)}" ${state.jadwalGuruViewFilter === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}
+            </select>
+          ` : ''}
+          ${usingMaster ? `<span class="text-[10.5px] text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">Menampilkan Data Master SMPN 2</span>` : ''}
+          <button type="button" id="btn-tab3-load-all" class="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition">Muat Semua Guru SMPN 2</button>
+        </div>
       </div>
 
-      ${hasConflict ? `<ul class="mb-4 text-xs text-rose-700 list-disc pl-5 space-y-0.5">${messages.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
-
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th class="w-10">No</th>
-            <th>Hari</th>
-            <th class="w-24">Jam Ke-</th>
-            <th class="w-32">Pukul</th>
-            <th class="w-28">Kelas / Rombel</th>
-            <th>Mata Pelajaran</th>
-            <th class="w-28">Validasi</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${state.jadwalList.length === 0
-            ? `<tr><td colspan="7" class="text-center text-slate-400 py-6">Belum ada data jadwal mengajar.</td></tr>`
-            : state.jadwalList.map((j, i) => {
-                const bad = conflictIds.has(j.id);
-                return `
-                  <tr class="${bad ? 'conflict-row' : ''}">
-                    <td class="text-center">${i + 1}</td>
-                    <td class="font-semibold">${esc(j.hari)}</td>
-                    <td class="text-center">${esc(j.jamKe)}</td>
-                    <td class="text-center">${esc(j.pukul)}</td>
-                    <td class="text-center font-semibold">${esc(j.kelas)}</td>
-                    <td>${esc(j.mapel)}</td>
-                    <td class="text-center font-bold">${bad ? 'BENTROK!' : 'AMAN'}</td>
-                  </tr>
-                `;
-              }).join('')}
-        </tbody>
-      </table>
+      ${bodyHTML}
       ${buildSignatureHTML()}
     `;
   }
@@ -7098,6 +8423,30 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       btn.classList.toggle('active', isAct);
       if (isAct) activeTabLabel = (btn.textContent || '').trim();
     });
+    if (state.activeTab === 3) {
+      area.querySelectorAll('.btn-jadwal-mode').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.jadwalViewMode = btn.dataset.jadwalMode || 'daftar';
+          renderOutput();
+        });
+      });
+      const selKelas = document.getElementById('select-tab3-kelas-filter');
+      if (selKelas) selKelas.addEventListener('change', () => { state.jadwalKelasViewFilter = selKelas.value; renderOutput(); });
+      const selGuru = document.getElementById('select-tab3-guru-filter');
+      if (selGuru) selGuru.addEventListener('change', () => { state.jadwalGuruViewFilter = selGuru.value; renderOutput(); });
+      area.querySelectorAll('.induk-cell-input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          updateJadwalCellDirect(inp.dataset.indukHari, inp.dataset.indukJam, inp.dataset.indukKelas, inp.value);
+        });
+      });
+      const btnAll = document.getElementById('btn-tab3-load-all');
+      if (btnAll) btnAll.addEventListener('click', () => {
+        state.jadwalList = buildMasterJadwalList('');
+        renderJadwalForm();
+        renderOutput();
+        showToast(`Berhasil memuat ${state.jadwalList.length} slot jadwal lengkap SMPN 2 Kalipare!`, 'success');
+      });
+    }
     const panelLbl = document.getElementById('panel-active-label');
     if (panelLbl) panelLbl.textContent = activeTabLabel;
     lucide.createIcons();
@@ -7150,8 +8499,12 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     }
     if (tabNum === 3) {
       const { conflictIds } = detectScheduleConflicts();
-      const aoa = [['Hari', 'Jam Ke-', 'Pukul', 'Kelas', 'Mata Pelajaran', 'Status']];
-      state.jadwalList.forEach(j => aoa.push([j.hari, j.jamKe, j.pukul, j.kelas, j.mapel, conflictIds.has(j.id) ? 'BENTROK' : 'AMAN']));
+      const aoa = [['Hari', 'Jam Ke-', 'Pukul', 'Kelas', 'Kode', 'Nama Guru', 'Mata Pelajaran', 'Status']];
+      state.jadwalList.forEach(j => aoa.push([
+        j.hari, j.jamKe, j.pukul, j.kelas, j.kode || '',
+        j.guru || (resolveKodeGuru(j.kode)?.nama || ''), j.mapel,
+        conflictIds.has(j.id) ? 'BENTROK' : 'AMAN'
+      ]));
       return aoa;
     }
     if (tabNum === 4) {
@@ -8207,8 +9560,50 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     });
 
     // Jadwal dynamic events
+    const btnTplJadwal = document.getElementById('btn-template-jadwal');
+    if (btnTplJadwal) btnTplJadwal.addEventListener('click', downloadTemplateJadwal);
+    const btnUpJadwal = document.getElementById('btn-upload-jadwal');
+    const inpUpJadwal = document.getElementById('input-upload-jadwal');
+    if (btnUpJadwal && inpUpJadwal) {
+      btnUpJadwal.addEventListener('click', () => inpUpJadwal.click());
+      inpUpJadwal.addEventListener('change', (e) => {
+        if (e.target.files[0]) handleImportJadwal(e.target.files[0]);
+        e.target.value = '';
+      });
+    }
+    const btnLoadSmpn2 = document.getElementById('btn-load-jadwal-smpn2');
+    if (btnLoadSmpn2) {
+      btnLoadSmpn2.addEventListener('click', () => {
+        const sel = document.getElementById('select-jadwal-guru-filter');
+        const val = sel ? sel.value : '';
+        if (!val) {
+          showToast('Pilih Kode / Nama Guru terlebih dahulu.', 'warning');
+          return;
+        }
+        const loaded = val === 'ALL' ? buildMasterJadwalList('') : buildMasterJadwalList(val);
+        if (!loaded.length) {
+          showToast('Tidak ditemukan slot jadwal untuk kode tersebut.', 'warning');
+          return;
+        }
+        state.jadwalList = loaded;
+        renderJadwalForm();
+        renderOutput();
+        const label = val === 'ALL' ? 'Semua Guru SMPN 2 Kalipare' : `${val} — ${resolveKodeGuru(val)?.nama || ''}`;
+        showToast(`Berhasil memuat ${loaded.length} slot jadwal untuk ${label}.`, 'success');
+      });
+    }
+
     document.getElementById('btn-add-jadwal').addEventListener('click', () => {
-      state.jadwalList.push({ id: uid(), hari: 'Senin', jamKe: '1-2', pukul: '07.00 - 08.20', kelas: '8A', mapel: state.identitas.mapel });
+      state.jadwalList.push({
+        id: uid(),
+        hari: 'Senin',
+        jamKe: '1-2',
+        pukul: '08.00 - 09.20',
+        kelas: '8A',
+        kode: '',
+        guru: state.identitas.guruNama || '',
+        mapel: state.identitas.mapel || ''
+      });
       renderJadwalForm();
       renderOutput();
     });
@@ -8216,7 +9611,22 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       const idx = e.target.dataset.jIdx;
       const f = e.target.dataset.jField;
       if (idx !== undefined && f) {
-        state.jadwalList[idx][f] = e.target.value;
+        state.jadwalList[idx][f] = f === 'kode' ? e.target.value.toUpperCase() : e.target.value;
+        if (f === 'kode') {
+          const info = resolveKodeGuru(state.jadwalList[idx].kode);
+          if (info) {
+            state.jadwalList[idx].guru = info.nama;
+            state.jadwalList[idx].mapel = info.mapel;
+          }
+        }
+        renderOutput();
+        if (f === 'hari' || f === 'jamKe' || f === 'kelas') renderJadwalForm();
+      }
+    });
+    document.getElementById('jadwal-list').addEventListener('change', (e) => {
+      const idx = e.target.dataset.jIdx;
+      const f = e.target.dataset.jField;
+      if (idx !== undefined && f === 'kode') {
         renderJadwalForm();
         renderOutput();
       }
