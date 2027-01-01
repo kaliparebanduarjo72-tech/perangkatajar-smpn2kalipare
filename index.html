@@ -492,46 +492,17 @@
               </datalist>
             </div>
             <div>
-              <label class="block font-medium text-slate-600 mb-1">Kelas/Rombel &amp; Fase</label>
-              <input id="f-fase-kelas" type="text" list="list-fase" placeholder="Misal: Fase D / Kelas VIII (8A, 8B)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-navy-600" />
-              <datalist id="list-fase">
-                <option value="Fase Fondasi / PAUD"></option>
-                <option value="Fase A / Kelas I"></option>
-                <option value="Fase A / Kelas II"></option>
-                <option value="Fase B / Kelas III"></option>
-                <option value="Fase B / Kelas IV"></option>
-                <option value="Fase C / Kelas V"></option>
-                <option value="Fase C / Kelas VI"></option>
-                <option value="Fase D / Kelas VII"></option>
-                <option value="Fase D / Kelas VIII (8A, 8B)"></option>
-                <option value="Fase D / Kelas VIII (8A, 8B, 8C)"></option>
-                <option value="Fase D / Kelas IX"></option>
-                <option value="Fase E / Kelas X"></option>
-                <option value="Fase F / Kelas XI"></option>
-                <option value="Fase F / Kelas XII"></option>
-                <option value="Fase F / Kelas XIII (SMK 4 Tahun)"></option>
-              </datalist>
-            </div>
-            <div>
-              <label class="block font-medium text-slate-600 mb-1">Tingkat (Jurnal &amp; Kaldik)</label>
-              <select id="f-jurnal-tingkat" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-navy-600">
-                <option value="VII">VII (Kelas 7)</option>
-                <option value="VIII">VIII (Kelas 8)</option>
-                <option value="IX">IX (Kelas 9)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-medium text-slate-600 mb-1">Kelas Jurnal (Tersimpan per Kelas)</label>
-              <select id="f-jurnal-kelas" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-navy-600">
-                <option value="7A">7A</option>
-                <option value="7B">7B</option>
-                <option value="7C">7C</option>
-                <option value="8A">8A</option>
-                <option value="8B">8B</option>
-                <option value="8C">8C</option>
-                <option value="9A">9A</option>
-                <option value="9B">9B</option>
-                <option value="9C">9C</option>
+              <label class="block font-medium text-slate-600 mb-1">Kelas (Otomatis Terhubung)</label>
+              <select id="f-fase-kelas" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-navy-600">
+                <option value="Fase D / Kelas VII (7A)">7A — Fase D / Kelas VII</option>
+                <option value="Fase D / Kelas VII (7B)">7B — Fase D / Kelas VII</option>
+                <option value="Fase D / Kelas VII (7C)">7C — Fase D / Kelas VII</option>
+                <option value="Fase D / Kelas VIII (8A)">8A — Fase D / Kelas VIII</option>
+                <option value="Fase D / Kelas VIII (8B)">8B — Fase D / Kelas VIII</option>
+                <option value="Fase D / Kelas VIII (8C)">8C — Fase D / Kelas VIII</option>
+                <option value="Fase D / Kelas IX (9A)">9A — Fase D / Kelas IX</option>
+                <option value="Fase D / Kelas IX (9B)">9B — Fase D / Kelas IX</option>
+                <option value="Fase D / Kelas IX (9C)">9C — Fase D / Kelas IX</option>
               </select>
             </div>
             <div>
@@ -2392,44 +2363,57 @@
     return (state.siswaList || []).filter(sw => normalizeKelasKey(sw.kelas) === target);
   }
 
+  function formatFaseFromKelas(kelasKey) {
+    const k = normalizeKelasKey(kelasKey) || '7A';
+    const t = inferTingkatFromText(k);
+    return `Fase D / Kelas ${t} (${k})`;
+  }
+
   function syncJurnalKelasControls() {
-    const selT = document.getElementById('f-jurnal-tingkat');
-    const selK = document.getElementById('f-jurnal-kelas');
-    const t = getActiveJurnalTingkat();
     const k = getActiveJurnalKelas();
+    const t = inferTingkatFromText(k);
     state.identitas.jurnalTingkat = t;
     state.identitas.jurnalKelas = k;
-    if (selT) selT.value = t;
-    if (selK) {
-      const opts = getAvailableJurnalKelas(t);
-      selK.innerHTML = opts.map(cls => `<option value="${esc(cls)}" ${normalizeKelasKey(cls) === normalizeKelasKey(k) ? 'selected' : ''}>${esc(cls)}</option>`).join('');
-      selK.value = k;
+    const selF = document.getElementById('f-fase-kelas');
+    if (selF) {
+      const targetVal = formatFaseFromKelas(k);
+      if (Array.from(selF.options).some(o => o.value === targetVal)) {
+        selF.value = targetVal;
+      }
     }
+  }
+
+  function applyUnifiedKelasChange(rawVal, shouldRender = true) {
+    const s = String(rawVal || '').trim();
+    const m = s.match(/\b([789]\s*[ABCabc])\b/);
+    let k = m ? normalizeKelasKey(m[1]) : '';
+    let t = k ? inferTingkatFromText(k) : inferTingkatFromText(s);
+    if (!k) {
+      const opts = getAvailableJurnalKelas(t);
+      k = opts[0] || (t === 'VII' ? '7A' : (t === 'IX' ? '9A' : '8A'));
+    }
+    state.identitas.jurnalTingkat = t;
+    state.identitas.jurnalKelas = k;
+    state.identitas.faseKelas = formatFaseFromKelas(k);
+    state.rekapAbsenFilterKelas = k;
+    state.jadwalSelectedKelas = k;
+    const tier = t === 'VII' ? 'k7' : (t === 'IX' ? 'k9' : 'k8');
+    if (typeof kaldikEditJenjang !== 'undefined') kaldikEditJenjang = tier;
+    syncJurnalKelasControls();
+    if (typeof renderKaldikForm === 'function') renderKaldikForm();
+    if (shouldRender) renderOutput();
+    saveLocal();
   }
 
   function applyJurnalTingkatChange(newTingkat) {
     const t = JURNAL_KELAS_BY_TINGKAT[newTingkat] ? newTingkat : 'VIII';
-    state.identitas.jurnalTingkat = t;
     const opts = getAvailableJurnalKelas(t);
-    state.identitas.jurnalKelas = opts[0] || JURNAL_KELAS_BY_TINGKAT[t][0];
-    // Sync Kaldik profile tier (k7 / k8 / k9)
-    const tier = t === 'VII' ? 'k7' : (t === 'IX' ? 'k9' : 'k8');
-    if (typeof kaldikEditJenjang !== 'undefined') kaldikEditJenjang = tier;
-    syncJurnalKelasControls();
-    if (typeof renderKaldikForm === 'function') renderKaldikForm();
-    renderOutput();
+    const k = opts[0] || JURNAL_KELAS_BY_TINGKAT[t][0];
+    applyUnifiedKelasChange(k, true);
   }
 
   function applyJurnalKelasChange(newKelas) {
-    const norm = normalizeKelasKey(newKelas) || '8A';
-    const t = inferTingkatFromText(norm);
-    state.identitas.jurnalTingkat = t;
-    state.identitas.jurnalKelas = norm;
-    const tier = t === 'VII' ? 'k7' : (t === 'IX' ? 'k9' : 'k8');
-    if (typeof kaldikEditJenjang !== 'undefined') kaldikEditJenjang = tier;
-    syncJurnalKelasControls();
-    if (typeof renderKaldikForm === 'function') renderKaldikForm();
-    renderOutput();
+    applyUnifiedKelasChange(newKelas, true);
   }
 
   function syncIdentitasInputs() {
@@ -2450,7 +2434,18 @@
     document.getElementById('f-tanggal').value = id.tanggal;
     document.getElementById('f-mapel').value = id.mapel;
     document.getElementById('f-jenjang').value = id.jenjang;
-    document.getElementById('f-fase-kelas').value = id.faseKelas;
+    const _elFK = document.getElementById('f-fase-kelas');
+    if (_elFK) {
+      const _fkMatch = String(id.faseKelas || '').match(/\b([789]\s*[ABCabc])\b/);
+      const _kNorm = _fkMatch ? normalizeKelasKey(_fkMatch[1]) : (id.jurnalKelas || (inferTingkatFromText(id.faseKelas) === 'VII' ? '7A' : (inferTingkatFromText(id.faseKelas) === 'IX' ? '9A' : '8A')));
+      const _targetFK = formatFaseFromKelas(_kNorm);
+      if (Array.from(_elFK.options).some(o => o.value === _targetFK)) {
+        _elFK.value = _targetFK;
+      }
+      id.faseKelas = _elFK.value || id.faseKelas;
+      id.jurnalKelas = _kNorm;
+      id.jurnalTingkat = inferTingkatFromText(_kNorm);
+    }
     document.getElementById('f-jp-minggu').value = id.jpMinggu;
     document.getElementById('f-menit-jp').value = id.menitJp;
     document.getElementById('f-kktp-batas').value = id.kktpBatas;
@@ -11527,6 +11522,8 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     const btnPanelExcel = document.getElementById('btn-panel-download-excel');
     if (btnPanelExcel) btnPanelExcel.addEventListener('click', exportActiveTabExcel);
 
+    const elFaseKelasUnified = document.getElementById('f-fase-kelas');
+    if (elFaseKelasUnified) elFaseKelasUnified.addEventListener('change', (e) => applyUnifiedKelasChange(e.target.value, true));
     const elJurnalTingkat = document.getElementById('f-jurnal-tingkat');
     if (elJurnalTingkat) elJurnalTingkat.addEventListener('change', (e) => applyJurnalTingkatChange(e.target.value));
     const elJurnalKelas = document.getElementById('f-jurnal-kelas');
