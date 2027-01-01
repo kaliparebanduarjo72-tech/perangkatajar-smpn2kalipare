@@ -98,8 +98,35 @@
       table.print-kop-shell > tbody > tr > td,
       table.print-kop-shell > thead > tr > td { border: none !important; padding: 0 !important; background: transparent !important; }
       table.print-kop-shell > thead > tr > td .kop-official { margin-bottom: 10px !important; }
-      .page-break { page-break-before: always; }
+      .page-break { page-break-before: always; break-before: page; }
+      .jadwal-tnr, .jadwal-tnr * { font-family: 'Times New Roman', Times, serif !important; }
+      .jadwal-induk-wrap .jadwal-induk-main-page table.induk-grid-table { width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; }
+      .jadwal-induk-wrap .jadwal-induk-main-page table.induk-grid-table th,
+      .jadwal-induk-wrap .jadwal-induk-main-page table.induk-grid-table td { padding: 1px 0px !important; line-height: 1.12 !important; height: 16px !important; border-color: #334155 !important; text-align: center !important; vertical-align: middle !important; overflow: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .jadwal-induk-wrap .jadwal-induk-main-page table.induk-grid-table td.induk-kode-cell { padding: 0 !important; }
+      .jadwal-induk-wrap .jadwal-induk-main-page table.induk-ket-inner { width: 100% !important; table-layout: auto !important; border-collapse: collapse !important; }
+      .jadwal-induk-wrap .jadwal-induk-main-page table.induk-ket-inner th,
+      .jadwal-induk-wrap .jadwal-induk-main-page table.induk-ket-inner td { height: auto !important; padding: 1px 3px !important; line-height: 1.12 !important; }
+      .jadwal-induk-wrap td.induk-waktu-cell { font-weight: 700 !important; color: #0f172a !important; white-space: nowrap !important; }
+      .jadwal-induk-wrap input.induk-cell-input { min-width: 0 !important; padding: 0 !important; font-size: inherit !important; line-height: 1.14 !important; text-align: center !important; vertical-align: middle !important; }
+      .jadwal-induk-legend-page { page-break-before: always !important; break-before: page !important; margin-top: 8px !important; }
+      .jadwal-induk-legend-page table { width: 100% !important; table-layout: auto !important; }
+      .jadwal-induk-legend-page th, .jadwal-induk-legend-page td { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
+    .jadwal-tnr, .jadwal-tnr * { font-family: 'Times New Roman', Times, serif; }
+    .jadwal-tnr .jadwal-title-block { text-align: center !important; }
+    .jadwal-induk-wrap table.induk-grid-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+    .jadwal-induk-wrap table.induk-grid-table th,
+    .jadwal-induk-wrap table.induk-grid-table td { text-align: center !important; vertical-align: middle !important; line-height: 1.12; height: 21px; padding: 1px 0px; overflow: visible; }
+    .jadwal-induk-wrap table.induk-grid-table td.induk-kode-cell { padding: 0 !important; text-align: center !important; vertical-align: middle !important; }
+    .jadwal-induk-wrap table.induk-ket-inner { width: 100%; table-layout: auto; border-collapse: collapse; }
+    .jadwal-induk-wrap table.induk-ket-inner th,
+    .jadwal-induk-wrap table.induk-ket-inner td { height: auto; padding: 1.5px 3px; line-height: 1.15; vertical-align: middle !important; }
+    .jadwal-induk-wrap td.induk-waktu-cell { font-weight: 700 !important; color: #0f172a !important; white-space: nowrap !important; }
+    .jadwal-induk-wrap td.induk-kode-cell,
+    .jadwal-induk-wrap input.induk-cell-input { text-align: center !important; vertical-align: middle !important; }
+    table.ttd-kepsek-table, table.ttd-kepsek-table > tbody > tr > td { border: none !important; background: transparent !important; }
+    .jadwal-induk-legend-page { margin-top: 12px; }
     .kop-official { border-bottom: 3px double #0f172a; }
     .kop-logo-box { width: 66px; height: 66px; min-width: 66px; }
     .kop-logo-img { width: 64px; height: 64px; object-fit: contain; }
@@ -818,9 +845,13 @@
           <span id="panel-active-label" class="font-bold text-navy-900 truncate">1. Cover &amp; Jadwal</span>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button id="btn-panel-print" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-[11px] font-semibold transition" title="Cetak atau simpan PDF khusus panel aktif">
+          <button id="btn-panel-print" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-[11px] font-semibold transition" title="Cetak khusus panel aktif">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
             <span>Cetak Panel</span>
+          </button>
+          <button id="btn-panel-download-pdf" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold transition" title="Cetak atau simpan PDF khusus panel aktif">
+            <i data-lucide="file-type-2" class="w-3.5 h-3.5"></i>
+            <span>Cetak PDF</span>
           </button>
           <button id="btn-panel-download-word" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-semibold transition" title="Unduh khusus panel aktif sebagai dokumen Word (.doc)">
             <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
@@ -1587,9 +1618,26 @@
       cpList: [],
       materiList: [],
       jadwalList: [],
-      jadwalViewMode: 'induk', // 'daftar' | 'kelas' | 'guru' | 'induk'
+      jadwalViewMode: 'induk', // 'daftar' | 'kelas' | 'guru' | 'induk',
       jadwalKelasViewFilter: 'ALL',
       jadwalGuruViewFilter: 'ALL',
+      jadwalWaktuOpen: false,
+      jadwalWaktuConfig: {
+        startSK: '06:30',
+        startJM: '07:00',
+        jamTatapMuka: 40,
+        madin: 40,
+        istirahat1: 15,
+        istirahat2: 40,
+        piket: 15,
+        bimbel: 30,
+        upacara: 60,
+        keagamaan: 30,
+        sholatJumat: 75,
+        ekstraSelRab: 80,
+        pramukaJumat1: 75
+      },
+      waliKelasMap: { '7A': '', '7B': '', '7C': '', '8A': '', '8B': '', '9A': '', '9B': '' },
       siswaList: [],
       guruList: [],
       customBankCP: [],
@@ -2209,20 +2257,26 @@
   function buildSignatureHTML() {
     const id = state.identitas;
     return `
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 mt-8 pt-2 text-xs text-center">
-        <div>
-          <p class="mb-1">Mengetahui,</p>
-          <p class="font-semibold mb-14">Kepala Sekolah</p>
-          <p class="font-bold underline">${esc(id.kepsekNama || '........................................')}</p>
-          <p class="text-slate-600">NIP. ${esc(id.kepsekNip || '........................')}</p>
-        </div>
-        <div>
-          <p class="mb-1">${esc(id.tempat || 'Kalipare')}, ${esc(formatTanggalID(id.tanggal))}</p>
-          <p class="font-semibold mb-14">Guru Mata Pelajaran</p>
-          <p class="font-bold underline">${esc(id.guruNama || '........................................')}</p>
-          <p class="text-slate-600">NIP. ${esc(id.guruNip || '........................')}</p>
-        </div>
-      </div>
+      <table class="ttd-kepsek-table" width="100%" border="0" cellpadding="0" cellspacing="0" style="width:100%;border:none;border-collapse:collapse;table-layout:fixed;margin-top:24px;page-break-inside:avoid;break-inside:avoid;background:transparent;">
+        <tbody>
+          <tr style="border:none;background:transparent;">
+            <td width="50%" valign="top" align="center" style="width:50%;border:none;background:transparent;text-align:center;vertical-align:top;padding:6px 12px 0 12px;font-size:11pt;line-height:1.35;">
+              <p style="margin:0 0 2px 0;">Mengetahui,</p>
+              <p style="margin:0 0 0 0;font-weight:bold;">Kepala Sekolah</p>
+              <div style="height:54px;">&nbsp;</div>
+              <p style="margin:0 0 2px 0;font-weight:bold;text-decoration:underline;">${esc(id.kepsekNama || '........................................')}</p>
+              <p style="margin:0;color:#475569;font-size:10pt;">NIP. ${esc(id.kepsekNip || '........................')}</p>
+            </td>
+            <td width="50%" valign="top" align="center" style="width:50%;border:none;background:transparent;text-align:center;vertical-align:top;padding:6px 12px 0 12px;font-size:11pt;line-height:1.35;">
+              <p style="margin:0 0 2px 0;">${esc(id.tempat || 'Kalipare')}, ${esc(formatTanggalID(id.tanggal))}</p>
+              <p style="margin:0 0 0 0;font-weight:bold;">Guru Mata Pelajaran</p>
+              <div style="height:54px;">&nbsp;</div>
+              <p style="margin:0 0 2px 0;font-weight:bold;text-decoration:underline;">${esc(id.guruNama || '........................................')}</p>
+              <p style="margin:0;color:#475569;font-size:10pt;">NIP. ${esc(id.guruNip || '........................')}</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     `;
   }
 
@@ -2877,11 +2931,12 @@
       .filter(k => !['2', '10', '11'].includes(k))
       .map(k => ({ kode: k, nama: KODE_GURU_SMPN2[k].nama, mapel: KODE_GURU_SMPN2[k].mapel }));
 
-    const maxTopRows = Math.max(JADWAL_ROW_SLOTS.senin.length, JADWAL_ROW_SLOTS.selasaRabu.length, legendEntries.length);
+    const _expSlots = getComputedJadwalSlots();
+    const maxTopRows = Math.max(_expSlots.senin.length, _expSlots.selasaRabu.length, legendEntries.length);
     for (let i = 0; i < maxTopRows; i++) {
       const row = blankRow();
       const rowIdx = aoa.length;
-      const sSlot = JADWAL_ROW_SLOTS.senin[i];
+      const sSlot = _expSlots.senin[i];
       if (sSlot) {
         row[0] = sSlot.jam;
         row[1] = sSlot.waktu;
@@ -2897,7 +2952,7 @@
           });
         }
       }
-      const srSlot = JADWAL_ROW_SLOTS.selasaRabu[i];
+      const srSlot = _expSlots.selasaRabu[i];
       if (srSlot) {
         row[9] = srSlot.jam;
         row[10] = srSlot.waktu;
@@ -2955,11 +3010,11 @@
     });
     aoa.push(rb1);
 
-    const maxBotRows = Math.max(JADWAL_ROW_SLOTS.kamis.length, JADWAL_ROW_SLOTS.jumatSabtu.length);
+    const maxBotRows = Math.max(_expSlots.kamis.length, _expSlots.jumatSabtu.length);
     for (let i = 0; i < maxBotRows; i++) {
       const row = blankRow();
       const rowIdx = aoa.length;
-      const kSlot = JADWAL_ROW_SLOTS.kamis[i];
+      const kSlot = _expSlots.kamis[i];
       if (kSlot) {
         row[0] = kSlot.jam;
         row[1] = kSlot.waktu;
@@ -2975,7 +3030,7 @@
           });
         }
       }
-      const jsSlot = JADWAL_ROW_SLOTS.jumatSabtu[i];
+      const jsSlot = _expSlots.jumatSabtu[i];
       if (jsSlot) {
         row[9] = jsSlot.jam;
         row[10] = jsSlot.waktu;
@@ -3581,12 +3636,306 @@
     `;
   }
 
+  // ===== PENGATURAN WAKTU OTOMATIS & WALI KELAS (TERHUBUNG KE JADWAL INDUK/KELAS/GURU) =====
+  function getDefaultJadwalWaktuConfig() {
+    return {
+      startSK: '06:30',
+      startJM: '07:00',
+      jamTatapMuka: Number(state.identitas?.menitJp) || 40,
+      madin: 40,
+      istirahat1: 15,
+      istirahat2: 40,
+      piket: 15,
+      bimbel: 30,
+      upacara: 60,
+      keagamaan: 30,
+      sholatJumat: 75,
+      ekstraSelRab: 80,
+      pramukaJumat1: 75
+    };
+  }
+
+  function ensureJadwalWaktuConfig() {
+    const def = getDefaultJadwalWaktuConfig();
+    if (!state.jadwalWaktuConfig || typeof state.jadwalWaktuConfig !== 'object') {
+      state.jadwalWaktuConfig = { ...def };
+    } else {
+      Object.keys(def).forEach(k => {
+        if (state.jadwalWaktuConfig[k] === undefined || state.jadwalWaktuConfig[k] === null || state.jadwalWaktuConfig[k] === '') {
+          state.jadwalWaktuConfig[k] = def[k];
+        }
+      });
+    }
+    if (!state.waliKelasMap || typeof state.waliKelasMap !== 'object') {
+      state.waliKelasMap = { '7A': '', '7B': '', '7C': '', '8A': '', '8B': '', '9A': '', '9B': '' };
+    }
+    return state.jadwalWaktuConfig;
+  }
+
+  function _jwToMin(hhmm) {
+    const parts = String(hhmm || '06:30').split(':');
+    const h = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10);
+    return (Number.isFinite(h) ? h : 6) * 60 + (Number.isFinite(m) ? m : 30);
+  }
+
+  function _jwFmtMin(totalMin) {
+    const norm = ((totalMin % 1440) + 1440) % 1440;
+    const h = Math.floor(norm / 60);
+    const m = norm % 60;
+    return `${String(h).padStart(2, '0')}.${String(m).padStart(2, '0')}`;
+  }
+
+  function _jwBuildSeq(startHHMM, items) {
+    let cur = _jwToMin(startHHMM);
+    return items.map(it => {
+      const dur = Math.max(0, Number(it.dur) || 0);
+      const s = cur;
+      const e = cur + dur;
+      cur = e;
+      return { ...it, waktu: `${_jwFmtMin(s)} - ${_jwFmtMin(e)}` };
+    });
+  }
+
+  function getComputedJadwalSlots() {
+    const cfg = ensureJadwalWaktuConfig();
+    const jtm = Number(cfg.jamTatapMuka) || 40;
+    const madin = Number(cfg.madin) || 0;
+    const ist1 = Number(cfg.istirahat1) || 0;
+    const ist2 = Number(cfg.istirahat2) || 0;
+    const piket = Number(cfg.piket) || 0;
+    const bimbel = Number(cfg.bimbel) || 0;
+    const upacara = Number(cfg.upacara) || 0;
+    const keag = Number(cfg.keagamaan) || 0;
+    const shjum = Number(cfg.sholatJumat) || 0;
+    const eksSR = Number(cfg.ekstraSelRab) || 0;
+    const pram1 = Number(cfg.pramukaJumat1) || 0;
+
+    const senin = _jwBuildSeq(cfg.startSK, [
+      { jam: '0',  dur: bimbel,  type: 'bimbel', text: 'BIMBEL' },
+      { jam: '',   dur: upacara, type: 'merged', text: 'UPACARA' },
+      { jam: '1',  dur: jtm,     type: 'kbm' },
+      { jam: '2',  dur: jtm,     type: 'kbm' },
+      { jam: '3',  dur: jtm,     type: 'kbm' },
+      { jam: '',   dur: ist1,    type: 'merged', text: 'ISTIRAHAT' },
+      { jam: '4',  dur: jtm,     type: 'kbm' },
+      { jam: '5',  dur: jtm,     type: 'kbm' },
+      { jam: '6',  dur: jtm,     type: 'kbm' },
+      { jam: '',   dur: ist2,    type: 'merged', text: 'ISTIRAHAT + SHOLAT DHUHUR' },
+      { jam: '7',  dur: madin,   type: 'merged', text: 'MADIN' },
+      { jam: '8',  dur: jtm,     type: 'kbm' },
+      { jam: '9',  dur: piket,   type: 'merged', text: 'PIKET KELAS' },
+      { jam: '10', dur: jtm,     type: 'merged', text: 'EC/DRUM BAND/BT/KOMBEL' },
+      { jam: '11', dur: jtm,     type: 'merged', text: 'EC/DRUM BAND/BT/KOMBEL' }
+    ]);
+
+    const selasaRabu = _jwBuildSeq(cfg.startSK, [
+      { jam: '',   dur: bimbel, type: 'bimbel', text: 'BIMBEL', rabuText: 'BIMBEL' },
+      { jam: '1',  dur: jtm,    type: 'kbm' },
+      { jam: '2',  dur: jtm,    type: 'kbm' },
+      { jam: '3',  dur: jtm,    type: 'kbm' },
+      { jam: '4',  dur: jtm,    type: 'kbm' },
+      { jam: '',   dur: ist1,   type: 'merged', text: 'ISTIRAHAT' },
+      { jam: '5',  dur: jtm,    type: 'kbm' },
+      { jam: '6',  dur: jtm,    type: 'kbm' },
+      { jam: '7',  dur: jtm,    type: 'kbm' },
+      { jam: '',   dur: ist2,   type: 'merged', text: 'ISTIRAHAT + SHOLAT DHUHUR' },
+      { jam: '8',  dur: madin,  type: 'merged', text: 'MADIN' },
+      { jam: '9',  dur: jtm,    type: 'kbm' },
+      { jam: '10', dur: jtm,    type: 'kbm' },
+      { jam: '11', dur: piket,  type: 'merged', text: 'PIKET KELAS' },
+      { jam: '12', dur: eksSR,  type: 'merged', text: 'PRAMUKA INTI/BT', rabuText: 'PMR/ALBANJARI/BT' }
+    ]);
+
+    const kamis = _jwBuildSeq(cfg.startSK, [
+      { jam: '0',  dur: bimbel, type: 'bimbel', text: 'BIMBEL' },
+      { jam: '1',  dur: jtm,    type: 'kbm' },
+      { jam: '2',  dur: jtm,    type: 'kbm' },
+      { jam: '3',  dur: jtm,    type: 'kbm' },
+      { jam: '4',  dur: jtm,    type: 'kbm' },
+      { jam: '',   dur: 0,      type: 'merged', text: 'LAGU INDONESIA RAYA' },
+      { jam: '',   dur: ist1,   type: 'merged', text: 'ISTIRAHAT' },
+      { jam: '5',  dur: jtm,    type: 'kbm' },
+      { jam: '6',  dur: jtm,    type: 'kbm' },
+      { jam: '7',  dur: jtm,    type: 'kbm' },
+      { jam: '',   dur: ist2,   type: 'merged', text: 'ISTIRAHAT + SHOLAT DHUHUR' },
+      { jam: '8',  dur: madin,  type: 'merged', text: 'MADIN' },
+      { jam: '9',  dur: jtm,    type: 'kbm' },
+      { jam: '10', dur: piket,  type: 'merged', text: 'PIKET KELAS' },
+      { jam: '11', dur: jtm,    type: 'merged', text: 'BT/ LATIHAN UPACARA/OSIS' },
+      { jam: '12', dur: jtm,    type: 'merged', text: 'BT/ LATIHAN UPACARA/OSIS' }
+    ]);
+
+    const jumatSabtu = _jwBuildSeq(cfg.startJM, [
+      { jam: '0',  dur: keag,  type: 'merged', text: 'KEAGAMAAN' },
+      { jam: '1',  dur: jtm,   type: 'kbm' },
+      { jam: '2',  dur: jtm,   type: 'kbm' },
+      { jam: '3',  dur: jtm,   type: 'kbm' },
+      { jam: '',   dur: 0,     type: 'merged', text: 'LAGU INDONESIA RAYA' },
+      { jam: '',   dur: ist1,  type: 'merged', text: 'ISTIRAHAT' },
+      { jam: '4',  dur: jtm,   type: 'kbm' },
+      { jam: '5',  dur: jtm,   type: 'kbm' },
+      { jam: '6',  dur: shjum, type: 'merged', text: 'SHOLAT JUMAT-KEPUTRIAN' },
+      { jam: '7',  dur: piket, type: 'merged', text: 'PIKET KELAS' },
+      { jam: '8',  dur: pram1, type: 'merged', text: 'PRAMUKA SELURUH SISWA' },
+      { jam: '9',  dur: jtm,   type: 'merged', text: 'PRAMUKA SELURUH SISWA' },
+      { jam: '',   dur: 0,     type: 'sabtu_header', text: 'SABTU' },
+      { jam: '',   dur: 0,     type: 'sabtu_data',   text: 'KARATE (3 Jam)' },
+      { jam: '',   dur: 0,     type: 'sabtu_data',   text: 'SENI TARI (3 Jam)' },
+      { jam: '10', dur: jtm,   type: 'merged', text: 'EKSTRAKURIKULER VOLLY' },
+      { jam: '11', dur: jtm,   type: 'merged', text: 'EKSTRAKURIKULER VOLLY' },
+      { jam: '12', dur: jtm,   type: 'merged', text: 'EKSTRAKURIKULER VOLLY' }
+    ]);
+
+    const waktuMap = {};
+    senin.forEach(s => { if (s.jam) waktuMap[`Senin|${s.jam}`] = s.waktu; });
+    selasaRabu.forEach(s => { if (s.jam) { waktuMap[`Selasa|${s.jam}`] = s.waktu; waktuMap[`Rabu|${s.jam}`] = s.waktu; } });
+    kamis.forEach(s => { if (s.jam) waktuMap[`Kamis|${s.jam}`] = s.waktu; });
+    jumatSabtu.forEach(s => { if (s.jam) waktuMap[`Jumat|${s.jam}`] = s.waktu; });
+
+    return { senin, selasaRabu, kamis, jumatSabtu, waktuMap };
+  }
+
+  function renderPengaturanWaktuPanelHTML() {
+    const cfg = ensureJadwalWaktuConfig();
+    const isOpen = !!state.jadwalWaktuOpen;
+    const wali = state.waliKelasMap || {};
+    return `
+      <div class="no-print mb-3 rounded-lg border border-amber-300 bg-amber-50/70 overflow-hidden text-xs">
+        <button type="button" id="btn-toggle-pengaturan-waktu" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left bg-amber-100/80 hover:bg-amber-100 transition font-bold text-amber-950">
+          <span class="flex items-center gap-1.5">⚙️ Pengaturan Waktu Jadwal (Jam Tatap Muka, MADIN, Mapel, Istirahat) &amp; Wali Kelas</span>
+          <span class="text-[11px] font-semibold text-amber-800">${isOpen ? '▲ Tutup' : '▼ Buka Pengaturan'}</span>
+        </button>
+        ${isOpen ? `
+        <div class="p-3 space-y-3 border-t border-amber-200">
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2">
+            <label class="block">
+              <span class="block text-[10px] font-semibold text-slate-700 mb-0.5">Jam Mulai Sen–Kam</span>
+              <input type="time" data-jw-key="startSK" value="${esc(cfg.startSK)}" class="w-full rounded border border-amber-300 bg-white px-2 py-1 text-xs font-semibold" />
+            </label>
+            <label class="block">
+              <span class="block text-[10px] font-semibold text-slate-700 mb-0.5">Jam Mulai Jum'at</span>
+              <input type="time" data-jw-key="startJM" value="${esc(cfg.startJM)}" class="w-full rounded border border-amber-300 bg-white px-2 py-1 text-xs font-semibold" />
+            </label>
+            <label class="block">
+              <span class="block text-[10px] font-semibold text-slate-700 mb-0.5">Jam Tatap Muka / Mapel (mnt)</span>
+              <input type="number" min="10" max="90" data-jw-key="jamTatapMuka" value="${esc(cfg.jamTatapMuka)}" class="w-full rounded border border-amber-300 bg-white px-2 py-1 text-xs font-semibold" />
+            </label>
+            <label class="block">
+              <span class="block text-[10px] font-semibold text-slate-700 mb-0.5">MADIN (mnt)</span>
+              <input type="number" min="0" max="120" data-jw-key="madin" value="${esc(cfg.madin)}" class="w-full rounded border border-amber-300 bg-white px-2 py-1 text-xs font-semibold" />
+            </label>
+            <label class="block">
+              <span class="block text-[10px] font-semibold text-slate-700 mb-0.5">Istirahat 1 (mnt)</span>
+              <input type="number" min="0" max="60" data-jw-key="istirahat1" value="${esc(cfg.istirahat1)}" class="w-full rounded border border-amber-300 bg-white px-2 py-1 text-xs font-semibold" />
+            </label>
+            <label class="block">
+              <span class="block text-[10px] font-semibold text-slate-700 mb-0.5">Istirahat + Dhuhur (mnt)</span>
+              <input type="number" min="0" max="90" data-jw-key="istirahat2" value="${esc(cfg.istirahat2)}" class="w-full rounded border border-amber-300 bg-white px-2 py-1 text-xs font-semibold" />
+            </label>
+            <label class="block">
+              <span class="block text-[10px] font-semibold text-slate-700 mb-0.5">Piket Kelas (mnt)</span>
+              <input type="number" min="0" max="60" data-jw-key="piket" value="${esc(cfg.piket)}" class="w-full rounded border border-amber-300 bg-white px-2 py-1 text-xs font-semibold" />
+            </label>
+            <label class="block">
+              <span class="block text-[10px] font-semibold text-slate-700 mb-0.5">Jam 0 / Bimbel (mnt)</span>
+              <input type="number" min="0" max="90" data-jw-key="bimbel" value="${esc(cfg.bimbel)}" class="w-full rounded border border-amber-300 bg-white px-2 py-1 text-xs font-semibold" />
+            </label>
+            <label class="block">
+              <span class="block text-[10px] font-semibold text-slate-700 mb-0.5">Upacara Senin (mnt)</span>
+              <input type="number" min="0" max="120" data-jw-key="upacara" value="${esc(cfg.upacara)}" class="w-full rounded border border-amber-300 bg-white px-2 py-1 text-xs font-semibold" />
+            </label>
+            <label class="block">
+              <span class="block text-[10px] font-semibold text-slate-700 mb-0.5">Keagamaan Jum'at (mnt)</span>
+              <input type="number" min="0" max="90" data-jw-key="keagamaan" value="${esc(cfg.keagamaan)}" class="w-full rounded border border-amber-300 bg-white px-2 py-1 text-xs font-semibold" />
+            </label>
+            <label class="block">
+              <span class="block text-[10px] font-semibold text-slate-700 mb-0.5">Sholat Jum'at/Keputrian (mnt)</span>
+              <input type="number" min="0" max="120" data-jw-key="sholatJumat" value="${esc(cfg.sholatJumat)}" class="w-full rounded border border-amber-300 bg-white px-2 py-1 text-xs font-semibold" />
+            </label>
+            <label class="block">
+              <span class="block text-[10px] font-semibold text-slate-700 mb-0.5">Pramuka/Ekstra Sel–Rab (mnt)</span>
+              <input type="number" min="0" max="150" data-jw-key="ekstraSelRab" value="${esc(cfg.ekstraSelRab)}" class="w-full rounded border border-amber-300 bg-white px-2 py-1 text-xs font-semibold" />
+            </label>
+            <label class="block">
+              <span class="block text-[10px] font-semibold text-slate-700 mb-0.5">Pramuka Blok 1 Jum'at (mnt)</span>
+              <input type="number" min="0" max="150" data-jw-key="pramukaJumat1" value="${esc(cfg.pramukaJumat1)}" class="w-full rounded border border-amber-300 bg-white px-2 py-1 text-xs font-semibold" />
+            </label>
+          </div>
+
+          <div class="pt-2 border-t border-amber-200">
+            <div class="text-[11px] font-bold text-amber-950 mb-1.5">Nama Wali Kelas (muncul otomatis saat memilih tampilan <em>Per Kelas</em>):</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+              ${JADWAL_KELAS_HEADERS.map(k => `
+                <label class="block">
+                  <span class="block text-[10px] font-semibold text-slate-700 mb-0.5">Wali ${esc(k)}</span>
+                  <input type="text" data-wali-kelas="${esc(k)}" value="${esc(wali[k] || '')}" placeholder="Nama wali..." class="w-full rounded border border-amber-300 bg-white px-2 py-1 text-[11px]" />
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-[10.5px] text-amber-900">✓ Setiap perubahan langsung memperbarui kolom <strong>WAKTU</strong> pada tampilan <strong>Induk</strong>, <strong>Per Kelas</strong>, dan <strong>Per Guru</strong> secara otomatis.</span>
+            <button type="button" id="btn-reset-pengaturan-waktu" class="px-2.5 py-1 rounded bg-white hover:bg-amber-100 border border-amber-400 text-amber-950 font-semibold text-[11px] transition">Reset Default Waktu</button>
+          </div>
+        </div>` : ''}
+      </div>
+    `;
+  }
+
   function renderJadwalPerKelasHTML(lookup, kelasList, filterKelas, conflictCells = new Set()) {
     const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
     const targetKelas = (!filterKelas || filterKelas === 'ALL') ? kelasList : kelasList.filter(k => k === filterKelas);
     const maxJamByDay = { Senin: 8, Selasa: 10, Rabu: 10, Kamis: 9, Jumat: 5 };
-    const waktuByDayJam = {};
-    JADWAL_GRID_SMPN2.forEach(([h, j, p]) => { waktuByDayJam[`${h}|${j}`] = p; });
+    const dynSlots = getComputedJadwalSlots();
+    const waktuByDayJam = dynSlots.waktuMap;
+
+    const findSlotWaktu = (arr, pred) => {
+      const hit = (arr || []).find(pred);
+      return hit ? (hit.waktu || '') : '';
+    };
+    const bimbelWaktu = {
+      Senin: findSlotWaktu(dynSlots.senin, sl => sl.type === 'bimbel'),
+      Selasa: findSlotWaktu(dynSlots.selasaRabu, sl => sl.type === 'bimbel'),
+      Rabu: findSlotWaktu(dynSlots.selasaRabu, sl => sl.type === 'bimbel'),
+      Kamis: findSlotWaktu(dynSlots.kamis, sl => sl.type === 'bimbel'),
+      Jumat: ''
+    };
+    const madinWaktu = {
+      Senin: findSlotWaktu(dynSlots.senin, sl => sl.type === 'merged' && sl.text === 'MADIN'),
+      Selasa: findSlotWaktu(dynSlots.selasaRabu, sl => sl.type === 'merged' && sl.text === 'MADIN'),
+      Rabu: findSlotWaktu(dynSlots.selasaRabu, sl => sl.type === 'merged' && sl.text === 'MADIN'),
+      Kamis: findSlotWaktu(dynSlots.kamis, sl => sl.type === 'merged' && sl.text === 'MADIN'),
+      Jumat: ''
+    };
+    const ist1Waktu = {
+      Senin: findSlotWaktu(dynSlots.senin, sl => sl.type === 'merged' && sl.text === 'ISTIRAHAT'),
+      Selasa: findSlotWaktu(dynSlots.selasaRabu, sl => sl.type === 'merged' && sl.text === 'ISTIRAHAT'),
+      Rabu: findSlotWaktu(dynSlots.selasaRabu, sl => sl.type === 'merged' && sl.text === 'ISTIRAHAT'),
+      Kamis: findSlotWaktu(dynSlots.kamis, sl => sl.type === 'merged' && sl.text === 'ISTIRAHAT'),
+      Jumat: findSlotWaktu(dynSlots.jumatSabtu, sl => sl.type === 'merged' && sl.text === 'ISTIRAHAT')
+    };
+    const ist2Waktu = {
+      Senin: findSlotWaktu(dynSlots.senin, sl => sl.type === 'merged' && /ISTIRAHAT \+ SHOLAT/i.test(sl.text)),
+      Selasa: findSlotWaktu(dynSlots.selasaRabu, sl => sl.type === 'merged' && /ISTIRAHAT \+ SHOLAT/i.test(sl.text)),
+      Rabu: findSlotWaktu(dynSlots.selasaRabu, sl => sl.type === 'merged' && /ISTIRAHAT \+ SHOLAT/i.test(sl.text)),
+      Kamis: findSlotWaktu(dynSlots.kamis, sl => sl.type === 'merged' && /ISTIRAHAT \+ SHOLAT/i.test(sl.text)),
+      Jumat: ''
+    };
+
+    const renderIstirahatRow = (label, timeMap, caption) => `
+      <tr>
+        <td align="center" valign="middle" class="text-center font-bold px-1 py-1" style="background:#b91c1c;color:#ffffff;font-weight:700;text-align:center;vertical-align:middle;font-size:9.5px;">${esc(label)}</td>
+        ${days.map(h => {
+          const w = timeMap[h];
+          if (!w) return `<td class="bg-slate-100 text-center text-slate-300" style="text-align:center;vertical-align:middle;">—</td>`;
+          return `<td align="center" valign="middle" class="p-1 text-center leading-tight" style="background:#dc2626;color:#ffffff;text-align:center;vertical-align:middle;">
+            <div class="font-bold text-[10px] uppercase tracking-wide" style="font-weight:700;color:#ffffff;">${esc(caption)}</div>
+            <div class="text-[9px] font-bold mt-0.5" style="font-weight:700;color:#fef2f2;">${esc(w)}</div>
+          </td>`;
+        }).join('')}
+      </tr>`;
 
     if (!targetKelas.length) {
       return `<div class="p-6 text-center text-xs text-slate-400 border rounded-lg">Belum ada data jadwal kelas.</div>`;
@@ -3594,6 +3943,7 @@
     return `
       <div class="space-y-5">
         ${targetKelas.map(kelas => {
+          const isKelas9 = /^9/.test(String(kelas || '').trim().toUpperCase());
           const totalJpKelas = days.reduce((acc, h) => {
             for (let j = 1; j <= maxJamByDay[h]; j++) {
               if (lookup[`${h}|${j}|${kelas}`]) acc++;
@@ -3609,34 +3959,44 @@
               <table class="doc-table !m-0 !border-0 text-[11px]">
                 <thead>
                   <tr>
-                    <th class="w-14">Jam</th>
+                    <th class="w-16">Jam</th>
                     ${days.map(h => `<th>${h}</th>`).join('')}
                   </tr>
                 </thead>
                 <tbody>
+                  ${isKelas9 ? `
+                    <tr>
+                      <td align="center" valign="middle" class="text-center font-bold bg-purple-100 text-purple-900" style="background:#f3e8ff;color:#581c87;font-weight:700;text-align:center;vertical-align:middle;">Ke-0</td>
+                      ${days.map(h => {
+                        const bw = bimbelWaktu[h];
+                        if (!bw) return `<td class="bg-slate-100 text-center text-slate-300" style="text-align:center;vertical-align:middle;">—</td>`;
+                        return `<td align="center" valign="middle" class="p-1 text-center leading-tight" style="background:#7e22ce;color:#ffffff;text-align:center;vertical-align:middle;">
+                          <div class="font-bold text-[10px] uppercase tracking-wide" style="font-weight:700;color:#ffffff;">BIMBEL</div>
+                          <div class="text-[9px] font-bold mt-0.5" style="font-weight:700;color:#faf5ff;">${esc(bw)}</div>
+                        </td>`;
+                      }).join('')}
+                    </tr>` : ''}
                   ${Array.from({ length: 10 }, (_, idx) => idx + 1).map(jam => `
                     <tr>
-                      <td class="text-center font-bold bg-slate-50">Ke-${jam}</td>
+                      <td class="text-center font-bold bg-slate-50" style="text-align:center;vertical-align:middle;">Ke-${jam}</td>
                       ${days.map(h => {
-                        if (jam > maxJamByDay[h]) return `<td class="bg-slate-100 text-center text-slate-300">—</td>`;
+                        if (jam > maxJamByDay[h]) return `<td class="bg-slate-100 text-center text-slate-300" style="text-align:center;vertical-align:middle;">—</td>`;
                         const cell = lookup[`${h}|${jam}|${kelas}`];
                         if (!cell) {
-                          if ((h === 'Senin' && jam === 7) || ((h === 'Selasa' || h === 'Rabu' || h === 'Kamis') && jam === 8)) {
-                            return `<td class="bg-purple-50 text-center text-[10px] font-semibold text-purple-800">MADIN</td>`;
-                          }
+
                           if (h === 'Senin' && jam === 9) {
-                            return `<td class="bg-amber-50 text-center text-[10px] font-semibold text-amber-800">PIKET</td>`;
+                            return `<td class="bg-amber-50 text-center text-[10px] font-semibold text-amber-800" style="text-align:center;vertical-align:middle;">PIKET</td>`;
                           }
-                          return `<td class="text-center text-slate-300">-</td>`;
+                          return `<td class="text-center text-slate-300" style="text-align:center;vertical-align:middle;">-</td>`;
                         }
-                        const waktu = cell.pukul || waktuByDayJam[`${h}|${jam}`] || '';
+                        const waktu = waktuByDayJam[`${h}|${jam}`] || cell.pukul || '';
                         const cCol = getKodeColor(cell.kode);
                         const isBtr = conflictCells.has(`${h}|${jam}|${kelas}`);
                         return `
                           <td class="p-1.5 align-top leading-tight ${isBtr ? '!bg-rose-600 !text-white ring-1 ring-inset ring-yellow-300' : ''}" style="${isBtr ? '' : 'background:' + cCol.bg + '88;border-left:3px solid ' + cCol.bd}">
                             <div class="flex items-center justify-between gap-1">
                               <span class="font-bold px-1 rounded text-[10px]" style="${isBtr ? 'background:#991b1b;color:#fff' : 'background:' + cCol.bg + ';color:' + cCol.fg}">${esc(cell.kode || '-')}</span>
-                              <span class="text-[9px] ${isBtr ? 'text-rose-100' : 'text-slate-500'}">${esc(waktu)}</span>
+                              <span class="text-[9px] font-bold ${isBtr ? 'text-white' : 'text-slate-900'}" style="font-weight:700;">${esc(waktu)}</span>
                             </div>
                             <div class="font-semibold mt-0.5 ${isBtr ? 'text-white' : 'text-slate-900'}">${esc(cell.mapel || '-')}</div>
                             <div class="text-[9.5px] ${isBtr ? 'text-rose-100' : 'text-slate-700'}">${esc(cell.guru || '-')}</div>
@@ -3645,6 +4005,19 @@
                         `;
                       }).join('')}
                     </tr>
+                    ${jam === 3 ? renderIstirahatRow('Ist. 1', ist1Waktu, 'ISTIRAHAT') : ''}
+                    ${jam === 7 ? renderIstirahatRow('Ist. 2', ist2Waktu, 'ISTIRAHAT + SHOLAT DHUHUR') + `
+                      <tr>
+                        <td align="center" valign="middle" class="text-center font-bold px-1 py-1" style="background:#5b21b6;color:#ffffff;font-weight:700;text-align:center;vertical-align:middle;font-size:9.5px;">MADIN</td>
+                        ${days.map(h => {
+                          const mw = madinWaktu[h];
+                          if (!mw) return `<td class="bg-slate-100 text-center text-slate-300" style="text-align:center;vertical-align:middle;">—</td>`;
+                          return `<td align="center" valign="middle" class="p-1 text-center leading-tight" style="background:#f3e8ff;color:#5b21b6;text-align:center;vertical-align:middle;border-left:3px solid #7c3aed;">
+                            <div class="font-bold text-[10px] uppercase tracking-wide" style="font-weight:700;color:#5b21b6;">MADIN</div>
+                            <div class="text-[9px] font-bold mt-0.5" style="font-weight:700;color:#3b0764;">${esc(mw)}</div>
+                          </td>`;
+                        }).join('')}
+                      </tr>` : ''}
                   `).join('')}
                 </tbody>
               </table>
@@ -3655,11 +4028,25 @@
     `;
   }
 
+  function getKelasColor(kelas) {
+    const k = String(kelas || '').trim().toUpperCase();
+    const map = {
+      '7A': { bg: '#e0f2fe', border: '#0284c7', badgeBg: '#0284c7', badgeFg: '#ffffff', text: '#0c4a6e' },
+      '7B': { bg: '#dbeafe', border: '#2563eb', badgeBg: '#2563eb', badgeFg: '#ffffff', text: '#1e3a8a' },
+      '7C': { bg: '#ccfbf1', border: '#0d9488', badgeBg: '#0d9488', badgeFg: '#ffffff', text: '#134e4a' },
+      '8A': { bg: '#dcfce7', border: '#16a34a', badgeBg: '#16a34a', badgeFg: '#ffffff', text: '#14532d' },
+      '8B': { bg: '#fef3c7', border: '#d97706', badgeBg: '#d97706', badgeFg: '#ffffff', text: '#78350f' },
+      '9A': { bg: '#ede9fe', border: '#7c3aed', badgeBg: '#7c3aed', badgeFg: '#ffffff', text: '#4c1d95' },
+      '9B': { bg: '#ffe4e6', border: '#e11d48', badgeBg: '#e11d48', badgeFg: '#ffffff', text: '#881337' }
+    };
+    if (map[k]) return map[k];
+    return { bg: '#f1f5f9', border: '#64748b', badgeBg: '#475569', badgeFg: '#ffffff', text: '#0f172a' };
+  }
+
   function renderJadwalPerGuruHTML(filterGuru) {
     const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
     const maxJamByDay = { Senin: 8, Selasa: 10, Rabu: 10, Kamis: 9, Jumat: 5 };
-    const waktuByDayJam = {};
-    JADWAL_GRID_SMPN2.forEach(([h, j, p]) => { waktuByDayJam[`${h}|${j}`] = p; });
+    const waktuByDayJam = getComputedJadwalSlots().waktuMap;
 
     // Build guru list from active state.jadwalList (or fallback master)
     const srcList = (state.jadwalList && state.jadwalList.length > 0) ? state.jadwalList : buildMasterJadwalList('');
@@ -3669,15 +4056,16 @@
       const info = resolveKodeGuru(kd);
       const nama = (item.guru || (info ? info.nama : '') || kd || 'Guru').trim();
       const key = nama;
-      if (!guruMap[key]) guruMap[key] = { nama, kodes: new Set(), mapels: new Set(), slots: {}, totalJp: 0 };
+      if (!guruMap[key]) guruMap[key] = { nama, kodes: new Set(), mapels: new Set(), kelasSet: new Set(), slots: {}, totalJp: 0 };
       if (kd) guruMap[key].kodes.add(kd);
       const mp = item.mapel || (info ? info.mapel : '');
       if (mp) guruMap[key].mapels.add(mp);
+      if (item.kelas) guruMap[key].kelasSet.add(String(item.kelas).trim().toUpperCase());
       const h = String(item.hari || '').replace(/jum'at/i, 'Jumat').trim();
       parseJamRange(item.jamKe).forEach(jn => {
         const sk = `${h}|${jn}`;
         if (!guruMap[key].slots[sk]) guruMap[key].slots[sk] = [];
-        guruMap[key].slots[sk].push({ kelas: item.kelas, kode: kd, mapel: mp, pukul: item.pukul || waktuByDayJam[sk] || '' });
+        guruMap[key].slots[sk].push({ kelas: item.kelas, kode: kd, mapel: mp, pukul: waktuByDayJam[sk] || item.pukul || '' });
         guruMap[key].totalJp++;
       });
     });
@@ -3691,12 +4079,15 @@
     return `
       <div class="space-y-5">
         ${targetGurus.map(g => {
-          const kodeStr = Array.from(g.kodes).join(', ') || '-';
           const kodeMapelPairs = Array.from(g.kodes).map(kd => {
             const inf = resolveKodeGuru(kd);
             const mp = inf ? inf.mapel : '';
             const cCol = getKodeColor(kd);
             return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold" style="background:${cCol.bg};color:${cCol.fg}">${esc(kd)}${mp ? ': ' + esc(mp) : ''}</span>`;
+          }).join(' ');
+          const kelasLegend = Array.from(g.kelasSet).sort().map(kls => {
+            const kc = getKelasColor(kls);
+            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold" style="background:${kc.bg};color:${kc.text};border:1px solid ${kc.border};"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${kc.badgeBg};"></span>${esc(kls)}</span>`;
           }).join(' ');
           return `
             <div class="border border-slate-300 rounded-lg overflow-hidden break-inside-avoid">
@@ -3706,6 +4097,10 @@
                   <span class="ml-2 inline-flex flex-wrap gap-1 align-middle">${kodeMapelPairs}</span>
                 </div>
                 <span class="font-bold text-[11px] bg-emerald-600 px-2 py-0.5 rounded">${g.totalJp} JP / minggu</span>
+              </div>
+              <div class="bg-slate-50 border-b border-slate-200 px-3 py-1 flex flex-wrap items-center gap-1.5 text-[10px]">
+                <span class="font-semibold text-slate-600 mr-1">Warna Kelas:</span>
+                ${kelasLegend}
               </div>
               <table class="doc-table !m-0 !border-0 text-[11px]">
                 <thead>
@@ -3722,31 +4117,33 @@
                         if (jam > maxJamByDay[h]) return `<td class="bg-slate-100 text-center text-slate-300">—</td>`;
                         const hits = g.slots[`${h}|${jam}`];
                         if (!hits || !hits.length) return `<td class="text-center text-slate-300">-</td>`;
+                        const firstKc = getKelasColor(hits[0].kelas);
                         return `
-                          <td class="p-1.5 align-top bg-sky-50/60 leading-tight">
-                            ${hits.map(hit => `
-                              <div class="flex items-center justify-between gap-1">
-                                <span class="font-bold text-navy-900 text-[11.5px]">${esc(hit.kelas)}</span>
-                                <span class="text-[9.5px] font-semibold text-sky-800">${esc(hit.kode)}</span>
-                              </div>
-                              <div class="text-[10px] text-slate-700">${esc(hit.mapel)}</div>
-                              <div class="text-[9.5px] text-slate-500">${esc(hit.pukul)}</div>
-                            `).join('<hr class="my-0.5 border-slate-200">')}
-                          </td>
-                        `;
+                          <td class="p-1.5 align-middle leading-tight" style="background:${firstKc.bg};border-left:4px solid ${firstKc.border};vertical-align:middle;">
+                            ${hits.map((hit, hi) => {
+                              const kc = getKelasColor(hit.kelas);
+                              return `
+                                <div class="${hi > 0 ? 'mt-1 pt-1 border-t border-slate-300/70' : ''}">
+                                  <div class="flex items-center justify-between gap-1 mb-0.5">
+                                    <span class="px-1.5 py-[1px] rounded font-bold text-[10px]" style="background:${kc.badgeBg};color:${kc.badgeFg};">${esc(hit.kelas)}</span>
+                                    <span class="font-bold text-[10px]" style="color:${kc.text};">${esc(hit.kode)}</span>
+                                  </div>
+                                  <div class="text-[10px] font-medium truncate" style="color:${kc.text};">${esc(hit.mapel)}</div>
+                                  <div class="text-[9.5px] font-bold text-slate-900" style="font-weight:700;color:#0f172a;">${esc(hit.pukul)}</div>
+                                </div>`;
+                            }).join('')}
+                          </td>`;
                       }).join('')}
                     </tr>
                   `).join('')}
                 </tbody>
               </table>
-            </div>
-          `;
+            </div>`;
         }).join('')}
       </div>
     `;
   }
 
-  // Palet warna unik & kontras tinggi untuk setiap kode guru
   const KODE_COLOR_MAP = {
     '2A':  { bg: '#fef08a', fg: '#713f12', bd: '#eab308' }, // Kuning cerah
     '2B':  { bg: '#facc15', fg: '#422006', bd: '#ca8a04' }, // Kuning emas
@@ -3848,12 +4245,20 @@
     renderOutput();
   }
 
+  function getJadwalFontSizePt() {
+    const v = Number(state.jadwalFontSize);
+    return (Number.isFinite(v) && v >= 6 && v <= 14) ? v : 9;
+  }
+
   function renderJadwalIndukMatrixHTML(lookup, conflictCells = new Set(), conflictMessages = []) {
     const id = state.identitas || {};
     const kCols = JADWAL_KELAS_HEADERS;
     const groupedLegend = getGroupedGuruLegend();
     const allValidKodes = Object.keys(KODE_GURU_SMPN2).filter(k => !['2', '10', '11'].includes(k));
     const hasConflict = conflictMessages.length > 0;
+    const fontPt = getJadwalFontSizePt();
+    const smallPt = Math.max(6, +(fontPt - 0.8).toFixed(1));
+    const xsPt = Math.max(5.5, +(fontPt - 1.2).toFixed(1));
 
     // Baris khusus berwarna merah sesuai gambar sumber
     const isRedRow = (hari, jam) =>
@@ -3874,21 +4279,21 @@
           ? `${kd} — ${c?.guru || '-'} (${c?.mapel || '-'}) • Klik untuk ubah manual`
           : `Kosong (${hari} Jam ke-${jam} Kelas ${k}) • Klik untuk isi kode guru`;
       const cellStyle = isBentrok
-        ? 'background:#dc2626;color:#ffffff;'
-        : (redHint ? 'background:#b91c1c;color:#ffffff;' : `background:${col.bg};color:${col.fg};`);
-      return `<td class="border ${isBentrok ? 'border-rose-900 ring-2 ring-inset ring-yellow-300' : 'border-slate-400'} p-0 text-center align-middle" style="${cellStyle}" title="${esc(titleTxt)}">
+        ? `background:#dc2626;color:#ffffff;font-size:${fontPt}pt;`
+        : (redHint ? `background:#b91c1c;color:#ffffff;font-size:${fontPt}pt;` : `background:${col.bg};color:${col.fg};font-size:${fontPt}pt;`);
+      return `<td align="center" valign="middle" class="induk-kode-cell border ${isBentrok ? 'border-rose-900 ring-2 ring-inset ring-yellow-300' : 'border-slate-400'} p-0 text-center align-middle" style="${cellStyle}text-align:center;vertical-align:middle;" title="${esc(titleTxt)}">
         <input type="text" list="dl-kode-guru-induk" maxlength="4" value="${esc(kd)}"
           data-induk-hari="${esc(hari)}" data-induk-jam="${esc(jam)}" data-induk-kelas="${esc(k)}"
           aria-label="Kode guru ${esc(hari)} Jam ${esc(jam)} Kelas ${esc(k)}"
-          class="induk-cell-input w-full h-full min-w-[26px] py-[2px] text-center font-bold text-[9.5px] bg-transparent border-0 outline-none focus:bg-white focus:text-slate-900 focus:ring-2 focus:ring-sky-500 uppercase cursor-pointer"
-          style="color:${isBentrok || redHint ? '#ffffff' : col.fg}" />
+          class="induk-cell-input w-full h-full text-center font-bold bg-transparent border-0 outline-none focus:bg-white focus:text-slate-900 focus:ring-1 focus:ring-sky-500 uppercase cursor-pointer"
+          style="width:100%;min-width:0;max-width:100%;padding:0;margin:0;box-sizing:border-box;color:${isBentrok || redHint ? '#ffffff' : col.fg};font-size:${Math.max(6.5, fontPt - 0.5)}pt;line-height:1.15;text-align:center;letter-spacing:-0.02em;" />
       </td>`;
     };
 
     const renderBlockRow = (slot, hari, rabuMode = false) => {
       if (!slot) return `<td class="border border-slate-400"></td><td class="border border-slate-400"></td><td colspan="7" class="border border-slate-400"></td>`;
-      const jamTd = `<td class="border border-slate-400 text-center font-bold bg-slate-100 text-slate-800 px-1 whitespace-nowrap">${esc(slot.jam)}</td>`;
-      const wktTd = `<td class="border border-slate-400 text-center whitespace-nowrap px-1 text-[8.5px] text-slate-700">${esc(slot.waktu)}</td>`;
+      const jamTd = `<td align="center" valign="middle" class="border border-slate-400 text-center font-bold bg-slate-100 text-slate-800 px-1 whitespace-nowrap" style="font-size:${smallPt}pt;background:#f1f5f9;color:#1e293b;text-align:center;vertical-align:middle;">${esc(slot.jam)}</td>`;
+      const wktTd = `<td align="center" valign="middle" class="induk-waktu-cell border border-slate-400 text-center font-bold whitespace-nowrap px-1 text-slate-900" style="font-size:${xsPt}pt;font-weight:700;color:#0f172a;text-align:center;vertical-align:middle;white-space:nowrap;">${esc(slot.waktu)}</td>`;
       if (slot.type === 'merged') {
         const txt = (rabuMode && slot.rabuText !== undefined) ? slot.rabuText : slot.text;
         const bg = /ISTIRAHAT/.test(txt) ? 'bg-[#1e293b] text-white'
@@ -3899,25 +4304,40 @@
           : /EC\/|BT\/|PMR|PRAMUKA INTI|EKSTRA/.test(txt) ? 'bg-[#b91c1c] text-white'
           : /LAGU/.test(txt) ? 'bg-[#fce7f3] text-[#831843]'
           : 'bg-[#fef3c7] text-[#92400e]';
-        return `${jamTd}${wktTd}<td colspan="7" class="border border-slate-400 text-center font-bold ${bg} px-1 py-[2px] text-[8.5px] tracking-wide">${esc(txt)}</td>`;
+        const bgInline = /ISTIRAHAT/.test(txt) ? 'background:#1e293b;color:#ffffff;'
+          : /UPACARA/.test(txt) ? 'background:#1e3a5f;color:#ffffff;'
+          : /MADIN|KEAGAMAAN/.test(txt) ? 'background:#5b21b6;color:#ffffff;'
+          : /SHOLAT/.test(txt) ? 'background:#0f172a;color:#ffffff;'
+          : /PRAMUKA SELURUH/.test(txt) ? 'background:#0ea5e9;color:#ffffff;'
+          : /EC\/|BT\/|PMR|PRAMUKA INTI|EKSTRA/.test(txt) ? 'background:#b91c1c;color:#ffffff;'
+          : /LAGU/.test(txt) ? 'background:#fce7f3;color:#831843;'
+          : 'background:#fef3c7;color:#92400e;';
+        return `${jamTd}${wktTd}<td colspan="7" align="center" valign="middle" class="border border-slate-400 text-center font-bold ${bg} px-1 py-[2px] tracking-wide" style="font-size:${smallPt}pt;${bgInline}text-align:center;vertical-align:middle;">${esc(txt)}</td>`;
+      }
+      if (slot.type === 'sabtu_header') {
+        return `<td colspan="9" class="border border-slate-500 text-center font-bold bg-[#0284c7] text-white px-1 py-[2px] tracking-wide" style="font-size:${fontPt}pt;background:#0284c7;color:#ffffff;text-align:center;">${esc(slot.text)}</td>`;
+      }
+      if (slot.type === 'sabtu_data') {
+        return `<td align="center" valign="middle" class="border border-slate-400 text-center font-bold bg-slate-100 text-slate-800 px-1" style="font-size:${xsPt}pt;background:#f1f5f9;font-weight:700;text-align:center;vertical-align:middle;">-</td><td align="center" valign="middle" class="induk-waktu-cell border border-slate-400 text-center font-bold px-1 text-slate-900" style="font-size:${xsPt}pt;font-weight:700;color:#0f172a;text-align:center;vertical-align:middle;">Sabtu</td><td colspan="7" align="center" valign="middle" class="border border-slate-400 text-center font-bold bg-slate-200/90 text-slate-900 px-1 py-[2px]" style="font-size:${smallPt}pt;background:#e2e8f0;color:#0f172a;font-weight:700;text-align:center;vertical-align:middle;">${esc(slot.text)}</td>`;
       }
       if (slot.type === 'bimbel') {
-        return `${jamTd}${wktTd}<td colspan="6" class="border border-slate-400 bg-yellow-300"></td><td class="border border-slate-400 text-center font-bold bg-purple-700 text-white text-[8px] px-0.5">${rabuMode ? '' : 'BIMBEL'}</td>`;
+        return `${jamTd}${wktTd}<td colspan="5" align="center" valign="middle" class="border border-slate-400 bg-yellow-300" style="background:#fde047;text-align:center;vertical-align:middle;"></td><td colspan="2" align="center" valign="middle" class="border border-slate-400 text-center font-bold bg-purple-700 text-white px-0.5" style="font-size:${xsPt}pt;background:#7e22ce;color:#ffffff;text-align:center;vertical-align:middle;white-space:nowrap;">${rabuMode ? '' : 'BIMBEL'}</td>`;
       }
       return `${jamTd}${wktTd}${kCols.map(k => renderEditableCell(hari, slot.jam, k)).join('')}`;
     };
 
-    const maxTop = Math.max(JADWAL_ROW_SLOTS.senin.length, JADWAL_ROW_SLOTS.selasaRabu.length);
-    const maxBot = Math.max(JADWAL_ROW_SLOTS.kamis.length, JADWAL_ROW_SLOTS.jumatSabtu.length);
+    const _dynSlots = getComputedJadwalSlots();
+    const maxTop = Math.max(_dynSlots.senin.length, _dynSlots.selasaRabu.length);
+    const maxBot = Math.max(_dynSlots.kamis.length, _dynSlots.jumatSabtu.length);
 
     return `
       <datalist id="dl-kode-guru-induk">
         ${allValidKodes.map(k => `<option value="${esc(k)}">${esc(KODE_GURU_SMPN2[k].nama)} — ${esc(KODE_GURU_SMPN2[k].mapel)}</option>`).join('')}
       </datalist>
 
-      <div class="space-y-3">
+      <div class="jadwal-induk-wrap jadwal-tnr space-y-2.5" style="font-family:'Times New Roman',Times,serif;font-size:${fontPt}pt;">
         <!-- Status Bar Anti-Bentrok & Petunjuk Edit Manual -->
-        <div class="no-print rounded-lg border px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] ${hasConflict ? 'bg-rose-50 border-rose-300 text-rose-900' : 'bg-emerald-50 border-emerald-300 text-emerald-900'}">
+        <div class="no-print rounded-lg border px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] ${hasConflict ? 'bg-rose-50 border-rose-300 text-rose-900' : 'bg-emerald-50 border-emerald-300 text-emerald-900'}" style="font-family:Inter,system-ui,sans-serif;">
           <div class="flex flex-wrap items-center gap-2">
             <span class="px-2 py-0.5 rounded font-bold text-white text-[10px] ${hasConflict ? 'bg-rose-600' : 'bg-emerald-600'}">${hasConflict ? `BENTROK: ${conflictMessages.length}` : 'AMAN: 0 BENTROK'}</span>
             <span>${hasConflict ? esc(conflictMessages[0]) : 'Tidak ada guru yang mengajar di 2 kelas berbeda pada hari &amp; jam yang sama.'}</span>
@@ -3925,35 +4345,50 @@
           <span class="text-[10.5px] font-medium text-slate-700 bg-white/80 border border-slate-200 px-2 py-0.5 rounded">✏️ Klik langsung kotak kode untuk edit manual</span>
         </div>
 
-        <!-- BLOK ATAS: SENIN | SELASA | RABU  +  LEGEND NAMA | KODE | MAPEL DI SAMPINGNYA -->
-        <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_275px] gap-2.5 items-start">
-          <div class="overflow-x-auto rounded-lg border border-slate-400 shadow-sm bg-white">
-            <table class="w-full border-collapse text-[9.5px] leading-tight">
+        <!-- HALAMAN 1: JADWAL SENIN, SELASA, RABU GABUNG DENGAN KAMIS, JUM'AT, SABTU -->
+        <div class="jadwal-induk-main-page space-y-2">
+          <!-- BLOK ATAS: SENIN | SELASA | RABU (FULL WIDTH) -->
+          <div class="overflow-x-auto rounded border border-slate-400 shadow-sm bg-white">
+            <table class="induk-grid-table w-full border-collapse leading-tight" style="width:100%;table-layout:fixed;border-collapse:collapse;font-family:'Times New Roman',Times,serif;font-size:${fontPt}pt;">
+              <colgroup>
+                <col style="width:2.8%;" /><col style="width:8.2%;" />
+                ${kCols.map(() => '<col style="width:3.71%;" />').join('')}
+                <col style="width:2.8%;" /><col style="width:8.2%;" />
+                ${kCols.map(() => '<col style="width:3.71%;" />').join('')}
+                ${kCols.map(() => '<col style="width:3.71%;" />').join('')}
+              </colgroup>
               <thead>
                 <tr>
-                  <th rowspan="2" class="border border-slate-500 bg-[#0ea5e9] text-white px-1 py-1 text-[8.5px]">Jam<br>ke</th>
-                  <th rowspan="2" class="border border-slate-500 bg-[#bae6fd] text-slate-900 px-1 py-1 text-[8.5px]">WAKTU</th>
-                  <th colspan="7" class="border border-slate-500 border-r-2 border-r-slate-900 bg-[#0284c7] text-white py-1 font-bold tracking-wide">SENIN (7a–9b)</th>
-                  <th rowspan="2" class="border border-slate-500 bg-[#0ea5e9] text-white px-1 py-1 text-[8.5px]">Jam<br>ke</th>
-                  <th rowspan="2" class="border border-slate-500 bg-[#bae6fd] text-slate-900 px-1 py-1 text-[8.5px]">WAKTU</th>
-                  <th colspan="7" class="border border-slate-500 border-r-2 border-r-slate-900 bg-[#0284c7] text-white py-1 font-bold tracking-wide">SELASA (7a–9b)</th>
-                  <th colspan="7" class="border border-slate-500 bg-[#0284c7] text-white py-1 font-bold tracking-wide">RABU (7a–9b)</th>
+                  <th rowspan="2" align="center" valign="middle" class="border border-slate-500 bg-[#0ea5e9] text-white px-1 py-1" style="font-size:${smallPt}pt;width:28px;background:#0ea5e9;color:#ffffff;text-align:center;vertical-align:middle;">Jam<br>ke</th>
+                  <th rowspan="2" align="center" valign="middle" class="border border-slate-500 bg-[#bae6fd] text-slate-900 px-1 py-1" style="font-size:${smallPt}pt;width:72px;background:#bae6fd;color:#0f172a;text-align:center;vertical-align:middle;">WAKTU</th>
+                  <th colspan="7" align="center" valign="middle" class="border border-slate-500 border-r-2 border-r-slate-900 bg-[#0284c7] text-white py-1 font-bold tracking-wide" style="font-size:${fontPt}pt;background:#0284c7;color:#ffffff;text-align:center;vertical-align:middle;">SENIN (7a–9b)</th>
+                  <th rowspan="2" align="center" valign="middle" class="border border-slate-500 bg-[#0ea5e9] text-white px-1 py-1" style="font-size:${smallPt}pt;width:28px;background:#0ea5e9;color:#ffffff;text-align:center;vertical-align:middle;">Jam<br>ke</th>
+                  <th rowspan="2" align="center" valign="middle" class="border border-slate-500 bg-[#bae6fd] text-slate-900 px-1 py-1" style="font-size:${smallPt}pt;width:72px;background:#bae6fd;color:#0f172a;text-align:center;vertical-align:middle;">WAKTU</th>
+                  <th colspan="7" align="center" valign="middle" class="border border-slate-500 border-r-2 border-r-slate-900 bg-[#0284c7] text-white py-1 font-bold tracking-wide" style="font-size:${fontPt}pt;background:#0284c7;color:#ffffff;text-align:center;vertical-align:middle;">SELASA (7a–9b)</th>
+                  <th colspan="7" align="center" valign="middle" class="border border-slate-500 bg-[#0284c7] text-white py-1 font-bold tracking-wide" style="font-size:${fontPt}pt;background:#0284c7;color:#ffffff;text-align:center;vertical-align:middle;">RABU (7a–9b)</th>
                 </tr>
                 <tr class="bg-slate-100 text-slate-800">
-                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold">${k.toLowerCase()}</th>`).join('')}
-                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold">${k.toLowerCase()}</th>`).join('')}
-                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold">${k.toLowerCase()}</th>`).join('')}
+                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold" style="font-size:${smallPt}pt;">${k.toLowerCase()}</th>`).join('')}
+                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold" style="font-size:${smallPt}pt;">${k.toLowerCase()}</th>`).join('')}
+                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold" style="font-size:${smallPt}pt;">${k.toLowerCase()}</th>`).join('')}
                 </tr>
               </thead>
               <tbody>
                 ${Array.from({ length: maxTop }, (_, i) => {
-                  const sSlot = JADWAL_ROW_SLOTS.senin[i];
-                  const srSlot = JADWAL_ROW_SLOTS.selasaRabu[i];
+                  const sSlot = _dynSlots.senin[i];
+                  const srSlot = _dynSlots.selasaRabu[i];
                   const rabuCells = !srSlot ? `<td colspan="7" class="border border-slate-400"></td>`
                     : srSlot.type === 'merged'
-                      ? `<td colspan="7" class="border border-slate-400 text-center font-bold text-[8.5px] py-[2px] ${/ISTIRAHAT/.test(srSlot.text) ? 'bg-[#1e293b] text-white' : /MADIN/.test(srSlot.text) ? 'bg-[#5b21b6] text-white' : /PMR|PRAMUKA/.test(srSlot.rabuText || srSlot.text) ? 'bg-[#b91c1c] text-white' : 'bg-[#fef3c7] text-[#92400e]'} px-1">${esc(srSlot.rabuText !== undefined ? srSlot.rabuText : srSlot.text)}</td>`
+                      ? (() => {
+                          const rTxt = srSlot.rabuText !== undefined ? srSlot.rabuText : srSlot.text;
+                          const rClr = /ISTIRAHAT/.test(rTxt) ? 'background:#1e293b;color:#ffffff;'
+                            : /MADIN/.test(rTxt) ? 'background:#5b21b6;color:#ffffff;'
+                            : /PMR|PRAMUKA/.test(rTxt) ? 'background:#b91c1c;color:#ffffff;'
+                            : 'background:#fef3c7;color:#92400e;';
+                          return `<td colspan="7" align="center" valign="middle" class="border border-slate-400 text-center font-bold py-[2px] px-1" style="font-size:${smallPt}pt;${rClr}text-align:center;vertical-align:middle;">${esc(rTxt)}</td>`;
+                        })()
                     : srSlot.type === 'bimbel'
-                      ? `<td colspan="6" class="border border-slate-400 bg-yellow-300"></td><td class="border border-slate-400 text-center font-bold bg-purple-700 text-white text-[8px] px-0.5">BIMBEL</td>`
+                      ? `<td colspan="5" align="center" valign="middle" class="border border-slate-400 bg-yellow-300" style="background:#fde047;text-align:center;vertical-align:middle;"></td><td colspan="2" align="center" valign="middle" class="border border-slate-400 text-center font-bold bg-purple-700 text-white px-0.5" style="font-size:${xsPt}pt;background:#7e22ce;color:#ffffff;text-align:center;vertical-align:middle;white-space:nowrap;">BIMBEL</td>`
                     : kCols.map(k => renderEditableCell('Rabu', srSlot.jam, k)).join('');
                   return `<tr>${renderBlockRow(sSlot, 'Senin')}${renderBlockRow(srSlot, 'Selasa')}${rabuCells}</tr>`;
                 }).join('')}
@@ -3961,86 +4396,120 @@
             </table>
           </div>
 
-          <!-- LEGEND SAMPING: NAMA (digabung 1 baris) | KODE | MAPEL (sesuai kode) -->
-          <div class="rounded-lg border border-slate-400 shadow-sm overflow-hidden bg-white">
-            <table class="w-full border-collapse text-[9.5px] leading-tight">
+          <!-- BLOK BAWAH: KAMIS | JUM'AT (+ SABTU) | KETERANGAN (TABEL NAMA GURU, KODE, MATA PELAJARAN) -->
+          <div class="overflow-x-auto rounded border border-slate-400 shadow-sm bg-white">
+            <table class="induk-grid-table w-full border-collapse leading-tight" style="width:100%;table-layout:fixed;border-collapse:collapse;font-family:'Times New Roman',Times,serif;font-size:${fontPt}pt;">
+              <colgroup>
+                <col style="width:2.6%;" /><col style="width:8.0%;" />
+                ${kCols.map(() => '<col style="width:3.57%;" />').join('')}
+                <col style="width:2.6%;" /><col style="width:8.0%;" />
+                ${kCols.map(() => '<col style="width:3.57%;" />').join('')}
+                ${kCols.map(() => '<col style="width:4.12%;" />').join('')}
+              </colgroup>
+              <thead>
+                <tr>
+                  <th rowspan="2" align="center" valign="middle" class="border border-slate-500 bg-[#0ea5e9] text-white px-1 py-1" style="font-size:${smallPt}pt;width:28px;background:#0ea5e9;color:#ffffff;text-align:center;vertical-align:middle;">Jam<br>ke</th>
+                  <th rowspan="2" align="center" valign="middle" class="border border-slate-500 bg-[#bae6fd] text-slate-900 px-1 py-1" style="font-size:${smallPt}pt;width:72px;background:#bae6fd;color:#0f172a;text-align:center;vertical-align:middle;">WAKTU</th>
+                  <th colspan="7" align="center" valign="middle" class="border border-slate-500 border-r-2 border-r-slate-900 bg-[#0284c7] text-white py-1 font-bold tracking-wide" style="font-size:${fontPt}pt;background:#0284c7;color:#ffffff;text-align:center;vertical-align:middle;">KAMIS (7a–9b)</th>
+                  <th rowspan="2" align="center" valign="middle" class="border border-slate-500 bg-[#0ea5e9] text-white px-1 py-1" style="font-size:${smallPt}pt;width:28px;background:#0ea5e9;color:#ffffff;text-align:center;vertical-align:middle;">Jam<br>ke</th>
+                  <th rowspan="2" align="center" valign="middle" class="border border-slate-500 bg-[#bae6fd] text-slate-900 px-1 py-1" style="font-size:${smallPt}pt;width:72px;background:#bae6fd;color:#0f172a;text-align:center;vertical-align:middle;">WAKTU</th>
+                  <th colspan="7" align="center" valign="middle" class="border border-slate-500 border-r-2 border-r-slate-900 bg-[#0284c7] text-white py-1 font-bold tracking-wide" style="font-size:${fontPt}pt;background:#0284c7;color:#ffffff;text-align:center;vertical-align:middle;">JUM'AT (7a–9b)</th>
+                  <th colspan="7" rowspan="2" align="center" valign="middle" class="border border-slate-500 bg-[#16a34a] text-white py-1 font-bold tracking-wide align-middle" style="font-size:${fontPt}pt;background:#16a34a;color:#ffffff;text-align:center;vertical-align:middle;width:30%;">KETERANGAN</th>
+                </tr>
+                <tr class="bg-slate-100 text-slate-800">
+                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold" style="font-size:${smallPt}pt;">${k.toLowerCase()}</th>`).join('')}
+                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold" style="font-size:${smallPt}pt;">${k.toLowerCase()}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${Array.from({ length: maxBot }, (_, i) => {
+                  const kSlot = _dynSlots.kamis[i];
+                  const jsSlot = _dynSlots.jumatSabtu[i];
+                  const kLen = _dynSlots.kamis.length;
+                  const kCellHTML = (i < kLen)
+                    ? renderBlockRow(kSlot, 'Kamis')
+                    : (i === kLen ? `<td colspan="9" rowspan="${maxBot - kLen}" style="border:1px solid #94a3b8;background:#f8fafc;vertical-align:middle;text-align:center;"></td>` : '');
+                  const ketCell = (i === 0)
+                    ? `<td colspan="7" rowspan="${maxBot}" valign="top" class="border border-slate-400 p-0 align-top bg-white" style="padding:0;vertical-align:top;background:#ffffff;">
+                        <table class="induk-ket-inner w-full border-collapse leading-tight" style="width:100%;table-layout:auto;border-collapse:collapse;font-family:'Times New Roman',Times,serif;font-size:${xsPt}pt;">
+                          <thead>
+                            <tr class="bg-[#16a34a] text-white font-bold">
+                              <th class="border border-slate-400 px-1 py-0.5 text-left" style="background:#16a34a;color:#ffffff;border:1px solid #64748b;text-align:left;">NAMA GURU</th>
+                              <th class="border border-slate-400 px-1 py-0.5 text-center" style="background:#16a34a;color:#ffffff;border:1px solid #64748b;text-align:center;width:34px;">KODE</th>
+                              <th class="border border-slate-400 px-1 py-0.5 text-left" style="background:#16a34a;color:#ffffff;border:1px solid #64748b;text-align:left;">MATA PELAJARAN</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            ${groupedLegend.map(g => g.items.map((it, idx) => {
+                              const col = getKodeColor(it.kode);
+                              return `<tr>
+                                ${idx === 0 ? `<td rowspan="${g.items.length}" class="border border-slate-300 px-1 py-[1px] font-semibold text-slate-900 bg-white align-middle" style="border:1px solid #cbd5e1;padding:1px 3px;vertical-align:middle;text-align:left;background:#ffffff;color:#0f172a;">${esc(g.nama)}</td>` : ''}
+                                <td class="border border-slate-300 px-0.5 py-[1px] text-center font-bold" style="border:1px solid #cbd5e1;padding:1px 2px;background:${col.bg};color:${col.fg};text-align:center;vertical-align:middle;">${esc(it.kode)}</td>
+                                <td class="border border-slate-300 px-1 py-[1px] font-medium" style="border:1px solid #cbd5e1;padding:1px 3px;background:${col.bg}55;color:#1e293b;text-align:left;vertical-align:middle;">${esc(it.mapel)}</td>
+                              </tr>`;
+                            }).join('')).join('')}
+                          </tbody>
+                        </table>
+                      </td>`
+                    : '';
+                  return `<tr>${kCellHTML}${renderBlockRow(jsSlot, 'Jumat')}${ketCell}</tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- KETERANGAN & PENGESAHAN RINGKAS DI HALAMAN 1 (TTD KANAN BAWAH PRESISI) -->
+          <table class="ttd-kepsek-table" width="100%" border="0" cellpadding="0" cellspacing="0" style="width:100%;border:none;border-collapse:collapse;margin-top:8px;">
+            <tbody>
+              <tr>
+                <td width="68%" valign="top" style="width:68%;border:none;background:transparent;padding:0 12px 0 0;vertical-align:top;">
+                  <div class="rounded border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-slate-700 leading-snug" style="font-size:${smallPt}pt;border:1px solid #cbd5e1;background:#f8fafc;padding:4px 8px;">
+                    <span class="font-bold text-slate-900">Catatan:</span>
+                    Baris merah = baris khusus pada jadwal sumber (Senin Jam 8, Selasa Jam 1, Rabu Jam 1, Kamis Jam 1).
+                    Kode tanpa A/B di baris merah: <strong>2</strong> (Senin 8 / Rabu 10), <strong>10</strong> (Rabu 1), <strong>11</strong> (Selasa 1 / Rabu 1).
+                    <span class="ml-1 font-semibold ${hasConflict ? 'text-rose-700' : 'text-emerald-700'}">(${hasConflict ? `Perlu cek: ${conflictMessages.length} bentrok` : 'Status anti-bentrok: AMAN, 0 bentrok'})</span>
+                  </div>
+                </td>
+                <td width="32%" align="center" valign="top" style="width:32%;border:none;background:transparent;padding:0;vertical-align:top;text-align:center;">
+                  <div class="text-slate-900 leading-snug text-center" style="font-size:${fontPt}pt;text-align:center;display:inline-block;min-width:210px;">
+                    <div>${esc(id.tempat || 'Kalipare')}, ${esc(formatTanggalID(id.tanggal || '2026-07-20'))}</div>
+                    <div>Kepala Sekolah,</div>
+                    <div class="h-10" style="height:36px;"></div>
+                    <div class="font-bold underline" style="font-weight:bold;text-decoration:underline;">${esc(id.kepsekNama || 'ELISABET DWI BUDIATI, S.Pd')}</div>
+                    <div style="font-size:${smallPt}pt;">NIP. ${esc(id.kepsekNip || '197507312002122005')}</div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- HALAMAN 2 (TERPISAH): TABEL NAMA DAN KODE GURU -->
+        <div class="jadwal-induk-legend-page page-break">
+          <div class="text-center mb-2">
+            <h3 class="font-bold uppercase tracking-wide text-slate-900" style="font-family:'Times New Roman',Times,serif;font-size:${Math.max(10, fontPt + 2)}pt;">DAFTAR NAMA DAN KODE GURU</h3>
+            <p class="text-slate-600" style="font-family:'Times New Roman',Times,serif;font-size:${fontPt}pt;">${esc(id.sekolah || '-')} • Semester ${esc(id.semester || '-')} • Tahun Pelajaran ${esc(id.tapel || '-')}</p>
+          </div>
+          <div class="rounded border border-slate-400 shadow-sm overflow-hidden bg-white">
+            <table class="w-full border-collapse leading-tight" style="font-family:'Times New Roman',Times,serif;font-size:${Math.max(8, fontPt)}pt;">
               <thead>
                 <tr class="bg-[#16a34a] text-white font-bold">
-                  <th class="border border-slate-400 px-1.5 py-1.5 text-left">NAMA</th>
-                  <th class="border border-slate-400 px-1 py-1.5 text-center w-10">KODE</th>
-                  <th class="border border-slate-400 px-1.5 py-1.5 text-left">MAPEL</th>
+                  <th class="border border-slate-400 px-2 py-1.5 text-left">NAMA GURU</th>
+                  <th class="border border-slate-400 px-2 py-1.5 text-center w-20">KODE</th>
+                  <th class="border border-slate-400 px-2 py-1.5 text-left">MATA PELAJARAN</th>
                 </tr>
               </thead>
               <tbody>
                 ${groupedLegend.map(g => g.items.map((it, idx) => {
                   const col = getKodeColor(it.kode);
                   return `<tr>
-                    ${idx === 0 ? `<td rowspan="${g.items.length}" class="border border-slate-300 px-1.5 py-[3px] font-semibold text-slate-900 bg-white align-middle">${esc(g.nama)}</td>` : ''}
-                    <td class="border border-slate-300 px-1 py-[3px] text-center font-bold" style="background:${col.bg};color:${col.fg}">${esc(it.kode)}</td>
-                    <td class="border border-slate-300 px-1.5 py-[3px] font-medium" style="background:${col.bg}55;color:#1e293b">${esc(it.mapel)}</td>
+                    ${idx === 0 ? `<td rowspan="${g.items.length}" class="border border-slate-300 px-2 py-[3px] font-semibold text-slate-900 bg-white align-middle">${esc(g.nama)}</td>` : ''}
+                    <td class="border border-slate-300 px-2 py-[3px] text-center font-bold" style="background:${col.bg};color:${col.fg}">${esc(it.kode)}</td>
+                    <td class="border border-slate-300 px-2 py-[3px] font-medium" style="background:${col.bg}55;color:#1e293b">${esc(it.mapel)}</td>
                   </tr>`;
                 }).join('')).join('')}
               </tbody>
             </table>
-          </div>
-        </div>
-
-        <!-- BLOK BAWAH: KAMIS | JUM'AT | SABTU  +  KETERANGAN & TTD DI SAMPINGNYA -->
-        <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_275px] gap-2.5 items-start">
-          <div class="overflow-x-auto rounded-lg border border-slate-400 shadow-sm bg-white">
-            <table class="w-full border-collapse text-[9.5px] leading-tight">
-              <thead>
-                <tr>
-                  <th rowspan="2" class="border border-slate-500 bg-[#0ea5e9] text-white px-1 py-1 text-[8.5px]">Jam<br>ke</th>
-                  <th rowspan="2" class="border border-slate-500 bg-[#bae6fd] text-slate-900 px-1 py-1 text-[8.5px]">WAKTU</th>
-                  <th colspan="7" class="border border-slate-500 border-r-2 border-r-slate-900 bg-[#0284c7] text-white py-1 font-bold tracking-wide">KAMIS (7a–9b)</th>
-                  <th rowspan="2" class="border border-slate-500 bg-[#0ea5e9] text-white px-1 py-1 text-[8.5px]">Jam<br>ke</th>
-                  <th rowspan="2" class="border border-slate-500 bg-[#bae6fd] text-slate-900 px-1 py-1 text-[8.5px]">WAKTU</th>
-                  <th colspan="7" class="border border-slate-500 border-r-2 border-r-slate-900 bg-[#0284c7] text-white py-1 font-bold tracking-wide">JUM'AT (7a–9b)</th>
-                  <th colspan="7" class="border border-slate-500 bg-[#0284c7] text-white py-1 font-bold tracking-wide">SABTU</th>
-                </tr>
-                <tr class="bg-slate-100 text-slate-800">
-                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold">${k.toLowerCase()}</th>`).join('')}
-                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold">${k.toLowerCase()}</th>`).join('')}
-                  ${kCols.map(k => `<th class="border border-slate-400 px-0.5 py-[2px] font-bold">${k.toLowerCase()}</th>`).join('')}
-                </tr>
-              </thead>
-              <tbody>
-                ${Array.from({ length: maxBot }, (_, i) => {
-                  const kSlot = JADWAL_ROW_SLOTS.kamis[i];
-                  const jsSlot = JADWAL_ROW_SLOTS.jumatSabtu[i];
-                  const sabtuCell = `<td colspan="7" class="border border-slate-400 text-center font-semibold bg-slate-200/80 text-slate-800 px-1 text-[8.5px]">${esc(jsSlot?.sabtuText || '')}</td>`;
-                  return `<tr>${renderBlockRow(kSlot, 'Kamis')}${renderBlockRow(jsSlot, 'Jumat')}${sabtuCell}</tr>`;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
-
-          <!-- PANEL KETERANGAN & PENGESAHAN DI SAMPING -->
-          <div class="rounded-lg border border-slate-400 shadow-sm overflow-hidden bg-white text-[9.5px] leading-snug">
-            <div class="bg-[#dc2626] text-white font-bold text-center py-1.5 tracking-wide uppercase">Keterangan</div>
-            <div class="p-2.5 space-y-2">
-              <div class="rounded p-2 border ${hasConflict ? 'bg-rose-50 border-rose-300 text-rose-900' : 'bg-emerald-50 border-emerald-300 text-emerald-900'}">
-                <div class="font-bold uppercase text-[9px] mb-0.5">${hasConflict ? '⚠ Perhatian (Cek Anti-Bentrok):' : '✓ Status Anti-Bentrok: Aman'}</div>
-                ${hasConflict
-                  ? `<ul class="list-disc pl-3.5 space-y-0.5 text-[9px]">${conflictMessages.map(m => `<li>${esc(m)}</li>`).join('')}</ul>`
-                  : `<p class="text-[9px]">Tidak ada guru yang bentrok menyamping pada hari &amp; jam yang sama.</p>`}
-              </div>
-
-              <div class="rounded p-2 bg-slate-50 border border-slate-200 text-slate-700 text-[9px] space-y-1">
-                <div class="font-bold text-slate-900">Catatan Sumber:</div>
-                <p>Baris merah = baris khusus pada jadwal sumber (Senin Jam 8, Selasa Jam 1, Rabu Jam 1, Kamis Jam 1).</p>
-                <p>Kode tanpa A/B di baris merah: <strong>2</strong> (Senin 8 / Rabu 10), <strong>10</strong> (Rabu 1), <strong>11</strong> (Selasa 1 / Rabu 1).</p>
-              </div>
-
-              <div class="pt-2 border-t border-slate-200 text-slate-800 text-[9.5px]">
-                <div>${esc(id.tempat || 'Kalipare')}, ${esc(formatTanggalID(id.tanggal || '2026-07-20'))}</div>
-                <div>Kepala Sekolah,</div>
-                <div class="h-10"></div>
-                <div class="font-bold underline">${esc(id.kepsekNama || 'ELISABET DWI BUDIATI, S.Pd')}</div>
-                <div class="text-[9px]">NIP. ${esc(id.kepsekNip || '197507312002122005')}</div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -4104,7 +4573,7 @@
                       <td class="text-center">${i + 1}</td>
                       <td class="font-semibold">${esc(j.hari)}</td>
                       <td class="text-center">${esc(j.jamKe)}</td>
-                      <td class="text-center">${esc(j.pukul)}</td>
+                      <td class="text-center font-bold text-slate-900" style="font-weight:700;">${esc(j.pukul)}</td>
                       <td class="text-center font-semibold">${esc(j.kelas)}</td>
                       <td class="text-center font-bold text-navy-800">${esc(j.kode || '-')}</td>
                       <td class="text-[11px]">${esc(j.guru || (resolveKodeGuru(j.kode)?.nama || '-'))}</td>
@@ -4120,16 +4589,120 @@
 
     const modeTitle = mode === 'kelas' ? 'JADWAL PELAJARAN PER KELAS'
       : mode === 'guru' ? 'JADWAL MENGAJAR PER GURU'
-      : mode === 'induk' ? 'JADWAL PELAJARAN INDUK (FORMAT FOTO)'
+      : mode === 'induk' ? 'JADWAL PELAJARAN'
       : 'JADWAL MENGAJAR ANTI-BENTROK';
 
+    // Header dinamis sesuai mode pilihan (KELAS / GURU / INDUK)
+    let tab3MetaHTML = '';
+    let tab3SubtitleHTML = '';
+    ensureJadwalWaktuConfig();
+    if (mode === 'kelas') {
+      const selKelas = state.jadwalKelasViewFilter || 'ALL';
+      const waliNama = (selKelas !== 'ALL')
+        ? ((state.waliKelasMap && state.waliKelasMap[selKelas]) || '[Isi di Pengaturan Waktu & Wali Kelas]')
+        : 'Sesuai kelas (pilih kelas tertentu untuk melihat nama wali kelas)';
+      tab3SubtitleHTML = `Semester ${esc(id.semester || '-')} • Tahun Pelajaran ${esc(id.tapel || '-')}`;
+      tab3MetaHTML = `
+        <table class="w-full text-xs mb-4 border border-slate-300 rounded overflow-hidden bg-slate-50/70">
+          <tbody>
+            <tr class="border-b border-slate-200">
+              <td class="px-2.5 py-1.5 font-semibold text-slate-700 w-44 whitespace-nowrap">Nama Satuan Pendidikan</td>
+              <td class="px-1 py-1.5 w-3 text-center">:</td>
+              <td class="px-2.5 py-1.5 text-slate-900 font-medium">${esc(id.sekolah || '-')}</td>
+              <td class="px-2.5 py-1.5 font-semibold text-slate-700 w-44 whitespace-nowrap border-l border-slate-200">Semester</td>
+              <td class="px-1 py-1.5 w-3 text-center">:</td>
+              <td class="px-2.5 py-1.5 text-slate-900 font-medium">${esc(id.semester || '-')}</td>
+            </tr>
+            <tr class="border-b border-slate-200">
+              <td class="px-2.5 py-1.5 font-semibold text-slate-700 whitespace-nowrap">Kelas</td>
+              <td class="px-1 py-1.5 text-center">:</td>
+              <td class="px-2.5 py-1.5 text-slate-900 font-bold">${esc(selKelas === 'ALL' ? 'Semua Kelas' : `Kelas ${selKelas}`)}</td>
+              <td class="px-2.5 py-1.5 font-semibold text-slate-700 whitespace-nowrap border-l border-slate-200">Tahun Pelajaran</td>
+              <td class="px-1 py-1.5 text-center">:</td>
+              <td class="px-2.5 py-1.5 text-slate-900 font-medium">${esc(id.tapel || '-')}</td>
+            </tr>
+            <tr>
+              <td class="px-2.5 py-1.5 font-semibold text-slate-700 whitespace-nowrap">Nama Wali Kelas</td>
+              <td class="px-1 py-1.5 text-center">:</td>
+              <td colspan="4" class="px-2.5 py-1.5 text-slate-900 font-medium">${esc(waliNama)}</td>
+            </tr>
+          </tbody>
+        </table>`;
+    } else if (mode === 'guru') {
+      const selGuru = state.jadwalGuruViewFilter || 'ALL';
+      let mapelGuruStr = id.mapel || '-';
+      if (selGuru !== 'ALL') {
+        const gMapels = new Set();
+        srcForGuru.forEach(item => {
+          const nm = item.guru || (resolveKodeGuru(item.kode)?.nama || '');
+          if (nm === selGuru) {
+            const mp = item.mapel || (resolveKodeGuru(item.kode)?.mapel || '');
+            if (mp) gMapels.add(mp);
+          }
+        });
+        if (gMapels.size > 0) mapelGuruStr = Array.from(gMapels).join(', ');
+      }
+      tab3SubtitleHTML = `Semester ${esc(id.semester || '-')} • Tahun Pelajaran ${esc(id.tapel || '-')}`;
+      tab3MetaHTML = `
+        <table class="w-full text-xs mb-4 border border-slate-300 rounded overflow-hidden bg-slate-50/70">
+          <tbody>
+            <tr class="border-b border-slate-200">
+              <td class="px-2.5 py-1.5 font-semibold text-slate-700 w-44 whitespace-nowrap">Nama Satuan Pendidikan</td>
+              <td class="px-1 py-1.5 w-3 text-center">:</td>
+              <td class="px-2.5 py-1.5 text-slate-900 font-medium">${esc(id.sekolah || '-')}</td>
+              <td class="px-2.5 py-1.5 font-semibold text-slate-700 w-44 whitespace-nowrap border-l border-slate-200">Semester</td>
+              <td class="px-1 py-1.5 w-3 text-center">:</td>
+              <td class="px-2.5 py-1.5 text-slate-900 font-medium">${esc(id.semester || '-')}</td>
+            </tr>
+            <tr class="border-b border-slate-200">
+              <td class="px-2.5 py-1.5 font-semibold text-slate-700 whitespace-nowrap">Nama Guru</td>
+              <td class="px-1 py-1.5 text-center">:</td>
+              <td class="px-2.5 py-1.5 text-slate-900 font-bold">${esc(selGuru === 'ALL' ? 'Semua Guru' : selGuru)}</td>
+              <td class="px-2.5 py-1.5 font-semibold text-slate-700 whitespace-nowrap border-l border-slate-200">Tahun Pelajaran</td>
+              <td class="px-1 py-1.5 text-center">:</td>
+              <td class="px-2.5 py-1.5 text-slate-900 font-medium">${esc(id.tapel || '-')}</td>
+            </tr>
+            <tr>
+              <td class="px-2.5 py-1.5 font-semibold text-slate-700 whitespace-nowrap">Nama Mata Pelajaran</td>
+              <td class="px-1 py-1.5 text-center">:</td>
+              <td colspan="4" class="px-2.5 py-1.5 text-slate-900 font-medium">${esc(mapelGuruStr)}</td>
+            </tr>
+          </tbody>
+        </table>`;
+    } else if (mode === 'induk') {
+      tab3SubtitleHTML = `Semester ${esc(id.semester || '-')} • Tahun Pelajaran ${esc(id.tapel || '-')}`;
+      tab3MetaHTML = `
+        <table class="w-full text-xs mb-4 border border-slate-300 rounded overflow-hidden bg-slate-50/70">
+          <tbody>
+            <tr>
+              <td class="px-2.5 py-1.5 font-semibold text-slate-700 w-44 whitespace-nowrap">Nama Satuan Pendidikan</td>
+              <td class="px-1 py-1.5 w-3 text-center">:</td>
+              <td class="px-2.5 py-1.5 text-slate-900 font-medium">${esc(id.sekolah || '-')}</td>
+              <td class="px-2.5 py-1.5 font-semibold text-slate-700 w-24 whitespace-nowrap border-l border-slate-200">Semester</td>
+              <td class="px-1 py-1.5 w-3 text-center">:</td>
+              <td class="px-2.5 py-1.5 text-slate-900 font-medium w-24">${esc(id.semester || '-')}</td>
+              <td class="px-2.5 py-1.5 font-semibold text-slate-700 w-32 whitespace-nowrap border-l border-slate-200">Tahun Pelajaran</td>
+              <td class="px-1 py-1.5 w-3 text-center">:</td>
+              <td class="px-2.5 py-1.5 text-slate-900 font-medium w-28">${esc(id.tapel || '-')}</td>
+            </tr>
+          </tbody>
+        </table>`;
+    } else {
+      tab3SubtitleHTML = `Guru: ${esc(id.guruNama || '-')} • Tahun Pelajaran ${esc(id.tapel)} • Semester ${esc(id.semester)}`;
+      tab3MetaHTML = buildTabIdentityHTML();
+    }
+
+    const _t3FontPt = getJadwalFontSizePt();
+    const _t3FontOpts = [6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 11, 12];
     return `
+      <div class="jadwal-tnr" style="font-family:'Times New Roman',Times,serif;">
       ${buildKopHTML()}
-      <div class="text-center mb-3">
-        <h2 class="text-lg font-bold text-navy-900 uppercase">${modeTitle}</h2>
-        <p class="text-xs text-slate-600">Guru: ${esc(id.guruNama || '-')} • Tahun Pelajaran ${esc(id.tapel)} • Semester ${esc(id.semester)}</p>
+      <div class="jadwal-title-block text-center mb-2" style="text-align:center;">
+        <h2 class="font-bold text-navy-900 uppercase text-center" style="font-family:'Times New Roman',Times,serif;font-size:${Math.max(12, _t3FontPt + 4)}pt;text-align:center;margin:4px 0 2px 0;">${modeTitle}</h2>
+        <p class="text-slate-600 text-center" style="font-family:'Times New Roman',Times,serif;font-size:${Math.max(8, _t3FontPt)}pt;text-align:center;margin:0;">${tab3SubtitleHTML}</p>
       </div>
-      ${buildTabIdentityHTML()}
+      <div style="font-family:'Times New Roman',Times,serif;font-size:${Math.max(8, _t3FontPt)}pt;">${tab3MetaHTML}</div>
+      ${renderPengaturanWaktuPanelHTML()}
 
       <div class="no-print mb-4 p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap items-center gap-1.5">
@@ -4151,13 +4724,20 @@
               ${guruNames.map(g => `<option value="${esc(g)}" ${state.jadwalGuruViewFilter === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}
             </select>
           ` : ''}
+          <label class="inline-flex items-center gap-1 text-[10.5px] font-medium text-slate-700 bg-white border border-slate-300 rounded px-2 py-0.5" style="font-family:Inter,system-ui,sans-serif;" title="Ukuran huruf jadwal (Times New Roman)">
+            <span>Ukuran Huruf:</span>
+            <select id="select-tab3-font-size" class="bg-transparent font-bold text-slate-900 outline-none cursor-pointer">
+              ${_t3FontOpts.map(pt => `<option value="${pt}" ${_t3FontPt === pt ? 'selected' : ''}>${pt} pt</option>`).join('')}
+            </select>
+          </label>
           ${usingMaster ? `<span class="text-[10.5px] text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">Menampilkan Data Master SMPN 2</span>` : ''}
           <button type="button" id="btn-tab3-load-all" class="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition">Muat Semua Guru SMPN 2</button>
         </div>
       </div>
 
       ${bodyHTML}
-      ${buildSignatureHTML()}
+      ${mode === 'induk' ? '' : buildSignatureHTML()}
+      </div>
     `;
   }
 
@@ -4656,129 +5236,385 @@
     `;
   }
 
-  function renderTab9() {
+  function ensureTab9State() {
+    if (!Array.isArray(state.slmList) || state.slmList.length === 0) {
+      state.slmList = [{ id: 'SLM1', label: 'SLM 1' }];
+    }
+    if (!Array.isArray(state.customTPNilai)) state.customTPNilai = [];
+    if (!state.nilaiMap || typeof state.nilaiMap !== 'object') state.nilaiMap = {};
+    if (!state.formatifMap || typeof state.formatifMap !== 'object') state.formatifMap = {};
+    if (!state.tpMetaMap || typeof state.tpMetaMap !== 'object') state.tpMetaMap = {};
+    if (!state.siswaLPMap || typeof state.siswaLPMap !== 'object') state.siswaLPMap = {};
+    if (!state.nilaiDescMap || typeof state.nilaiDescMap !== 'object') state.nilaiDescMap = {};
+  }
+
+  function getTab9TPs() {
+    ensureTab9State();
     const id = state.identitas;
-    const tps = buildTPList(id.semester);
-    const batas = Number(id.kktpBatas) || 75;
+    const baseTPs = buildTPList(id.semester).map((tp, idx) => ({
+      kode: tp.kode || `TP ${idx + 1}`,
+      shortLabel: `TP ${idx + 1}`,
+      materi: `${tp.bab ? tp.bab + ': ' : ''}${tp.materi || ''}`.trim(),
+      rumusan: tp.rumusan || '',
+      isCustom: false,
+      customIdx: -1
+    }));
+    const customTPs = state.customTPNilai.map((c, cIdx) => ({
+      kode: c.kode || `TP ${baseTPs.length + cIdx + 1}`,
+      shortLabel: c.kode || `TP ${baseTPs.length + cIdx + 1}`,
+      materi: c.materi || '',
+      rumusan: c.rumusan || '',
+      isCustom: true,
+      customIdx: cIdx
+    }));
+    return [...baseTPs, ...customTPs];
+  }
+
+  function computeTab9Row(sw, tps, slms) {
+    let slmSum = 0;
+    let slmCnt = 0;
+    const tpScores = [];
+    tps.forEach(tp => {
+      const val = state.nilaiMap[`${sw.id}_SUM_${tp.kode}`] ?? state.nilaiMap[`${sw.id}_${tp.kode}`] ?? '';
+      if (val !== '' && !isNaN(Number(val))) {
+        const n = Number(val);
+        slmSum += n;
+        slmCnt++;
+        tpScores.push({ tp, score: n });
+      }
+    });
+    slms.forEach(slm => {
+      const sVal = state.nilaiMap[`${sw.id}_${slm.id}`] ?? '';
+      if (sVal !== '' && !isNaN(Number(sVal))) {
+        slmSum += Number(sVal);
+        slmCnt++;
+      }
+    });
+    const avgSlm = slmCnt > 0 ? slmSum / slmCnt : null;
+
+    const nonTes = state.nilaiMap[`${sw.id}_ASAS_NONTES`] ?? '';
+    const tes = state.nilaiMap[`${sw.id}_ASAS_TES`] ?? '';
+    const asasNums = [];
+    if (nonTes !== '' && !isNaN(Number(nonTes))) asasNums.push(Number(nonTes));
+    if (tes !== '' && !isNaN(Number(tes))) asasNums.push(Number(tes));
+    const avgAsas = asasNums.length > 0 ? asasNums.reduce((a, b) => a + b, 0) / asasNums.length : null;
+
+    // Kurikulum Merdeka (PPA Edisi Revisi 2025): Nilai Rapor HANYA dari Asesmen Sumatif (Formatif TIDAK digabung)
+    const raporParts = [];
+    if (avgSlm !== null) raporParts.push(avgSlm);
+    if (avgAsas !== null) raporParts.push(avgAsas);
+    const rapor = raporParts.length > 0 ? raporParts.reduce((a, b) => a + b, 0) / raporParts.length : null;
+
+    let highestTP = null;
+    let lowestTP = null;
+    if (tpScores.length > 0) {
+      tpScores.sort((a, b) => b.score - a.score);
+      highestTP = tpScores[0];
+      lowestTP = tpScores[tpScores.length - 1];
+    }
+    const autoHigh = highestTP ? `Menunjukkan penguasaan pada ${highestTP.tp.shortLabel}${highestTP.tp.materi ? ' (' + highestTP.tp.materi + ')' : ''}` : '';
+    const autoLow = (lowestTP && tpScores.length > 1 && lowestTP.score < highestTP.score)
+      ? `Perlu bimbingan pada ${lowestTP.tp.shortLabel}${lowestTP.tp.materi ? ' (' + lowestTP.tp.materi + ')' : ''}`
+      : '';
+
+    return { avgSlm, nonTes, tes, avgAsas, rapor, autoHigh, autoLow };
+  }
+
+  function buildTab9IdentityKM(rightLabel, rightValue) {
+    const id = state.identitas;
+    return `
+      <table class="w-full text-xs mb-3 border-collapse">
+        <tr>
+          <td class="w-36 py-0.5 font-semibold text-navy-900">Satuan Pendidikan</td>
+          <td class="w-3 py-0.5">:</td>
+          <td class="py-0.5">${esc(id.sekolah || '-')}</td>
+          <td class="w-36 py-0.5 font-semibold text-navy-900">Tahun Pelajaran</td>
+          <td class="w-3 py-0.5">:</td>
+          <td class="py-0.5">${esc(id.tapel || '-')}</td>
+        </tr>
+        <tr>
+          <td class="py-0.5 font-semibold text-navy-900">Mata Pelajaran</td>
+          <td class="py-0.5">:</td>
+          <td class="py-0.5">${esc(id.mapel || '-')}</td>
+          <td class="py-0.5 font-semibold text-navy-900">Semester</td>
+          <td class="py-0.5">:</td>
+          <td class="py-0.5">${esc(id.semester || '-')}</td>
+        </tr>
+        <tr>
+          <td class="py-0.5 font-semibold text-navy-900">Fase / Kelas</td>
+          <td class="py-0.5">:</td>
+          <td class="py-0.5">${esc(id.faseKelas || '-')}</td>
+          <td class="py-0.5 font-semibold text-navy-900">Alokasi Waktu</td>
+          <td class="py-0.5">:</td>
+          <td class="py-0.5">${esc(id.jpMinggu || '-')} JP / Minggu</td>
+        </tr>
+        <tr>
+          <td class="py-0.5 font-semibold text-navy-900">Nama Pendidik</td>
+          <td class="py-0.5">:</td>
+          <td class="py-0.5">${esc(id.guruNama || '-')}</td>
+          <td class="py-0.5 font-semibold text-navy-900">${esc(rightLabel)}</td>
+          <td class="py-0.5">:</td>
+          <td class="py-0.5 text-[11px]">${esc(rightValue)}</td>
+        </tr>
+      </table>
+    `;
+  }
+
+  function renderTab9() {
+    ensureTab9State();
+    const id = state.identitas;
+    const tps = getTab9TPs();
+    const slms = state.slmList;
     const siswa = state.siswaList;
-    const slms = (Array.isArray(state.slmList) && state.slmList.length > 0) ? state.slmList : [{ id: 'SLM1', label: 'SLM 1' }];
+    const kktpText = 'Perlu Bimbingan (<70) | Cukup (70-79) | Baik (80-89) | Sangat Baik (90-100)';
+
+    const bag1Rows = siswa.length === 0
+      ? `<tr><td colspan="${10 + Math.max(1, tps.length) + slms.length}" class="text-center text-slate-400 py-6">Belum ada data siswa. Tambahkan di Panel Input &gt; 5. Siswa.</td></tr>`
+      : siswa.map((sw, idx) => {
+          const calc = computeTab9Row(sw, tps, slms);
+          const lp = state.siswaLPMap[sw.id] ?? (sw.jk || sw.lp || '');
+          const tpCells = tps.length === 0
+            ? `<td class="text-center">-</td>`
+            : tps.map(tp => {
+                const key = `${sw.id}_SUM_${tp.kode}`;
+                const val = state.nilaiMap[key] ?? state.nilaiMap[`${sw.id}_${tp.kode}`] ?? '';
+                return `<td class="p-0.5"><input type="number" min="0" max="100" data-nilai-key="${esc(key)}" value="${esc(val)}" class="w-full min-w-[44px] text-center border border-slate-200 rounded py-0.5 text-[11px] bg-white" /></td>`;
+              }).join('');
+          const slmCells = slms.map(slm => {
+            const sKey = `${sw.id}_${slm.id}`;
+            const sVal = state.nilaiMap[sKey] ?? '';
+            return `<td class="p-0.5"><input type="number" min="0" max="100" data-nilai-key="${esc(sKey)}" value="${esc(sVal)}" class="w-full min-w-[48px] text-center border border-slate-200 rounded py-0.5 text-[11px] bg-white" /></td>`;
+          }).join('');
+          const descHighKey = `${sw.id}_HIGH`;
+          const descLowKey = `${sw.id}_LOW`;
+          const descHigh = state.nilaiDescMap[descHighKey] ?? '';
+          const descLow = state.nilaiDescMap[descLowKey] ?? '';
+          return `
+            <tr>
+              <td class="text-center">${idx + 1}</td>
+              <td class="text-center text-[11px]">${esc(sw.nis || '')}</td>
+              <td class="font-medium">${esc(sw.nama || '')}</td>
+              <td class="p-0.5 text-center">
+                <select data-siswa-lp="${esc(sw.id)}" class="w-11 text-center border border-slate-200 rounded py-0.5 text-[11px] bg-white">
+                  <option value="" ${lp === '' ? 'selected' : ''}></option>
+                  <option value="L" ${lp === 'L' ? 'selected' : ''}>L</option>
+                  <option value="P" ${lp === 'P' ? 'selected' : ''}>P</option>
+                </select>
+              </td>
+              ${tpCells}
+              ${slmCells}
+              <td class="text-center font-semibold bg-slate-50">${calc.avgSlm !== null ? calc.avgSlm.toFixed(1) : '-'}</td>
+              <td class="p-0.5"><input type="number" min="0" max="100" data-nilai-key="${esc(sw.id + '_ASAS_NONTES')}" value="${esc(calc.nonTes)}" class="w-full min-w-[46px] text-center border border-slate-200 rounded py-0.5 text-[11px] bg-white" /></td>
+              <td class="p-0.5"><input type="number" min="0" max="100" data-nilai-key="${esc(sw.id + '_ASAS_TES')}" value="${esc(calc.tes)}" class="w-full min-w-[46px] text-center border border-slate-200 rounded py-0.5 text-[11px] bg-white" /></td>
+              <td class="text-center font-semibold bg-slate-50">${calc.avgAsas !== null ? calc.avgAsas.toFixed(1) : '-'}</td>
+              <td class="text-center font-extrabold text-navy-900 bg-navy-50">${calc.rapor !== null ? calc.rapor.toFixed(1) : '-'}</td>
+              <td class="p-0.5"><input type="text" data-nilai-desc="${esc(descHighKey)}" value="${esc(descHigh)}" placeholder="${esc(calc.autoHigh)}" class="w-full min-w-[130px] border border-slate-200 rounded px-1 py-0.5 text-[10px] bg-white" /></td>
+              <td class="p-0.5"><input type="text" data-nilai-desc="${esc(descLowKey)}" value="${esc(descLow)}" placeholder="${esc(calc.autoLow)}" class="w-full min-w-[130px] border border-slate-200 rounded px-1 py-0.5 text-[10px] bg-white" /></td>
+            </tr>
+          `;
+        }).join('');
+
+    const bag2Rows = siswa.length === 0
+      ? `<tr><td colspan="${4 + Math.max(1, tps.length)}" class="text-center text-slate-400 py-6">Belum ada data siswa.</td></tr>`
+      : siswa.map((sw, idx) => {
+          const tpFormCells = tps.length === 0
+            ? `<td class="text-center">-</td>`
+            : tps.map(tp => {
+                const fKey = `${sw.id}_F_${tp.kode}`;
+                const fVal = state.formatifMap[fKey] || '';
+                return `
+                  <td class="p-0.5 text-center">
+                    <select data-formatif-key="${esc(fKey)}" class="w-14 text-center border border-slate-200 rounded py-0.5 text-[11px] bg-white ${fVal === 'T' ? 'text-emerald-700 font-bold' : (fVal === 'PB' ? 'text-amber-700 font-bold' : '')}">
+                      <option value="" ${fVal === '' ? 'selected' : ''}></option>
+                      <option value="T" ${fVal === 'T' ? 'selected' : ''}>T</option>
+                      <option value="PB" ${fVal === 'PB' ? 'selected' : ''}>PB</option>
+                    </select>
+                  </td>
+                `;
+              }).join('');
+          const obsVal = state.formatifMap[`${sw.id}_OBS`] || '';
+          const tlVal = state.formatifMap[`${sw.id}_TL`] || '';
+          return `
+            <tr>
+              <td class="text-center">${idx + 1}</td>
+              <td class="font-medium">${esc(sw.nama || '')}</td>
+              ${tpFormCells}
+              <td class="p-0.5"><input type="text" data-formatif-key="${esc(sw.id + '_OBS')}" value="${esc(obsVal)}" class="w-full min-w-[160px] border border-slate-200 rounded px-1.5 py-0.5 text-[11px] bg-white" /></td>
+              <td class="p-0.5"><input type="text" data-formatif-key="${esc(sw.id + '_TL')}" value="${esc(tlVal)}" class="w-full min-w-[160px] border border-slate-200 rounded px-1.5 py-0.5 text-[11px] bg-white" /></td>
+            </tr>
+          `;
+        }).join('');
+
+    const bag3Rows = tps.length === 0
+      ? `<tr><td colspan="5" class="text-center text-slate-400 py-6">Belum ada Tujuan Pembelajaran (TP). Tambahkan di Panel Input atau klik + Tambah TP.</td></tr>`
+      : tps.map(tp => {
+          const meta = state.tpMetaMap[tp.kode] || {};
+          const teknikVal = meta.teknik || '';
+          const iktpVal = meta.iktp || '';
+          return `
+            <tr>
+              <td class="text-center font-semibold">
+                <div class="flex items-center justify-center gap-1">
+                  <span>${esc(tp.shortLabel)}</span>
+                  ${tp.isCustom ? `<button type="button" data-tp-nilai-del="${tp.customIdx}" class="no-print text-rose-500 hover:text-rose-700 font-bold leading-none" title="Hapus ${esc(tp.shortLabel)}">&times;</button>` : ''}
+                </div>
+              </td>
+              <td class="p-1">
+                ${tp.isCustom
+                  ? `<input type="text" data-custom-tp-idx="${tp.customIdx}" data-custom-tp-field="materi" value="${esc(tp.materi)}" class="w-full border border-slate-200 rounded px-1.5 py-0.5 text-[11px] bg-white" />`
+                  : `<span class="text-[11px]">${esc(tp.materi)}</span>`}
+              </td>
+              <td class="p-1">
+                ${tp.isCustom
+                  ? `<textarea rows="2" data-custom-tp-idx="${tp.customIdx}" data-custom-tp-field="rumusan" class="w-full border border-slate-200 rounded px-1.5 py-0.5 text-[11px] bg-white">${esc(tp.rumusan)}</textarea>`
+                  : `<span class="text-[11px]">${esc(tp.rumusan)}</span>`}
+              </td>
+              <td class="p-1"><textarea rows="2" data-tp-meta-key="${esc(tp.kode)}" data-tp-meta-field="teknik" class="w-full border border-slate-200 rounded px-1.5 py-0.5 text-[11px] bg-white">${esc(teknikVal)}</textarea></td>
+              <td class="p-1"><textarea rows="2" data-tp-meta-key="${esc(tp.kode)}" data-tp-meta-field="iktp" class="w-full border border-slate-200 rounded px-1.5 py-0.5 text-[11px] bg-white">${esc(iktpVal)}</textarea></td>
+            </tr>
+          `;
+        }).join('');
 
     return `
-      ${buildKopHTML()}
-      <div class="text-center mb-4">
-        <h2 class="text-lg font-bold text-navy-900 uppercase">DAFTAR NILAI (FORMATIF, SUMATIF LINGKUP MATERI, NTS &amp; SAS)</h2>
-        <p class="text-xs text-slate-600">${esc(id.mapel)} • ${esc(id.faseKelas)} • Semester ${esc(id.semester)} • KKTP: <strong>${batas}</strong></p>
-      </div>
-      ${buildTabIdentityHTML()}
+      <!-- BAGIAN I -->
+      <div class="mb-6">
+        ${buildKopHTML()}
+        <div class="text-center mb-3">
+          <h2 class="text-base font-bold text-navy-900 uppercase">DAFTAR NILAI PESERTA DIDIK KURIKULUM MERDEKA</h2>
+          <h3 class="text-sm font-bold text-navy-800 uppercase">BAGIAN I: REKAPITULASI ASESMEN SUMATIF DAN PENGOLAHAN NILAI RAPOR</h3>
+          <p class="text-[11px] text-slate-600 italic">(Mengacu pada Panduan Pembelajaran dan Asesmen Edisi Revisi Tahun 2025 - BSKAP Kemendikdasmen)</p>
+        </div>
+        ${buildTab9IdentityKM('KKTP (Interval/Skala)', kktpText)}
 
-      <div class="no-print mb-3 flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-navy-50 border border-navy-200 text-xs">
-        <span class="text-slate-700">Kolom formatif otomatis mengikuti TP. Tambah atau hapus kolom <strong>Sumatif Lingkup Materi (SLM)</strong> sesuai kebutuhan:</span>
-        <div class="flex items-center gap-1.5">
-          <button id="btn-add-slm" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition shadow-sm">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah SLM
-          </button>
-          ${slms.length > 1 ? `<button id="btn-remove-last-slm" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold transition shadow-sm">
-            <i data-lucide="minus" class="w-3.5 h-3.5"></i> Hapus SLM Terakhir
-          </button>` : ''}
+        <div class="no-print mb-3 flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-navy-50 border border-navy-200 text-xs">
+          <span class="text-slate-700">Sesuai Kurikulum Merdeka (PPA Revisi 2025): <strong>Nilai Rapor diolah HANYA dari Asesmen Sumatif</strong>. Tambah kolom <strong>TP</strong> atau <strong>SLM</strong> sesuai kebutuhan:</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-add-tp-nilai" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-navy-700 hover:bg-navy-800 text-white text-[11px] font-semibold transition shadow-sm">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah TP
+            </button>
+            <button id="btn-add-slm" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition shadow-sm">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah SLM
+            </button>
+            ${slms.length > 1 ? `<button id="btn-remove-last-slm" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold transition shadow-sm">
+              <i data-lucide="minus" class="w-3.5 h-3.5"></i> Hapus SLM Terakhir
+            </button>` : ''}
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="doc-table text-[11px]">
+            <thead>
+              <tr>
+                <th rowspan="2" class="w-8">No</th>
+                <th rowspan="2" class="w-20">NIS / NISN</th>
+                <th rowspan="2" class="min-w-[140px] text-left">Nama Peserta Didik</th>
+                <th rowspan="2" class="w-11">L/P</th>
+                <th colspan="${Math.max(1, tps.length) + slms.length + 1}">Asesmen Sumatif Lingkup Materi (SLM) per Tujuan Pembelajaran</th>
+                <th colspan="3">Sumatif Akhir Semester (ASAS/ASAT)*</th>
+                <th rowspan="2" class="w-14">Nilai<br>Rapor<br>(NR)</th>
+                <th colspan="2">Deskripsi Capaian Kompetensi Rapor</th>
+              </tr>
+              <tr>
+                ${tps.length === 0 ? `<th class="w-12">-</th>` : tps.map(tp => `
+                  <th class="min-w-[46px] px-1">
+                    <div class="flex items-center justify-center gap-0.5">
+                      <span>${esc(tp.shortLabel)}</span>
+                      ${tp.isCustom ? `<button type="button" data-tp-nilai-del="${tp.customIdx}" class="no-print text-rose-300 hover:text-white font-bold leading-none" title="Hapus ${esc(tp.shortLabel)}">&times;</button>` : ''}
+                    </div>
+                  </th>
+                `).join('')}
+                ${slms.map((slm, sIdx) => `
+                  <th class="min-w-[54px] px-1">
+                    <div class="flex items-center justify-center gap-0.5">
+                      <span>${esc(slm.label)}</span>
+                      ${slms.length > 1 ? `<button type="button" data-slm-del="${sIdx}" class="no-print text-rose-300 hover:text-white font-bold leading-none" title="Hapus ${esc(slm.label)}">&times;</button>` : ''}
+                    </div>
+                  </th>
+                `).join('')}
+                <th class="w-14">Rerata<br>SLM</th>
+                <th class="w-14">Non-Tes</th>
+                <th class="w-12">Tes</th>
+                <th class="w-14">Rerata<br>ASAS</th>
+                <th class="min-w-[140px]">Kompetensi yang Dikuasai<br>(Tertinggi)</th>
+                <th class="min-w-[140px]">Kompetensi yang Perlu Bimbingan<br>(Terendah)</th>
+              </tr>
+            </thead>
+            <tbody>${bag1Rows}</tbody>
+          </table>
+        </div>
+
+        <div class="mt-3 p-2.5 rounded border border-slate-300 bg-slate-50 text-[11px] text-slate-700 leading-relaxed">
+          <div class="font-bold text-navy-900 mb-1">Catatan Resmi Sesuai Panduan Pembelajaran dan Asesmen Edisi Revisi 2025:</div>
+          <div>1. Nilai Rapor diolah <strong>HANYA</strong> dari hasil asesmen sumatif (Sumatif Lingkup Materi dan/atau Sumatif Akhir Semester). Hasil asesmen formatif tidak digabungkan ke dalam pengolahan nilai rapor.</div>
+          <div>2. (*) Pelaksanaan Sumatif Akhir Semester (ASAS/ASAT) bersifat opsional (pilihan bagi satuan pendidikan/pendidik). Jika tidak dilaksanakan, Nilai Rapor diperoleh langsung dari pengolahan nilai Sumatif Lingkup Materi.</div>
+          <div>3. Opsi pengolahan Nilai Rapor dapat menggunakan: (a) Rata-rata (jika TP bersifat lepas/setara), (b) Pembobotan (jika TP bertingkat/berkelanjutan), atau (c) Persentase ketercapaian TP.</div>
+        </div>
+        ${buildSignatureHTML()}
+      </div>
+
+      <!-- BAGIAN II -->
+      <div class="page-break pt-4 mt-6 border-t-2 border-dashed border-slate-300 print:border-t-0">
+        <div class="text-center mb-3">
+          <h2 class="text-base font-bold text-navy-900 uppercase">DAFTAR NILAI PESERTA DIDIK KURIKULUM MERDEKA</h2>
+          <h3 class="text-sm font-bold text-navy-800 uppercase">BAGIAN II: LEMBAR OBSERVASI &amp; CATATAN ASESMEN FORMATIF (UMPAN BALIK PEMBELAJARAN)</h3>
+          <p class="text-[11px] text-slate-600 italic">(Mengacu pada Panduan Pembelajaran dan Asesmen Edisi Revisi Tahun 2025 - BSKAP Kemendikdasmen)</p>
+        </div>
+        ${buildTab9IdentityKM('Keterangan', 'Catatan Perkembangan Belajar')}
+        <div class="overflow-x-auto">
+          <table class="doc-table text-[11px]">
+            <thead>
+              <tr>
+                <th rowspan="2" class="w-8">No</th>
+                <th rowspan="2" class="min-w-[150px] text-left">Nama Peserta Didik</th>
+                <th colspan="${Math.max(1, tps.length)}">Ketercapaian Tujuan Pembelajaran pada Asesmen Formatif (Isi: T = Tercapai / PB = Perlu Bimbingan)</th>
+                <th rowspan="2" class="min-w-[170px]">Catatan Hasil Observasi / Umpan Balik Proses Belajar</th>
+                <th rowspan="2" class="min-w-[170px]">Tindak Lanjut Pembelajaran (Diferensiasi / Pendampingan)</th>
+              </tr>
+              <tr>
+                ${tps.length === 0 ? `<th class="w-12">-</th>` : tps.map(tp => `<th class="w-14">${esc(tp.shortLabel)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>${bag2Rows}</tbody>
+          </table>
+        </div>
+        <div class="mt-3 p-2.5 rounded border border-slate-300 bg-slate-50 text-[11px] text-slate-700 leading-relaxed">
+          <div class="font-bold text-navy-900 mb-1">Catatan Asesmen Formatif (<em>Assessment for Learning &amp; Assessment as Learning</em>):</div>
+          <div>1. Asesmen formatif bertujuan untuk memantau dan memperbaiki proses pembelajaran serta mengevaluasi pencapaian tujuan pembelajaran secara berkelanjutan.</div>
+          <div>2. Data pada tabel ini dapat berupa hasil observasi, diskusi, penugasan harian, kuis, atau refleksi diri peserta didik yang berfungsi sebagai bahan umpan balik dan <strong>tidak dimasukkan</strong> dalam perhitungan angka nilai rapor.</div>
         </div>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th rowspan="2" class="w-8">No</th>
-              <th rowspan="2" class="w-20">NIS</th>
-              <th rowspan="2" class="min-w-[160px] text-left">Nama Peserta Didik</th>
-              <th rowspan="2" class="w-14">Kls</th>
-              <th colspan="${Math.max(1, tps.length)}">Nilai Formatif (TP)</th>
-              <th rowspan="2" class="w-16">Rata²<br>Form.</th>
-              <th colspan="${slms.length}">Sumatif Lingkup Materi (SLM)</th>
-              <th rowspan="2" class="w-16">Rata²<br>SLM</th>
-              <th rowspan="2" class="w-16">NTS<br><span class="text-[9px] font-normal">(Tengah)</span></th>
-              <th rowspan="2" class="w-16">Sumatif<br>AS</th>
-              <th rowspan="2" class="w-16">Nilai<br>Rapor</th>
-              <th rowspan="2" class="w-24">Status KKTP</th>
-            </tr>
-            <tr>
-              ${tps.length === 0 ? `<th class="w-14">-</th>` : tps.map(tp => `<th class="w-14">${esc(tp.kode)}</th>`).join('')}
-              ${slms.map((slm, sIdx) => `
-                <th class="min-w-[74px] px-1">
-                  <div class="flex items-center justify-center gap-1">
-                    <span class="truncate">${esc(slm.label)}</span>
-                    ${slms.length > 1 ? `<button type="button" data-slm-del="${sIdx}" class="no-print text-rose-300 hover:text-white leading-none font-bold px-0.5" title="Hapus ${esc(slm.label)}">&times;</button>` : ''}
-                  </div>
-                </th>
-              `).join('')}
-            </tr>
-          </thead>
-          <tbody>
-            ${siswa.length === 0
-              ? `<tr><td colspan="${10 + Math.max(1, tps.length) + slms.length}" class="text-center text-slate-400 py-6">Belum ada data siswa. Tambahkan di Panel Input &gt; 5. Siswa.</td></tr>`
-              : siswa.map((sw, idx) => {
-                  let formSum = 0;
-                  let formCnt = 0;
-                  const tpCells = tps.length === 0
-                    ? `<td class="text-center">-</td>`
-                    : tps.map(tp => {
-                        const key = `${sw.id}_${tp.kode}`;
-                        const val = state.nilaiMap[key] ?? '';
-                        if (val !== '' && !isNaN(Number(val))) {
-                          formSum += Number(val);
-                          formCnt++;
-                        }
-                        return `<td class="p-1"><input type="number" min="0" max="100" data-nilai-key="${esc(key)}" value="${esc(val)}" class="w-full text-center border border-slate-200 rounded py-0.5 text-xs bg-white" /></td>`;
-                      }).join('');
-                  const avgForm = formCnt > 0 ? formSum / formCnt : null;
-
-                  let slmSum = 0;
-                  let slmCnt = 0;
-                  const slmCells = slms.map(slm => {
-                    const sKey = `${sw.id}_${slm.id}`;
-                    const sVal = state.nilaiMap[sKey] ?? '';
-                    if (sVal !== '' && !isNaN(Number(sVal))) {
-                      slmSum += Number(sVal);
-                      slmCnt++;
-                    }
-                    return `<td class="p-1"><input type="number" min="0" max="100" data-nilai-key="${esc(sKey)}" value="${esc(sVal)}" class="w-full text-center border border-slate-200 rounded py-0.5 text-xs bg-white" /></td>`;
-                  }).join('');
-                  const avgSlm = slmCnt > 0 ? slmSum / slmCnt : null;
-
-                  const ntsKey = `${sw.id}_NTS`;
-                  const sasKey = `${sw.id}_SAS`;
-                  const nts = state.nilaiMap[ntsKey] ?? '';
-                  const sas = state.nilaiMap[sasKey] ?? '';
-                  const parts = [];
-                  if (avgForm !== null) parts.push(avgForm);
-                  if (avgSlm !== null) parts.push(avgSlm);
-                  if (nts !== '' && !isNaN(Number(nts))) parts.push(Number(nts));
-                  if (sas !== '' && !isNaN(Number(sas))) parts.push(Number(sas));
-                  const rapor = parts.length > 0 ? (parts.reduce((a, b) => a + b, 0) / parts.length) : null;
-                  const tuntas = rapor !== null && rapor >= batas;
-                  return `
-                    <tr>
-                      <td class="text-center">${idx + 1}</td>
-                      <td class="text-center text-[11px]">${esc(sw.nis)}</td>
-                      <td class="font-medium">${esc(sw.nama)}</td>
-                      <td class="text-center">${esc(sw.kelas)}</td>
-                      ${tpCells}
-                      <td class="text-center font-semibold">${avgForm !== null ? avgForm.toFixed(1) : '-'}</td>
-                      ${slmCells}
-                      <td class="text-center font-semibold">${avgSlm !== null ? avgSlm.toFixed(1) : '-'}</td>
-                      <td class="p-1"><input type="number" min="0" max="100" data-nilai-key="${esc(ntsKey)}" value="${esc(nts)}" class="w-full text-center border border-slate-200 rounded py-0.5 text-xs bg-white" /></td>
-                      <td class="p-1"><input type="number" min="0" max="100" data-nilai-key="${esc(sasKey)}" value="${esc(sas)}" class="w-full text-center border border-slate-200 rounded py-0.5 text-xs bg-white" /></td>
-                      <td class="text-center font-extrabold text-navy-900">${rapor !== null ? rapor.toFixed(1) : '-'}</td>
-                      <td class="text-center font-bold text-[11px] ${rapor === null ? 'text-slate-400' : (tuntas ? 'text-emerald-700 bg-emerald-50' : 'text-rose-700 bg-rose-50')}">
-                        ${rapor === null ? '-' : (tuntas ? 'TUNTAS' : 'BELUM TUNTAS')}
-                      </td>
-                    </tr>
-                  `;
-                }).join('')}
-          </tbody>
-        </table>
+      <!-- BAGIAN III -->
+      <div class="page-break pt-4 mt-6 border-t-2 border-dashed border-slate-300 print:border-t-0">
+        <div class="text-center mb-3">
+          <h2 class="text-base font-bold text-navy-900 uppercase">DAFTAR NILAI PESERTA DIDIK KURIKULUM MERDEKA</h2>
+          <h3 class="text-sm font-bold text-navy-800 uppercase">BAGIAN III: PEMETAAN LINGKUP MATERI, TUJUAN PEMBELAJARAN (TP), DAN KRITERIA KETERCAPAIAN (KKTP)</h3>
+          <p class="text-[11px] text-slate-600 italic">(Mengacu pada Panduan Pembelajaran dan Asesmen Edisi Revisi Tahun 2025 - BSKAP Kemendikdasmen)</p>
+        </div>
+        ${buildTab9IdentityKM('Keterangan', 'Catatan Perkembangan Belajar')}
+        <div class="overflow-x-auto">
+          <table class="doc-table text-[11px]">
+            <thead>
+              <tr>
+                <th class="w-20">Kode TP</th>
+                <th class="w-44">Lingkup Materi</th>
+                <th>Rumusan Tujuan Pembelajaran (TP)</th>
+                <th class="w-48">Teknik &amp; Instrumen Asesmen</th>
+                <th class="w-56">Indikator Ketercapaian Tujuan Pembelajaran (IKTP)</th>
+              </tr>
+            </thead>
+            <tbody>${bag3Rows}</tbody>
+          </table>
+        </div>
+        <div class="mt-3 p-2.5 rounded border border-slate-300 bg-slate-50 text-[11px] text-slate-700 leading-relaxed">
+          <div class="font-bold text-navy-900 mb-1">Pedoman Penentuan Ketercapaian Tujuan Pembelajaran (KKTP):</div>
+          <div>Satuan pendidikan dan pendidik tidak lagi menggunakan KKM tunggal (angka batas lulus tunggal), melainkan menggunakan pendekatan:</div>
+          <div>&bull; <strong>Deskripsi Kriteria</strong> (Memadai / Belum Memadai pada kriteria yang ditetapkan), atau</div>
+          <div>&bull; <strong>Rubrik Penilaian</strong> (Baru Berkembang, Layak, Cakap, Mahir), atau</div>
+          <div>&bull; <strong>Interval Nilai</strong> (Contoh: 0&ndash;69 Perlu Bimbingan, 70&ndash;79 Cukup, 80&ndash;89 Baik, 90&ndash;100 Sangat Baik).</div>
+        </div>
+        ${buildSignatureHTML()}
       </div>
-      <div class="mt-2 text-[11px] text-slate-500">Rumus Nilai Rapor = Rata-rata dari (Rata-rata Formatif, Rata-rata Sumatif Lingkup Materi, NTS, Sumatif Akhir Semester).</div>
-      ${buildSignatureHTML()}
     `;
   }
 
@@ -8434,9 +9270,47 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       if (selKelas) selKelas.addEventListener('change', () => { state.jadwalKelasViewFilter = selKelas.value; renderOutput(); });
       const selGuru = document.getElementById('select-tab3-guru-filter');
       if (selGuru) selGuru.addEventListener('change', () => { state.jadwalGuruViewFilter = selGuru.value; renderOutput(); });
+      const selFontSize = document.getElementById('select-tab3-font-size');
+      if (selFontSize) selFontSize.addEventListener('change', () => {
+        state.jadwalFontSize = Number(selFontSize.value) || 9;
+        renderOutput();
+      });
       area.querySelectorAll('.induk-cell-input').forEach(inp => {
         inp.addEventListener('change', () => {
           updateJadwalCellDirect(inp.dataset.indukHari, inp.dataset.indukJam, inp.dataset.indukKelas, inp.value);
+        });
+      });
+      const btnToggleWaktu = document.getElementById('btn-toggle-pengaturan-waktu');
+      if (btnToggleWaktu) btnToggleWaktu.addEventListener('click', () => {
+        state.jadwalWaktuOpen = !state.jadwalWaktuOpen;
+        renderOutput();
+      });
+      const btnResetWaktu = document.getElementById('btn-reset-pengaturan-waktu');
+      if (btnResetWaktu) btnResetWaktu.addEventListener('click', () => {
+        state.jadwalWaktuConfig = getDefaultJadwalWaktuConfig();
+        state.jadwalWaktuConfig.jamTatapMuka = 40;
+        renderOutput();
+        showToast('Pengaturan waktu dikembalikan ke default.', 'info');
+      });
+      area.querySelectorAll('[data-jw-key]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          ensureJadwalWaktuConfig();
+          const k = inp.dataset.jwKey;
+          state.jadwalWaktuConfig[k] = (k === 'startSK' || k === 'startJM') ? inp.value : Math.max(0, Number(inp.value) || 0);
+          if (k === 'jamTatapMuka' && Number(inp.value) >= 10) {
+            state.identitas.menitJp = Number(inp.value);
+            const fMenit = document.getElementById('f-menit-jp');
+            if (fMenit) fMenit.value = state.identitas.menitJp;
+          }
+          renderOutput();
+        });
+      });
+      area.querySelectorAll('[data-wali-kelas]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          ensureJadwalWaktuConfig();
+          state.waliKelasMap[inp.dataset.waliKelas] = inp.value;
+          saveLocal();
+          renderOutput();
         });
       });
       const btnAll = document.getElementById('btn-tab3-load-all');
@@ -8564,27 +9438,27 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       return aoa;
     }
     if (tabNum === 9) {
-      const b = Number(id.kktpBatas) || 75;
-      const slms = (Array.isArray(state.slmList) && state.slmList.length > 0) ? state.slmList : [{ id: 'SLM1', label: 'SLM 1' }];
-      const header = ['No', 'NIS', 'Nama Siswa', 'Kelas', ...tpsSem.map(t => t.kode), 'Rata-rata Formatif', ...slms.map(x => x.label), 'Rata-rata SLM', 'NTS', 'Sumatif AS', 'Nilai Rapor', 'Status KKTP'];
+      ensureTab9State();
+      const tps9 = getTab9TPs();
+      const slms = state.slmList;
+      const header = ['No', 'NIS / NISN', 'Nama Peserta Didik', 'L/P', ...tps9.map(t => t.shortLabel), ...slms.map(x => x.label), 'Rerata SLM', 'ASAS Non-Tes', 'ASAS Tes', 'Rerata ASAS', 'Nilai Rapor (NR)', 'Kompetensi yang Dikuasai (Tertinggi)', 'Kompetensi yang Perlu Bimbingan (Terendah)'];
       const aoa = [header];
       state.siswaList.forEach((sw, i) => {
-        const vals = tpsSem.map(t => state.nilaiMap[`${sw.id}_${t.kode}`] ?? '');
-        const nums = vals.filter(v => v !== '' && !isNaN(Number(v))).map(Number);
-        const avgF = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : '';
+        const calc = computeTab9Row(sw, tps9, slms);
+        const lp = state.siswaLPMap[sw.id] ?? (sw.jk || sw.lp || '');
+        const tpVals = tps9.map(t => state.nilaiMap[`${sw.id}_SUM_${t.kode}`] ?? state.nilaiMap[`${sw.id}_${t.kode}`] ?? '');
         const slmVals = slms.map(x => state.nilaiMap[`${sw.id}_${x.id}`] ?? '');
-        const slmNums = slmVals.filter(v => v !== '' && !isNaN(Number(v))).map(Number);
-        const avgSlm = slmNums.length ? slmNums.reduce((a, b) => a + b, 0) / slmNums.length : '';
-        const nts = state.nilaiMap[`${sw.id}_NTS`] ?? '';
-        const sas = state.nilaiMap[`${sw.id}_SAS`] ?? '';
-        const parts = [];
-        if (avgF !== '') parts.push(avgF);
-        if (avgSlm !== '') parts.push(avgSlm);
-        if (nts !== '' && !isNaN(Number(nts))) parts.push(Number(nts));
-        if (sas !== '' && !isNaN(Number(sas))) parts.push(Number(sas));
-        const rapor = parts.length ? parts.reduce((a, b) => a + b, 0) / parts.length : '';
-        const status = rapor === '' ? '-' : (rapor >= b ? 'TUNTAS' : 'BELUM TUNTAS');
-        aoa.push([i + 1, sw.nis, sw.nama, sw.kelas, ...vals, avgF === '' ? '' : Number(avgF.toFixed(1)), ...slmVals, avgSlm === '' ? '' : Number(avgSlm.toFixed(1)), nts, sas, rapor === '' ? '' : Number(rapor.toFixed(1)), status]);
+        const high = state.nilaiDescMap[`${sw.id}_HIGH`] ?? calc.autoHigh;
+        const low = state.nilaiDescMap[`${sw.id}_LOW`] ?? calc.autoLow;
+        aoa.push([
+          i + 1, sw.nis || '', sw.nama || '', lp,
+          ...tpVals, ...slmVals,
+          calc.avgSlm === null ? '' : Number(calc.avgSlm.toFixed(1)),
+          calc.nonTes, calc.tes,
+          calc.avgAsas === null ? '' : Number(calc.avgAsas.toFixed(1)),
+          calc.rapor === null ? '' : Number(calc.rapor.toFixed(1)),
+          high, low
+        ]);
       });
       return aoa;
     }
@@ -8701,8 +9575,277 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     showToast('File Excel lengkap (13 sheet termasuk Soal STS & SAS) berhasil diunduh!', 'success');
   }
 
+  function safeExcelSheetName(name, fallback = 'Sheet') {
+    const cleaned = String(name || fallback).replace(/[\\\/?*\[\]:]/g, ' ').replace(/\s+/g, ' ').trim();
+    return (cleaned || fallback).slice(0, 31);
+  }
+
+  function exportTab3ExcelByMode() {
+    const wb = XLSX.utils.book_new();
+    const id = state.identitas || {};
+    const mode = state.jadwalViewMode || 'daftar';
+    const { lookup, kelasList } = getActiveJadwalLookup();
+    const _dynSlots = getComputedJadwalSlots();
+    const waktuMap = _dynSlots.waktuMap;
+    const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+    const maxJamByDay = { Senin: 8, Selasa: 10, Rabu: 10, Kamis: 9, Jumat: 5 };
+    const safeSem = normSemester(id.semester);
+
+    if (mode === 'induk') {
+      const kCols = JADWAL_KELAS_HEADERS;
+      const aoa = [];
+      aoa.push(['JADWAL PELAJARAN']);
+      aoa.push([`${id.sekolah || ''} | Semester ${id.semester || '-'} | Tahun Pelajaran ${id.tapel || '-'}`]);
+      aoa.push([]);
+      aoa.push(['Jam ke', 'WAKTU', 'SENIN', '', '', '', '', '', '', 'Jam ke', 'WAKTU', 'SELASA', '', '', '', '', '', '', 'RABU', '', '', '', '', '', '']);
+      aoa.push(['', '', ...kCols, '', '', ...kCols, ...kCols]);
+      const maxTop = Math.max(_dynSlots.senin.length, _dynSlots.selasaRabu.length);
+      for (let i = 0; i < maxTop; i++) {
+        const s = _dynSlots.senin[i];
+        const sr = _dynSlots.selasaRabu[i];
+        const row = [];
+        if (s) {
+          row.push(s.jam, s.waktu);
+          if (s.type === 'kbm') kCols.forEach(k => row.push(lookup[`Senin|${s.jam}|${k}`]?.kode || ''));
+          else if (s.type === 'bimbel') { row.push('', '', '', '', '', s.text, s.text); }
+          else { row.push(s.text, '', '', '', '', '', ''); }
+        } else { row.push('', '', '', '', '', '', '', '', ''); }
+        if (sr) {
+          row.push(sr.jam, sr.waktu);
+          if (sr.type === 'kbm') kCols.forEach(k => row.push(lookup[`Selasa|${sr.jam}|${k}`]?.kode || ''));
+          else if (sr.type === 'bimbel') { row.push('', '', '', '', '', sr.text, sr.text); }
+          else { row.push(sr.text, '', '', '', '', '', ''); }
+          if (sr.type === 'kbm') kCols.forEach(k => row.push(lookup[`Rabu|${sr.jam}|${k}`]?.kode || ''));
+          else if (sr.type === 'bimbel') { row.push('', '', '', '', '', 'BIMBEL', 'BIMBEL'); }
+          else { row.push(sr.rabuText !== undefined ? sr.rabuText : sr.text, '', '', '', '', '', ''); }
+        } else { row.push('', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''); }
+        aoa.push(row);
+      }
+      aoa.push([]);
+      aoa.push(['Jam ke', 'WAKTU', 'KAMIS', '', '', '', '', '', '', 'Jam ke', 'WAKTU', "JUM'AT (+ SABTU)"]);
+      aoa.push(['', '', ...kCols, '', '', ...kCols]);
+      const maxBot = Math.max(_dynSlots.kamis.length, _dynSlots.jumatSabtu.length);
+      for (let i = 0; i < maxBot; i++) {
+        const km = _dynSlots.kamis[i];
+        const js = _dynSlots.jumatSabtu[i];
+        const row = [];
+        if (km) {
+          row.push(km.jam, km.waktu);
+          if (km.type === 'kbm') kCols.forEach(k => row.push(lookup[`Kamis|${km.jam}|${k}`]?.kode || ''));
+          else if (km.type === 'bimbel') { row.push('', '', '', '', '', km.text, km.text); }
+          else { row.push(km.text, '', '', '', '', '', ''); }
+        } else { row.push('', '', '', '', '', '', '', '', ''); }
+        if (js) {
+          row.push(js.jam || (js.type === 'sabtu_data' ? '-' : ''), js.waktu || (js.type === 'sabtu_data' ? 'Sabtu' : ''));
+          if (js.type === 'kbm') kCols.forEach(k => row.push(lookup[`Jumat|${js.jam}|${k}`]?.kode || ''));
+          else { row.push(js.text, '', '', '', '', '', ''); }
+        } else { row.push('', '', '', '', '', '', '', '', ''); }
+        aoa.push(row);
+      }
+      aoa.push([]);
+      aoa.push(['', '', '', '', '', '', '', '', '', '', `${id.tempat || 'Kalipare'}, ${formatTanggalID(id.tanggal || '2026-07-20')}`]);
+      aoa.push(['', '', '', '', '', '', '', '', '', '', 'Kepala Sekolah,']);
+      aoa.push([]);
+      aoa.push(['', '', '', '', '', '', '', '', '', '', id.kepsekNama || 'ELISABET DWI BUDIATI, S.Pd']);
+      aoa.push(['', '', '', '', '', '', '', '', '', '', `NIP. ${id.kepsekNip || '197507312002122005'}`]);
+
+      const ws1 = XLSX.utils.aoa_to_sheet(aoa);
+      autoFitCols(ws1, aoa);
+      XLSX.utils.book_append_sheet(wb, ws1, 'Jadwal_Induk');
+
+      const legAoa = [['DAFTAR NAMA DAN KODE GURU'], [`${id.sekolah || ''} | Semester ${id.semester || '-'} | Tahun Pelajaran ${id.tapel || '-'}`], [], ['NAMA GURU', 'KODE', 'MATA PELAJARAN']];
+      getGroupedGuruLegend().forEach(g => g.items.forEach(it => legAoa.push([g.nama, it.kode, it.mapel])));
+      const ws2 = XLSX.utils.aoa_to_sheet(legAoa);
+      autoFitCols(ws2, legAoa);
+      XLSX.utils.book_append_sheet(wb, ws2, 'Nama_Kode_Guru');
+
+      XLSX.writeFile(wb, `Jadwal_Pelajaran_Induk_${safeSem}.xlsx`);
+      showToast('Jadwal Induk + Daftar Nama & Kode Guru berhasil diekspor ke Excel.', 'success');
+      return;
+    }
+
+    if (mode === 'kelas') {
+      const filterK = state.jadwalKelasViewFilter || 'ALL';
+      const targets = filterK === 'ALL' ? kelasList : kelasList.filter(k => k === filterK);
+      targets.forEach(kelas => {
+        const wali = (state.waliKelasMap && state.waliKelasMap[kelas]) || '-';
+        const aoa = [
+          [`JADWAL PELAJARAN KELAS ${kelas}`],
+          ['Nama Satuan Pendidikan', id.sekolah || '-', '', 'Semester', id.semester || '-'],
+          ['Kelas', `Kelas ${kelas}`, '', 'Tahun Pelajaran', id.tapel || '-'],
+          ['Nama Wali Kelas', wali],
+          [],
+          ['Jam', ...days]
+        ];
+        const _findW = (arr, pred) => { const f = (arr || []).find(pred); return f ? (f.waktu || '') : ''; };
+        if (/^9/.test(String(kelas || '').trim().toUpperCase())) {
+          aoa.push([
+            'Ke-0',
+            `BIMBEL [${_findW(_dynSlots.senin, sl => sl.type === 'bimbel')}]`,
+            `BIMBEL [${_findW(_dynSlots.selasaRabu, sl => sl.type === 'bimbel')}]`,
+            `BIMBEL [${_findW(_dynSlots.selasaRabu, sl => sl.type === 'bimbel')}]`,
+            `BIMBEL [${_findW(_dynSlots.kamis, sl => sl.type === 'bimbel')}]`,
+            '—'
+          ]);
+        }
+        for (let jam = 1; jam <= 10; jam++) {
+          const row = [`Ke-${jam}`];
+          days.forEach(h => {
+            if (jam > maxJamByDay[h]) { row.push('—'); return; }
+            const c = lookup[`${h}|${jam}|${kelas}`];
+            if (!c) {
+
+              row.push('-');
+              return;
+            }
+            const w = waktuMap[`${h}|${jam}`] || c.pukul || '';
+            row.push(`${c.kode} - ${c.mapel} (${c.guru || '-'}) [${w}]`);
+          });
+          aoa.push(row);
+          if (jam === 3) {
+            aoa.push([
+              'Ist. 1',
+              `ISTIRAHAT [${_findW(_dynSlots.senin, sl => sl.type === 'merged' && sl.text === 'ISTIRAHAT')}]`,
+              `ISTIRAHAT [${_findW(_dynSlots.selasaRabu, sl => sl.type === 'merged' && sl.text === 'ISTIRAHAT')}]`,
+              `ISTIRAHAT [${_findW(_dynSlots.selasaRabu, sl => sl.type === 'merged' && sl.text === 'ISTIRAHAT')}]`,
+              `ISTIRAHAT [${_findW(_dynSlots.kamis, sl => sl.type === 'merged' && sl.text === 'ISTIRAHAT')}]`,
+              `ISTIRAHAT [${_findW(_dynSlots.jumatSabtu, sl => sl.type === 'merged' && sl.text === 'ISTIRAHAT')}]`
+            ]);
+          }
+          if (jam === 7) {
+            aoa.push([
+              'Ist. 2',
+              `ISTIRAHAT + SHOLAT DHUHUR [${_findW(_dynSlots.senin, sl => sl.type === 'merged' && /ISTIRAHAT \+ SHOLAT/i.test(sl.text))}]`,
+              `ISTIRAHAT + SHOLAT DHUHUR [${_findW(_dynSlots.selasaRabu, sl => sl.type === 'merged' && /ISTIRAHAT \+ SHOLAT/i.test(sl.text))}]`,
+              `ISTIRAHAT + SHOLAT DHUHUR [${_findW(_dynSlots.selasaRabu, sl => sl.type === 'merged' && /ISTIRAHAT \+ SHOLAT/i.test(sl.text))}]`,
+              `ISTIRAHAT + SHOLAT DHUHUR [${_findW(_dynSlots.kamis, sl => sl.type === 'merged' && /ISTIRAHAT \+ SHOLAT/i.test(sl.text))}]`,
+              '—'
+            ]);
+            aoa.push([
+              'MADIN',
+              `MADIN [${_findW(_dynSlots.senin, sl => sl.type === 'merged' && sl.text === 'MADIN')}]`,
+              `MADIN [${_findW(_dynSlots.selasaRabu, sl => sl.type === 'merged' && sl.text === 'MADIN')}]`,
+              `MADIN [${_findW(_dynSlots.selasaRabu, sl => sl.type === 'merged' && sl.text === 'MADIN')}]`,
+              `MADIN [${_findW(_dynSlots.kamis, sl => sl.type === 'merged' && sl.text === 'MADIN')}]`,
+              '—'
+            ]);
+          }
+        }
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        autoFitCols(ws, aoa);
+        XLSX.utils.book_append_sheet(wb, ws, safeExcelSheetName(`Kelas_${kelas}`, 'Kelas'));
+      });
+      const fname = filterK === 'ALL' ? `Jadwal_Semua_Kelas_${safeSem}.xlsx` : `Jadwal_Kelas_${filterK}_${safeSem}.xlsx`;
+      XLSX.writeFile(wb, fname);
+      showToast(`Jadwal Per Kelas (${targets.length} sheet) berhasil diekspor ke Excel.`, 'success');
+      return;
+    }
+
+    if (mode === 'guru') {
+      const filterG = state.jadwalGuruViewFilter || 'ALL';
+      const srcList = (state.jadwalList && state.jadwalList.length > 0) ? state.jadwalList : buildMasterJadwalList('');
+      const guruMap = {};
+      srcList.forEach(item => {
+        const kd = String(item.kode || '').trim().toUpperCase();
+        const info = resolveKodeGuru(kd);
+        const nama = (item.guru || (info ? info.nama : '') || kd || 'Guru').trim();
+        if (!guruMap[nama]) guruMap[nama] = { nama, kodes: new Set(), mapels: new Set(), slots: {}, totalJp: 0 };
+        if (kd) guruMap[nama].kodes.add(kd);
+        const mp = item.mapel || (info ? info.mapel : '');
+        if (mp) guruMap[nama].mapels.add(mp);
+        const h = String(item.hari || '').replace(/jum'at/i, 'Jumat').trim();
+        parseJamRange(item.jamKe).forEach(jn => {
+          const sk = `${h}|${jn}`;
+          if (!guruMap[nama].slots[sk]) guruMap[nama].slots[sk] = [];
+          guruMap[nama].slots[sk].push({ kelas: item.kelas, kode: kd, mapel: mp, pukul: waktuMap[sk] || item.pukul || '' });
+          guruMap[nama].totalJp++;
+        });
+      });
+      const allGurus = Object.values(guruMap).sort((a, b) => a.nama.localeCompare(b.nama));
+      const targets = filterG === 'ALL' ? allGurus : allGurus.filter(g => g.nama === filterG);
+      const usedNames = new Set();
+      targets.forEach((g, idx) => {
+        let sName = safeExcelSheetName(g.nama, `Guru_${idx + 1}`);
+        if (usedNames.has(sName)) sName = safeExcelSheetName(`${sName.slice(0, 27)}_${idx + 1}`, `Guru_${idx + 1}`);
+        usedNames.add(sName);
+        const aoa = [
+          [`JADWAL MENGAJAR GURU - ${g.nama}`],
+          ['Nama Satuan Pendidikan', id.sekolah || '-', '', 'Semester', id.semester || '-'],
+          ['Nama Guru', g.nama, '', 'Tahun Pelajaran', id.tapel || '-'],
+          ['Mata Pelajaran', Array.from(g.mapels).join(', ') || '-', '', 'Total JP', `${g.totalJp} JP / minggu`],
+          [],
+          ['Jam', ...days]
+        ];
+        for (let jam = 1; jam <= 10; jam++) {
+          const row = [`Ke-${jam}`];
+          days.forEach(h => {
+            if (jam > maxJamByDay[h]) { row.push('—'); return; }
+            const hits = g.slots[`${h}|${jam}`];
+            if (!hits || !hits.length) { row.push('-'); return; }
+            row.push(hits.map(hit => `${hit.kelas} (${hit.kode}) - ${hit.mapel} [${hit.pukul}]`).join(' / '));
+          });
+          aoa.push(row);
+        }
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        autoFitCols(ws, aoa);
+        XLSX.utils.book_append_sheet(wb, ws, sName);
+      });
+      const safeGuru = filterG === 'ALL' ? 'Semua_Guru' : filterG.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+      XLSX.writeFile(wb, `Jadwal_Guru_${safeGuru}_${safeSem}.xlsx`);
+      showToast(`Jadwal Per Guru (${targets.length} sheet) berhasil diekspor ke Excel.`, 'success');
+      return;
+    }
+
+    // Default mode: 'daftar'
+    const aoa = buildSheetAOAForTab(3);
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    autoFitCols(ws, aoa);
+    XLSX.utils.book_append_sheet(wb, ws, 'Daftar_Jadwal');
+    XLSX.writeFile(wb, `Daftar_Jadwal_Validasi_${safeSem}.xlsx`);
+    showToast('Daftar & Validasi Jadwal berhasil diekspor ke Excel.', 'success');
+  }
+
   function exportActiveTabExcel() {
-    if (typeof XLSX === 'undefined') return;
+    if (typeof XLSX === 'undefined') { showToast('Library SheetJS belum termuat.', 'error'); return; }
+    if (state.activeTab === 3) {
+      exportTab3ExcelByMode();
+      return;
+    }
+    if (state.activeTab === 9) {
+      ensureTab9State();
+      const wb9 = XLSX.utils.book_new();
+      const aoa1 = buildSheetAOAForTab(9);
+      const ws1 = XLSX.utils.aoa_to_sheet(aoa1);
+      autoFitCols(ws1, aoa1);
+      XLSX.utils.book_append_sheet(wb9, ws1, 'Bagian_I_Sumatif_Rapor');
+
+      const tps9 = getTab9TPs();
+      const aoa2 = [['No', 'Nama Peserta Didik', ...tps9.map(t => t.shortLabel), 'Catatan Hasil Observasi / Umpan Balik', 'Tindak Lanjut Pembelajaran']];
+      state.siswaList.forEach((sw, i) => {
+        aoa2.push([
+          i + 1, sw.nama || '',
+          ...tps9.map(t => state.formatifMap[`${sw.id}_F_${t.kode}`] || ''),
+          state.formatifMap[`${sw.id}_OBS`] || '',
+          state.formatifMap[`${sw.id}_TL`] || ''
+        ]);
+      });
+      const ws2 = XLSX.utils.aoa_to_sheet(aoa2);
+      autoFitCols(ws2, aoa2);
+      XLSX.utils.book_append_sheet(wb9, ws2, 'Bagian_II_Formatif');
+
+      const aoa3 = [['Kode TP', 'Lingkup Materi', 'Rumusan Tujuan Pembelajaran (TP)', 'Teknik & Instrumen Asesmen', 'Indikator Ketercapaian Tujuan Pembelajaran (IKTP)']];
+      tps9.forEach(tp => {
+        const meta = state.tpMetaMap[tp.kode] || {};
+        aoa3.push([tp.shortLabel, tp.materi, tp.rumusan, meta.teknik || '', meta.iktp || '']);
+      });
+      const ws3 = XLSX.utils.aoa_to_sheet(aoa3);
+      autoFitCols(ws3, aoa3);
+      XLSX.utils.book_append_sheet(wb9, ws3, 'Bagian_III_Pemetaan_TP');
+
+      XLSX.writeFile(wb9, 'Daftar_Nilai_Kurikulum_Merdeka.xlsx');
+      showToast('Daftar Nilai (Bagian I, II & III) berhasil diekspor ke Excel.', 'success');
+      return;
+    }
     const wb = XLSX.utils.book_new();
     const aoa = buildSheetAOAForTab(state.activeTab);
     const ws = XLSX.utils.aoa_to_sheet(aoa);
@@ -9666,8 +10809,34 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     // Output interactive delegation (Daftar Nilai, Jurnal, Modul selector, Checklist)
     document.getElementById('output-area').addEventListener('input', (e) => {
       if (e.target.dataset.nilaiKey) {
+        ensureTab9State();
         state.nilaiMap[e.target.dataset.nilaiKey] = e.target.value;
-        renderOutput();
+        saveLocal();
+      } else if (e.target.dataset.nilaiDesc) {
+        ensureTab9State();
+        state.nilaiDescMap[e.target.dataset.nilaiDesc] = e.target.value;
+        saveLocal();
+      } else if (e.target.dataset.formatifKey) {
+        ensureTab9State();
+        state.formatifMap[e.target.dataset.formatifKey] = e.target.value;
+        saveLocal();
+      } else if (e.target.dataset.customTpIdx !== undefined) {
+        ensureTab9State();
+        const cIdx = Number(e.target.dataset.customTpIdx);
+        const field = e.target.dataset.customTpField;
+        if (state.customTPNilai[cIdx] && field) {
+          state.customTPNilai[cIdx][field] = e.target.value;
+          saveLocal();
+        }
+      } else if (e.target.dataset.tpMetaKey) {
+        ensureTab9State();
+        const tpK = e.target.dataset.tpMetaKey;
+        const field = e.target.dataset.tpMetaField;
+        if (!state.tpMetaMap[tpK]) state.tpMetaMap[tpK] = {};
+        if (field) {
+          state.tpMetaMap[tpK][field] = e.target.value;
+          saveLocal();
+        }
       } else if (e.target.dataset.soalIdx !== undefined) {
         const sIdx = Number(e.target.dataset.soalIdx);
         const item = (state.soalList || [])[sIdx];
@@ -9888,6 +11057,23 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       } else if (e.target.closest('[data-soal-img-clear]')) {
         const idx = Number(e.target.closest('[data-soal-img-clear]').dataset.soalImgClear);
         if (state.soalList[idx]) { state.soalList[idx].stimImg = ''; renderOutput(); }
+      } else if (e.target.closest('#btn-add-tp-nilai')) {
+        ensureTab9State();
+        const existingTPs = getTab9TPs();
+        const nextNum = existingTPs.length + 1;
+        state.customTPNilai.push({ id: 'CTP_' + uid(), kode: `TP ${nextNum}`, materi: '', rumusan: '' });
+        renderOutput();
+        showToast(`Kolom TP ${nextNum} ditambahkan.`, 'success');
+      } else if (e.target.closest('[data-tp-nilai-del]')) {
+        ensureTab9State();
+        const delIdx = Number(e.target.closest('[data-tp-nilai-del]').dataset.tpNilaiDel);
+        if (!isNaN(delIdx) && state.customTPNilai[delIdx]) {
+          const removed = state.customTPNilai.splice(delIdx, 1)[0];
+          const baseCount = buildTPList(state.identitas.semester).length;
+          state.customTPNilai.forEach((c, i) => { c.kode = `TP ${baseCount + i + 1}`; });
+          renderOutput();
+          showToast(`Kolom ${removed.kode || 'TP'} dihapus.`, 'info');
+        }
       } else if (e.target.closest('#btn-add-slm')) {
         if (!Array.isArray(state.slmList)) state.slmList = [{ id: 'SLM1', label: 'SLM 1' }];
         const nextNum = state.slmList.length + 1;
@@ -9914,7 +11100,21 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
     });
 
     document.getElementById('output-area').addEventListener('change', (e) => {
-      if (e.target.id === 'rekap-absen-filter-kelas') {
+      if (e.target.dataset.siswaLp) {
+        ensureTab9State();
+        state.siswaLPMap[e.target.dataset.siswaLp] = e.target.value;
+        saveLocal();
+      } else if (e.target.dataset.formatifKey) {
+        ensureTab9State();
+        state.formatifMap[e.target.dataset.formatifKey] = e.target.value;
+        saveLocal();
+        renderOutput();
+      } else if (e.target.dataset.nilaiKey) {
+        ensureTab9State();
+        state.nilaiMap[e.target.dataset.nilaiKey] = e.target.value;
+        saveLocal();
+        renderOutput();
+      } else if (e.target.id === 'rekap-absen-filter-kelas') {
         state.rekapAbsenFilterKelas = e.target.value;
         saveLocal();
         renderOutput();
@@ -10060,6 +11260,57 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       return activeBtn ? activeBtn.textContent.trim() : `Panel_${state.activeTab}`;
     }
 
+    function convertKopToWordTable(rootEl) {
+      const isTnr = rootEl.querySelector('.jadwal-tnr') !== null;
+      const kopFont = isTnr ? "'Times New Roman', Times, serif" : "Calibri, Arial, sans-serif";
+      rootEl.querySelectorAll('.kop-official').forEach(kop => {
+        const imgs = kop.querySelectorAll('img');
+        const leftSrc = imgs[0] ? imgs[0].getAttribute('src') : KOP_LOGO_DATA_URI;
+        const leftAlt = imgs[0] ? (imgs[0].getAttribute('alt') || 'Logo Kiri') : 'Logo Kiri';
+        const rightSrc = imgs[1] ? imgs[1].getAttribute('src') : KOP_LOGO_SMP_DATA_URI;
+        const rightAlt = imgs[1] ? (imgs[1].getAttribute('alt') || 'Logo Kanan') : 'Logo Kanan';
+        const pemdas = Array.from(kop.querySelectorAll('.kop-pemda')).map(el => el.innerHTML);
+        const sekolah = kop.querySelector('.kop-sekolah')?.innerHTML || '';
+        const alamat = kop.querySelector('.kop-alamat')?.innerHTML || '';
+        const tbl = document.createElement('table');
+        tbl.setAttribute('width', '100%');
+        tbl.setAttribute('border', '0');
+        tbl.setAttribute('cellpadding', '0');
+        tbl.setAttribute('cellspacing', '0');
+        tbl.setAttribute('style', `width:100%;border-collapse:collapse;border:none;border-bottom:3px double #0f172a;margin:0 0 8pt 0;font-family:${kopFont};`);
+        tbl.innerHTML = `<tr>
+          <td width="76" align="center" valign="middle" style="border:none;padding:0 4pt 6pt 0;width:76px;text-align:center;vertical-align:middle;">
+            <img src="${leftSrc}" alt="${esc(leftAlt)}" width="58" height="58" style="width:58px;height:58px;display:block;margin:0 auto;border:0;" />
+          </td>
+          <td align="center" valign="middle" style="border:none;padding:0 4pt 6pt 4pt;text-align:center;vertical-align:middle;line-height:1.18;">
+            ${pemdas.map(p => `<div style="font-size:10.5pt;font-weight:bold;text-transform:uppercase;color:#0f172a;">${p}</div>`).join('')}
+            <div style="font-size:14pt;font-weight:bold;text-transform:uppercase;color:#0f172a;margin-top:2pt;">${sekolah}</div>
+            <div style="font-size:8.5pt;color:#334155;margin-top:2pt;">${alamat}</div>
+          </td>
+          <td width="76" align="center" valign="middle" style="border:none;padding:0 0 6pt 4pt;width:76px;text-align:center;vertical-align:middle;">
+            <img src="${rightSrc}" alt="${esc(rightAlt)}" width="58" height="58" style="width:58px;height:58px;display:block;margin:0 auto;border:0;" />
+          </td>
+        </tr>`;
+        kop.parentNode.replaceChild(tbl, kop);
+      });
+    }
+
+    function replaceIndukInputsWithText(rootEl) {
+      rootEl.querySelectorAll('input.induk-cell-input').forEach(inp => {
+        const td = inp.parentNode;
+        if (td && td.tagName === 'TD') {
+          td.setAttribute('align', 'center');
+          td.setAttribute('valign', 'middle');
+          td.style.textAlign = 'center';
+          td.style.verticalAlign = 'middle';
+        }
+        const span = document.createElement('span');
+        span.textContent = inp.value || '';
+        span.setAttribute('style', `display:block;width:100%;text-align:center;font-weight:bold;color:${inp.style.color || '#0f172a'};font-size:${inp.style.fontSize || 'inherit'};line-height:1.15;`);
+        td.replaceChild(span, inp);
+      });
+    }
+
     function downloadActivePanelWord() {
       const area = document.getElementById('output-area');
       if (!area || !area.innerHTML.trim()) {
@@ -10067,39 +11318,50 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
         return;
       }
       const clone = area.cloneNode(true);
-      clone.querySelectorAll('.no-print, button, select, input[type="file"]').forEach(el => el.remove());
-      const title = getActivePanelTitle();
+      clone.querySelectorAll('.no-print, button, select, input[type="file"], datalist').forEach(el => el.remove());
+      replaceIndukInputsWithText(clone);
+      clone.querySelectorAll('.jadwal-induk-main-page table.induk-grid-table tbody tr').forEach(tr => {
+        const hasContent = tr.textContent.replace(/\s+/g, '').length > 0 || tr.querySelector('td[rowspan]');
+        if (!hasContent) tr.remove();
+      });
+      convertKopToWordTable(clone);
+
+      const isJadwalTab = state.activeTab === 3;
+      const isIndukMode = isJadwalTab && state.jadwalViewMode === 'induk';
+      const fontPt = getJadwalFontSizePt();
+      const baseFont = isJadwalTab ? "'Times New Roman', Times, serif" : "Calibri, Arial, sans-serif";
+      const pageSizeCss = isIndukMode
+        ? '@page WordSection1 { size: 29.7cm 21.0cm; mso-page-orientation: landscape; margin: 0.7cm 0.9cm; } div.WordSection1 { page: WordSection1; }'
+        : '@page { size: A4 portrait; margin: 1.2cm; }';
+
+      const title = isIndukMode ? 'Jadwal_Pelajaran' : getActivePanelTitle();
       const id = state.identitas || {};
       const safeTitle = title.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
       const safeMapel = String(id.mapel || 'Mapel').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
       const safeSem = normSemester(id.semester);
-      const filename = `${safeTitle}_${safeMapel}_${safeSem}.doc`;
+      const filename = isIndukMode ? `Jadwal_Pelajaran_${safeSem}.doc` : `${safeTitle}_${safeMapel}_${safeSem}.doc`;
 
       const wordDoc = `<!DOCTYPE html>
 <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
 <head>
 <meta charset="utf-8" />
-<title>${esc(title)} - ${esc(id.mapel || '')}</title>
+<title>${esc(isIndukMode ? 'JADWAL PELAJARAN' : title)} - ${esc(id.sekolah || '')}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
 <style>
-  @page { size: A4 portrait; margin: 1.2cm; }
-  body { font-family: Calibri, Arial, sans-serif; font-size: 9.5pt; color: #0f172a; line-height: 1.3; }
-  .kop-official { display: table; width: 100%; border-bottom: 3px double #0f172a; padding-bottom: 6px; margin-bottom: 12px; }
-  .kop-official > div { display: table-cell; vertical-align: middle; }
-  .kop-logo-box { width: 62px; text-align: center; }
-  .kop-logo-img { width: 58px; height: 58px; object-fit: contain; }
-  .kop-pemda { font-size: 10.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; text-align: center; line-height: 1.2; }
-  .kop-sekolah { font-size: 14pt; font-weight: bold; text-transform: uppercase; color: #0f172a; text-align: center; line-height: 1.2; margin-top: 2px; }
-  .kop-alamat { font-size: 8.5pt; color: #475569; text-align: center; margin-top: 2px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 6px; margin-bottom: 8px; }
-  th, td { border: 1px solid #334155; padding: 4px 5px; font-size: 8.5pt; vertical-align: top; }
-  thead th { background-color: #e2e8f0; color: #0f172a; font-weight: bold; }
+  ${pageSizeCss}
+  body { font-family: ${baseFont}; font-size: ${isJadwalTab ? fontPt + 'pt' : '9.5pt'}; color: #0f172a; line-height: 1.18; margin: 0; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 3pt; margin-bottom: 5pt; }
+  th, td { border: 1px solid #334155; padding: ${isIndukMode ? '1.5pt 2pt' : '4px 5px'}; font-size: ${isIndukMode ? fontPt + 'pt' : '8.5pt'}; vertical-align: middle; font-family: ${baseFont}; }
+  thead th { background-color: #e2e8f0; color: #0f172a; font-weight: bold; text-align: center; }
   .ineffective-cell { background-color: #fecaca; }
   .active-jp-cell { background-color: #bbf7d0; }
-  h1, h2, h3, h4 { margin: 6px 0 4px 0; color: #0f172a; }
-  .page-break { page-break-before: always; }
+  h1, h2, h3, h4 { margin: 4pt 0 2pt 0; color: #0f172a; font-family: ${baseFont}; text-align: center; }
+  table.ttd-kepsek-table { width: 100% !important; border: none !important; border-collapse: collapse !important; table-layout: fixed !important; page-break-inside: avoid !important; break-inside: avoid !important; background: transparent !important; } table.ttd-kepsek-table td, table.ttd-kepsek-table tr { border: none !important; background: transparent !important; }
+  td.induk-kode-cell { text-align: center !important; vertical-align: middle !important; }
+  .page-break, .jadwal-induk-legend-page { page-break-before: always; break-before: page; }
 </style>
 </head>
-<body>${clone.innerHTML}</body>
+<body><div class="WordSection1">${clone.innerHTML}</div></body>
 </html>`;
 
       const blob = new Blob(['﻿', wordDoc], { type: 'application/msword;charset=utf-8' });
@@ -10114,14 +11376,135 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       showToast(`Panel "${title}" berhasil diunduh sebagai Word (${filename}).`, 'success');
     }
 
+    function downloadActivePanelPDF() {
+      const area = document.getElementById('output-area');
+      if (!area || !area.innerHTML.trim()) {
+        showToast('Panel aktif belum memiliki konten untuk dicetak ke PDF.', 'warning');
+        return;
+      }
+      const isJadwalTab = state.activeTab === 3;
+      const isIndukMode = isJadwalTab && state.jadwalViewMode === 'induk';
+      const fontPt = getJadwalFontSizePt();
+      const baseFont = isJadwalTab ? "'Times New Roman', Times, serif" : "'Inter', Arial, sans-serif";
+      const pageSize = isIndukMode ? 'A4 landscape' : 'A4 portrait';
+      const pageMargin = isIndukMode ? '6mm 8mm' : '10mm';
+
+      const clone = area.cloneNode(true);
+      clone.querySelectorAll('.no-print, button, select, input[type="file"], datalist').forEach(el => el.remove());
+      replaceIndukInputsWithText(clone);
+      clone.querySelectorAll('.jadwal-induk-main-page table.induk-grid-table tbody tr').forEach(tr => {
+        const hasContent = tr.textContent.replace(/\s+/g, '').length > 0 || tr.querySelector('td[rowspan]');
+        if (!hasContent) tr.remove();
+      });
+
+      const firstKop = clone.querySelector('.kop-official');
+      const kopMarkup = firstKop ? firstKop.outerHTML : buildKopHTML();
+      if (firstKop) firstKop.remove();
+
+      const docTitle = isIndukMode ? 'JADWAL PELAJARAN' : getActivePanelTitle();
+      const win = window.open('', '_blank');
+      if (!win) {
+        window.print();
+        showToast('Popup diblokir browser — menggunakan dialog cetak (pilih Simpan sebagai PDF).', 'warning');
+        return;
+      }
+      win.document.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<title>${esc(docTitle)} - ${esc((state.identitas && state.identitas.sekolah) || '')}</title>
+<style>
+  @page { size: ${pageSize}; margin: ${pageMargin}; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  html, body { background: #ffffff; color: #0f172a; margin: 0; padding: 0; font-family: ${baseFont}; font-size: ${isJadwalTab ? fontPt + 'pt' : '9.5pt'}; }
+  .no-print { display: none !important; }
+  .kop-official { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 6px; margin-bottom: 8px; border-bottom: 3px double #0f172a; }
+  .kop-logo-box { width: 60px; height: 60px; min-width: 60px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .kop-logo-img { width: 58px; height: 58px; object-fit: contain; display: block; }
+  .kop-pemda { font-size: 10pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; line-height: 1.18; }
+  .kop-sekolah { font-size: 14pt; font-weight: bold; text-transform: uppercase; text-align: center; line-height: 1.18; margin-top: 2px; }
+  .kop-alamat { font-size: 8.5pt; color: #475569; text-align: center; margin-top: 2px; }
+  table.print-kop-shell { width: 100%; border-collapse: collapse; border: none; margin: 0; }
+  table.print-kop-shell > thead { display: table-header-group; }
+  table.print-kop-shell > thead > tr > td,
+  table.print-kop-shell > tbody > tr > td { border: none; padding: 0; background: transparent; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #334155; padding: ${isIndukMode ? '1px 2px' : '3px 4px'}; line-height: 1.12; vertical-align: middle; font-family: ${baseFont}; }
+  .text-center { text-align: center; }
+  .text-left { text-align: left; }
+  .font-bold { font-weight: bold; }
+  .font-semibold { font-weight: 600; }
+  .uppercase { text-transform: uppercase; }
+  .underline { text-decoration: underline; }
+  .mb-2 { margin-bottom: 6px; }
+  .mb-3 { margin-bottom: 8px; }
+  .mb-4 { margin-bottom: 10px; }
+  .space-y-2 > * + * { margin-top: 6px; }
+  .grid { display: grid; gap: 8px; }
+  .bg-slate-50\\/70 { background-color: #f8fafc; }
+  .bg-slate-100 { background-color: #f1f5f9; }
+  .bg-slate-200\\/80 { background-color: #e2e8f0; }
+  .bg-yellow-300 { background-color: #fde047; }
+  .bg-purple-700 { background-color: #7e22ce; }
+  .bg-\\[\\#0ea5e9\\] { background-color: #0ea5e9; }
+  .bg-\\[\\#0284c7\\] { background-color: #0284c7; }
+  .bg-\\[\\#bae6fd\\] { background-color: #bae6fd; }
+  .bg-\\[\\#1e293b\\] { background-color: #1e293b; }
+  .bg-\\[\\#1e3a5f\\] { background-color: #1e3a5f; }
+  .bg-\\[\\#5b21b6\\] { background-color: #5b21b6; }
+  .bg-\\[\\#0f172a\\] { background-color: #0f172a; }
+  .bg-\\[\\#b91c1c\\] { background-color: #b91c1c; }
+  .bg-\\[\\#16a34a\\] { background-color: #16a34a; }
+  .bg-\\[\\#fce7f3\\] { background-color: #fce7f3; }
+  .bg-\\[\\#fef3c7\\] { background-color: #fef3c7; }
+  .jadwal-induk-main-page table.induk-grid-table { width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; }
+  .jadwal-induk-main-page table.induk-grid-table th,
+  .jadwal-induk-main-page table.induk-grid-table td { text-align: center !important; vertical-align: middle !important; line-height: 1.14 !important; height: 17px !important; padding: 1.5px 1px !important; }
+  .jadwal-induk-main-page table.induk-ket-inner { width: 100% !important; table-layout: auto !important; border-collapse: collapse !important; }
+  .jadwal-induk-main-page table.induk-ket-inner th,
+  .jadwal-induk-main-page table.induk-ket-inner td { height: auto !important; padding: 1px 3px !important; line-height: 1.12 !important; vertical-align: middle !important; }
+  td.induk-waktu-cell { font-weight: 700 !important; color: #0f172a !important; white-space: nowrap !important; }
+  .text-white { color: #ffffff; }
+  .text-slate-900 { color: #0f172a; }
+  .text-slate-800 { color: #1e293b; }
+  .text-slate-700 { color: #334155; }
+  .text-slate-600 { color: #475569; }
+  .h-8 { height: 28px; }
+  .h-10 { height: 36px; }
+  table.ttd-kepsek-table { width: 100% !important; border: none !important; border-collapse: collapse !important; table-layout: fixed !important; page-break-inside: avoid !important; break-inside: avoid !important; background: transparent !important; } table.ttd-kepsek-table td, table.ttd-kepsek-table tr { border: none !important; background: transparent !important; }
+  td.induk-kode-cell { text-align: center !important; vertical-align: middle !important; }
+  .jadwal-title-block, .jadwal-title-block h2, .jadwal-title-block p { text-align: center !important; }
+  .page-break, .jadwal-induk-legend-page { page-break-before: always; break-before: page; }
+</style>
+</head>
+<body>
+<table class="print-kop-shell">
+  <thead><tr><td>${kopMarkup}</td></tr></thead>
+  <tbody><tr><td>${clone.innerHTML}</td></tr></tbody>
+</table>
+<script>window.onload=function(){setTimeout(function(){window.print();},200);}<\/script>
+</body>
+</html>`);
+      win.document.close();
+      showToast('Membuka pratinjau cetak PDF — pilih tujuan "Simpan sebagai PDF".', 'info');
+    }
+
     document.getElementById('btn-print').addEventListener('click', () => window.print());
     const btnPanelPrint = document.getElementById('btn-panel-print');
     if (btnPanelPrint) btnPanelPrint.addEventListener('click', () => window.print());
+    const btnPanelPDF = document.getElementById('btn-panel-download-pdf');
+    if (btnPanelPDF) btnPanelPDF.addEventListener('click', downloadActivePanelPDF);
     const btnPanelWord = document.getElementById('btn-panel-download-word');
     if (btnPanelWord) btnPanelWord.addEventListener('click', downloadActivePanelWord);
     // Repeat official school letterhead (kop resmi) on EVERY printed page
     let _savedOutputBeforePrint = null;
+    let _dynamicPrintStyleEl = null;
     window.addEventListener('beforeprint', () => {
+      if (state.activeTab === 3 && state.jadwalViewMode === 'induk') {
+        _dynamicPrintStyleEl = document.createElement('style');
+        _dynamicPrintStyleEl.textContent = '@page { size: A4 landscape; margin: 6mm 8mm; }';
+        document.head.appendChild(_dynamicPrintStyleEl);
+      }
       const area = document.getElementById('output-area');
       if (!area || area.querySelector('table.print-kop-shell')) return;
       _savedOutputBeforePrint = area.innerHTML;
@@ -10133,6 +11516,7 @@ Kembalikan HANYA JSON array valid dengan struktur tepat per item:
       area.innerHTML = `<table class="print-kop-shell"><thead><tr><td>${kopMarkup}</td></tr></thead><tbody><tr><td>${tmp.innerHTML}</td></tr></tbody></table>`;
     });
     window.addEventListener('afterprint', () => {
+      if (_dynamicPrintStyleEl) { _dynamicPrintStyleEl.remove(); _dynamicPrintStyleEl = null; }
       const area = document.getElementById('output-area');
       if (!area || _savedOutputBeforePrint === null) return;
       area.innerHTML = _savedOutputBeforePrint;
